@@ -1,0 +1,267 @@
+"use server";
+
+import { z } from "zod";
+import { randomUUID } from "crypto";
+import { revalidatePath } from "next/cache";
+import { getCurrentUser } from "@/lib/auth";
+import { audit, db, save } from "@/lib/demo/store";
+import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
+import { CONSULTATION_STATUSES, type Company, type ConsultationStatus } from "@/lib/types";
+import { slugify } from "@/lib/utils";
+
+/** Every admin action re-checks the role server-side. Client-provided roles are never trusted. */
+async function requireAdmin() {
+  const u = await getCurrentUser();
+  if (!u || u.role !== "admin") throw new Error("FORBIDDEN");
+  return u;
+}
+
+function done(actor: string, action: string, target: string) {
+  audit(actor, action, target);
+  save();
+  revalidatePath("/[locale]/admin", "layout");
+}
+
+// ───────── Consultations ─────────
+export async function updateConsultation(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id"));
+  const c = db().consultations.find((x) => x.id === id);
+  if (!c) return;
+  const status = String(fd.get("status") || "") as ConsultationStatus;
+  const assignee = String(fd.get("assignee") ?? "").trim().slice(0, 50);
+  const memo = String(fd.get("memo") ?? "").slice(0, 4000);
+  const note = String(fd.get("note") ?? "").trim().slice(0, 300);
+  const now = new Date().toISOString();
+  if (CONSULTATION_STATUSES.includes(status) && status !== c.status) {
+    c.status = status;
+    c.history.push({ status, at: now, by: admin.name, ...(note ? { note } : {}) });
+  }
+  c.assignee = assignee || null;
+  c.internalMemo = memo || null;
+  c.updatedAt = now;
+  done(admin.email, "consultation.update", c.ticket);
+}
+
+// ───────── Members ─────────
+export async function updateMember(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id"));
+  const op = String(fd.get("op"));
+  const u = db().users.find((x) => x.id === id);
+  if (!u || u.id === admin.id) return;
+  if (op === "approve") u.approval = "approved";
+  if (op === "reject") u.approval = "rejected";
+  if (op === "suspend") u.suspended = true;
+  if (op === "unsuspend") u.suspended = false;
+  done(admin.email, `member.${op}`, u.email);
+}
+
+// ───────── Companies ─────────
+const CompanySchema = z.object({
+  nameKo: z.string().trim().min(1).max(120),
+  nameZh: z.string().trim().min(1).max(120),
+  nameEn: z.string().trim().max(160).optional().default(""),
+  regionCode: z.string().refine((v) => REGIONS.some((r) => r.code === v), "region"),
+  categorySlug: z.string().refine((v) => CATEGORIES.some((c) => c.slug === v), "category"),
+  type: z.enum(["manufacturer", "trading", "wholesale"]),
+  products: z.string().trim().max(500).optional().default(""),
+  introKo: z.string().trim().max(3000).optional().default(""),
+  introZh: z.string().trim().max(3000).optional().default(""),
+  oem: z.enum(["", "true", "false"]).optional().default(""),
+  odm: z.enum(["", "true", "false"]).optional().default(""),
+  exportable: z.enum(["", "true", "false"]).optional().default(""),
+  moq: z.string().trim().regex(/^\d*$/).optional().default(""),
+  creditCode: z.string().trim().max(18).optional().default(""),
+  website: z.string().trim().url().or(z.literal("")).optional().default(""),
+  source: z.string().trim().min(1).max(200),
+  isPublic: z.enum(["true", "false"]).optional().default("true"),
+});
+
+const tri = (v: string) => (v === "" ? null : v === "true");
+
+function buildCompany(v: z.infer<typeof CompanySchema>): Company {
+  const now = new Date().toISOString();
+  const base = slugify(v.nameEn || v.creditCode || randomUUID().slice(0, 8)) || randomUUID().slice(0, 8);
+  let slug = base;
+  let n = 2;
+  while (db().companies.some((c) => c.slug === slug)) slug = `${base}-${n++}`;
+  const products = v.products.split(/[,，、]/).map((s) => s.trim()).filter(Boolean).map((p) => ({ ko: p, zh: p }));
+  return {
+    id: randomUUID(), slug, nameKo: v.nameKo, nameZh: v.nameZh, nameEn: v.nameEn, regionCode: v.regionCode, city: null,
+    categorySlug: v.categorySlug, type: v.type, products,
+    intro: v.introKo || v.introZh ? { ko: v.introKo || v.introZh, zh: v.introZh || v.introKo } : null,
+    oem: tri(v.oem), odm: tri(v.odm), moq: v.moq ? Number(v.moq) : null, moqUnit: null, exportable: tri(v.exportable),
+    verification: "unverified", featured: false, isPublic: v.isPublic === "true", isDemo: false,
+    creditCode: v.creditCode || null, establishedAt: null, registeredCapital: null, legalRepresentative: null, capacity: null,
+    certifications: [], website: v.website || null, photos: [], source: v.source, collectedAt: now, verifiedAt: null, verifiedBy: null,
+    lastCheckedAt: null, createdAt: now, updatedAt: now,
+  };
+}
+
+function findDuplicate(input: { creditCode?: string | null; nameZh?: string; regionCode?: string }) {
+  return db().companies.find(
+    (c) =>
+      (input.creditCode && c.creditCode && c.creditCode === input.creditCode) ||
+      (input.nameZh && c.nameZh.replace(/（演示）$/, "") === input.nameZh && c.regionCode === input.regionCode),
+  );
+}
+
+export async function createCompany(_: { ok: boolean; error?: string; slug?: string }, fd: FormData) {
+  const admin = await requireAdmin();
+  const parsed = CompanySchema.safeParse(Object.fromEntries(fd.entries()));
+  if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${i.path[0]}: ${i.message}`).join(", ") };
+  const dup = findDuplicate(parsed.data);
+  if (dup) return { ok: false, error: `duplicate: ${dup.nameZh} (${dup.slug})` };
+  const c = buildCompany(parsed.data);
+  db().companies.unshift(c);
+  done(admin.email, "company.create", c.slug);
+  return { ok: true, slug: c.slug };
+}
+
+export async function updateCompanyFlags(fd: FormData) {
+  const admin = await requireAdmin();
+  const c = db().companies.find((x) => x.id === String(fd.get("id")));
+  if (!c) return;
+  const op = String(fd.get("op"));
+  const now = new Date().toISOString();
+  if (op === "feature") c.featured = !c.featured;
+  if (op === "publish") c.isPublic = !c.isPublic;
+  if (op === "verify") {
+    const v = String(fd.get("verification"));
+    if (v === "verified" || v === "pending" || v === "unverified") {
+      c.verification = v;
+      c.verifiedAt = v === "verified" ? now : null;
+      c.verifiedBy = v === "verified" ? admin.name : null;
+      c.lastCheckedAt = now;
+    }
+  }
+  c.updatedAt = now;
+  done(admin.email, `company.${op}`, c.slug);
+}
+
+export async function deleteCompany(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id"));
+  const c = db().companies.find((x) => x.id === id);
+  if (!c) return;
+  db().companies = db().companies.filter((x) => x.id !== id);
+  for (const u of db().users) u.favorites = u.favorites.filter((s) => s !== c.slug);
+  done(admin.email, "company.delete", c.slug);
+}
+
+export type ImportRow = Record<string, string>;
+export type ImportResult = { row: number; status: "created" | "duplicate" | "error"; message: string; slug?: string };
+
+/** Bulk import from CSV rows already mapped to our field names on the client. */
+export async function importCompanies(rows: ImportRow[]): Promise<{ results: ImportResult[] }> {
+  const admin = await requireAdmin();
+  if (!Array.isArray(rows) || rows.length > 2000) throw new Error("Too many rows (max 2000)");
+  const results: ImportResult[] = [];
+  rows.forEach((r, i) => {
+    const regionCode = REGIONS.find((x) => x.code === r.region || x.name.ko === r.region || x.name.zh === r.region)?.code ?? "";
+    const categorySlug = CATEGORIES.find((x) => x.slug === r.category || x.name.ko === r.category || x.name.zh === r.category)?.slug ?? "";
+    const typeMap: Record<string, string> = { 제조업체: "manufacturer", 生产厂家: "manufacturer", 무역회사: "trading", 贸易公司: "trading", 도매업체: "wholesale", 批发商: "wholesale" };
+    const yn = (v?: string) => (!v ? "" : /^(y|yes|true|1|o|가능|是|可以)$/i.test(v.trim()) ? "true" : /^(n|no|false|0|x|불가|否|不可)$/i.test(v.trim()) ? "false" : "");
+    const parsed = CompanySchema.safeParse({
+      nameKo: r.nameKo || r.nameZh, nameZh: r.nameZh, nameEn: r.nameEn ?? "", regionCode, categorySlug,
+      type: typeMap[r.type ?? ""] ?? r.type ?? "manufacturer", products: r.products ?? "", introKo: r.introKo ?? "", introZh: r.introZh ?? "",
+      oem: yn(r.oem), odm: yn(r.odm), exportable: yn(r.exportable), moq: (r.moq ?? "").replace(/[^\d]/g, ""),
+      creditCode: r.creditCode ?? "", website: r.website ?? "", source: r.source || "CSV upload", isPublic: r.isPublic === "false" ? "false" : "true",
+    });
+    if (!parsed.success) {
+      results.push({ row: i + 2, status: "error", message: parsed.error.issues.map((x) => `${String(x.path[0])}: ${x.message}`).join("; ") });
+      return;
+    }
+    const dup = findDuplicate(parsed.data);
+    if (dup) {
+      results.push({ row: i + 2, status: "duplicate", message: `${dup.nameZh} (${dup.slug})`, slug: dup.slug });
+      return;
+    }
+    const c = buildCompany(parsed.data);
+    db().companies.unshift(c);
+    results.push({ row: i + 2, status: "created", message: "OK", slug: c.slug });
+  });
+  done(admin.email, "company.import", `${results.filter((r) => r.status === "created").length} rows`);
+  return { results };
+}
+
+// ───────── Content ─────────
+export async function updatePostStatus(fd: FormData) {
+  const admin = await requireAdmin();
+  const p = db().posts.find((x) => x.slug === String(fd.get("slug")));
+  const status = String(fd.get("status"));
+  if (!p || !["draft", "review", "published"].includes(status)) return;
+  p.status = status as typeof p.status;
+  p.publishedAt = status === "published" ? p.publishedAt ?? new Date().toISOString() : null;
+  p.updatedAt = new Date().toISOString();
+  done(admin.email, `post.${status}`, p.slug);
+}
+
+export async function savePost(fd: FormData) {
+  const admin = await requireAdmin();
+  const slug = slugify(String(fd.get("slug") || "")) || `post-${Date.now()}`;
+  const titleKo = String(fd.get("titleKo") || "").trim().slice(0, 200);
+  const titleZh = String(fd.get("titleZh") || "").trim().slice(0, 200) || titleKo;
+  if (!titleKo) return;
+  const bodyKo = String(fd.get("bodyKo") || "").split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+  const bodyZh = String(fd.get("bodyZh") || "").split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+  const category = String(fd.get("category") || "trade-practice");
+  const existing = db().posts.find((p) => p.slug === slug);
+  const now = new Date().toISOString();
+  const data = {
+    slug, category, title: { ko: titleKo, zh: titleZh },
+    excerpt: { ko: (bodyKo[0] ?? "").slice(0, 90), zh: (bodyZh[0] ?? bodyKo[0] ?? "").slice(0, 60) },
+    body: { ko: bodyKo, zh: bodyZh.length ? bodyZh : bodyKo }, updatedAt: now,
+  };
+  if (existing) Object.assign(existing, data);
+  // New posts always start as draft; publishing is a separate, explicit step.
+  else db().posts.unshift({ ...data, status: "draft", publishedAt: null, isDemo: false });
+  done(admin.email, existing ? "post.update" : "post.create", slug);
+}
+
+export async function saveFaq(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const q = { ko: String(fd.get("qKo") || "").trim(), zh: String(fd.get("qZh") || "").trim() };
+  const a = { ko: String(fd.get("aKo") || "").trim(), zh: String(fd.get("aZh") || "").trim() };
+  if (!q.ko || !a.ko) return;
+  const f = db().faqs.find((x) => x.id === id);
+  if (f) { f.q = q; f.a = a; } else db().faqs.push({ id: randomUUID(), q, a, group: "general", order: db().faqs.length + 1 });
+  done(admin.email, f ? "faq.update" : "faq.create", q.ko.slice(0, 40));
+}
+
+// ───────── Settings ─────────
+export async function saveSettings(fd: FormData) {
+  const admin = await requireAdmin();
+  const s = db().settings;
+  const str = (k: string, max = 300) => {
+    const v = String(fd.get(k) ?? "").trim().slice(0, max);
+    return v || null;
+  };
+  s.companyIntro = { ko: str("introKo", 2000) ?? s.companyIntro.ko, zh: str("introZh", 2000) ?? s.companyIntro.zh };
+  s.email = str("email");
+  s.phone = str("phone");
+  s.address = str("address");
+  s.bizRegNo = str("bizRegNo");
+  s.ceo = str("ceo");
+  s.mailOrderNo = str("mailOrderNo");
+  s.naverVerification = str("naverVerification", 200);
+  s.googleVerification = str("googleVerification", 200);
+  s.demoDataEnabled = fd.get("demoDataEnabled") === "on";
+  done(admin.email, "settings.update", "site_settings");
+}
+
+export async function savePlan(fd: FormData) {
+  const admin = await requireAdmin();
+  const p = db().plans.find((x) => x.code === String(fd.get("code")));
+  if (!p) return;
+  const price = Number(String(fd.get("price") || "").replace(/[^\d]/g, ""));
+  const quota = Number(String(fd.get("quota") || "").replace(/[^\d]/g, ""));
+  if (Number.isFinite(price)) p.price = price;
+  if (Number.isFinite(quota)) p.monthlyInvestigations = quota;
+  p.discountRate = Math.min(100, Math.max(0, Number(fd.get("discount") || 0)));
+  p.isPublic = fd.get("isPublic") === "on";
+  p.vatIncluded = fd.get("vatIncluded") === "on";
+  done(admin.email, "plan.update", p.code);
+}

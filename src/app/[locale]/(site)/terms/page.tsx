@@ -1,0 +1,16 @@
+import { setRequestLocale } from "next-intl/server";
+import { LegalPage } from "@/components/LegalPage";
+import { LEGAL } from "@/lib/legal";
+import { pageMeta } from "@/lib/seo";
+import { tr } from "@/lib/utils";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return pageMeta({ locale, path: "/terms", title: `${tr(LEGAL.terms.title, locale)} | NEXORA`, description: tr(LEGAL.terms.sections[0].p, locale) });
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return <LegalPage doc="terms" locale={locale} />;
+}
