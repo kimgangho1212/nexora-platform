@@ -2,7 +2,7 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import type { AuditLog, Company, Consultation, ConsultationStatus, Faq, Plan, Post, SiteSettings, User, Expert } from "../types";
+import type { AuditLog, Company, Consultation, ConsultationStatus, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
 import { buildDemoCompanies } from "./companies";
 import { FAQS, PLANS, buildExperts, buildPosts } from "./content";
 import { hashPassword } from "../password";
@@ -24,6 +24,9 @@ export interface DemoDB {
   audit: AuditLog[];
   settings: SiteSettings;
   ticketSeq: number;
+  payments: Payment[];
+  subscriptions: Subscription[];
+  orderSeq: number;
 }
 
 const DB_VERSION = 1;
@@ -109,6 +112,9 @@ function seed(): DemoDB {
       demoDataEnabled: true,
     },
     ticketSeq: 0,
+    payments: [],
+    subscriptions: [],
+    orderSeq: 0,
   };
 }
 
@@ -116,7 +122,13 @@ function load(): DemoDB {
   try {
     if (fs.existsSync(FILE)) {
       const parsed = JSON.parse(fs.readFileSync(FILE, "utf8")) as DemoDB;
-      if (parsed.version === DB_VERSION) return parsed;
+      if (parsed.version === DB_VERSION) {
+        // Upgrade older demo files in place (Phase 2 added payments).
+        parsed.payments ??= [];
+        parsed.subscriptions ??= [];
+        parsed.orderSeq ??= 0;
+        return parsed;
+      }
     }
   } catch {
     /* fall through to seed */

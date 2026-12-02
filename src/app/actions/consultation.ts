@@ -7,8 +7,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { rateLimit } from "@/lib/rate-limit";
 import type { Consultation } from "@/lib/types";
+import { activeSubscription, consumeQuota, remainingQuota } from "@/lib/payments/service";
 
-export type ConsultState = { ok: boolean; ticket?: string; error?: string; fieldErrors?: Record<string, string> };
+export type ConsultState = { ok: boolean; ticket?: string; error?: string; fieldErrors?: Record<string, string>; quotaUsed?: boolean };
 
 const ALLOWED = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const MAX_SIZE = 10 * 1024 * 1024;
@@ -72,6 +73,11 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
   } catch { /* ignore */ }
 
   const user = await getCurrentUser();
+  // Subscription quota is checked and deducted on the server only.
+  const wantsQuota = raw.use_quota === "on";
+  if (wantsQuota && (!user || v.service !== "company-investigation" || remainingQuota(activeSubscription(user.id)) <= 0)) {
+    return { ok: false, error: "noQuota" };
+  }
   const d = db();
   d.ticketSeq += 1;
   const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -79,8 +85,9 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
   const now = new Date().toISOString();
   const companySlug = v.company_slug && d.companies.some((c) => c.slug === v.company_slug) ? v.company_slug : null;
 
+  const id = randomUUID();
   d.consultations.unshift({
-    id: randomUUID(),
+    id,
     ticket,
     kind: KIND_BY_SERVICE[v.service] ?? "general",
     userId: user?.id ?? null,
@@ -104,7 +111,12 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
     createdAt: now,
     updatedAt: now,
   });
+  let quotaUsed = false;
+  if (wantsQuota && user) {
+    quotaUsed = consumeQuota(user.id, id, user.email);
+    if (quotaUsed) d.consultations[0].details.subscriptionQuota = "used";
+  }
   audit(user?.email ?? "guest", "consultation.create", ticket);
   save();
-  return { ok: true, ticket };
+  return { ok: true, ticket, quotaUsed };
 }

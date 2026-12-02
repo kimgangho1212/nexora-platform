@@ -17,6 +17,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pricing");
+  const tc = await getTranslations("common");
   const list = plans();
   const excluded = locale === "zh" ? ["验厂差旅费", "样品费", "物流费", "外部调查费"] : ["공장 방문비", "샘플비", "물류비", "외부 조사비"];
   return (
@@ -35,12 +36,12 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                 <ul className="mt-6 grid flex-1 gap-2.5 text-[15px]">
                   {p.features.map((f, i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />{tr(f, locale)}</li>)}
                 </ul>
-                <Link href={p.price === 0 ? "/signup" : `/consultation?service=subscription&plan=${p.code}`} className={`${hi ? "btn-navy" : "btn-outline"} mt-7`}>{p.price === 0 ? t("startFree") : t("subscribe")}</Link>
+                <Link href={p.price === 0 ? "/signup" : `/checkout?type=subscription&plan=${p.code}&cycle=monthly`} className={`${hi ? "btn-navy" : "btn-outline"} mt-7`}>{p.price === 0 ? t("startFree") : t("subscribe")}</Link>
               </div>
             );
           })}
         </div>
-        <p className="mt-4 text-sm text-ink-subtle">{t("vatNote")} · {t("paymentNotice")}</p>
+        <p className="mt-4 text-sm text-ink-subtle">{t("vatNote")} · {t("yearly")} · {t("paymentNotice")}</p>
 
         <div className="mt-16 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
           <section>
@@ -52,6 +53,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                     <tr key={o.key}>
                       <th scope="row" className="px-5 py-4 font-semibold text-navy">{tr(o.name, locale)}</th>
                       <td className="px-5 py-4 text-right font-bold">{o.price ? <>{formatKRW(o.price, locale)} <span className="text-sm font-normal text-ink-subtle">{t("from")}</span></> : <span className="text-gold-dark">{t("customQuote")}</span>}</td>
+                      <td className="w-28 py-3 pr-5 text-right">{o.price ? <Link href={`/checkout?type=one_off&item=${o.key}`} className="btn-outline btn-sm" data-testid={`buy-${o.key}`}>{t("buy")}</Link> : <Link href="/consultation" className="btn-outline btn-sm">{tc("consult")}</Link>}</td>
                     </tr>
                   ))}
                 </tbody>

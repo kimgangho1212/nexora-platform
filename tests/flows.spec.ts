@@ -46,7 +46,7 @@ test.describe.serial("NEXORA core scenarios", () => {
     await page.getByText("개인정보 수집 및 이용에 동의합니다").click();
     await page.getByRole("button", { name: "가입하기" }).click();
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByText(`${USER.name}님, 안녕하세요.`)).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${USER.name}님, 안녕하세요.` })).toBeVisible();
 
     await page.goto("/companies/demo-jingyi-mold");
     await page.getByRole("button", { name: "관심 기업 저장" }).first().click();

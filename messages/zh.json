@@ -213,7 +213,9 @@
     "startFree": "免费开始",
     "included": "订阅包含",
     "excluded": "另行收费",
-    "paymentNotice": "当前支付为测试模式，不会产生实际付款。"
+    "paymentNotice": "与PG签约前仅以测试支付进行，不会发生实际扣款。",
+    "buy": "立即支付",
+    "yearly": "按年付款优惠2个月"
   },
   "consult": {
     "title": "申请咨询",
@@ -289,7 +291,11 @@
       "amount": "预计交易金额",
       "currency": "交易币种",
       "tasks": "所需服务"
-    }
+    },
+    "useQuota": "使用1次订阅基础调查次数（本月剩余{n}次）",
+    "quotaHint": "申请企业调查时将扣除订阅次数。",
+    "noQuota": "本月订阅次数已用完，追加调查请单次付费。",
+    "quotaUsed": "已扣除1次订阅次数。"
   },
   "auth": {
     "loginTitle": "登录",
@@ -347,7 +353,8 @@
       "consultations": "咨询记录",
       "subscription": "订阅管理",
       "reports": "可下载报告",
-      "notifications": "通知"
+      "notifications": "通知",
+      "payments": "支付记录"
     },
     "noConsultations": "暂无咨询记录。",
     "noFavorites": "暂无收藏企业。",
@@ -358,14 +365,39 @@
     "planFree": "FREE（免费）",
     "remaining": "剩余基础调查次数",
     "noReports": "暂无可下载报告。",
-    "phase2": "报价单、支付、项目管理功能将在第二阶段提供。",
     "approval": "审核状态",
     "approvalStatus": {
       "none": "不适用",
       "pending": "待审核",
       "approved": "已通过",
       "rejected": "已驳回"
-    }
+    },
+    "payments": "支付记录",
+    "noPayments": "暂无支付记录。",
+    "pendingPayments": "付款请求",
+    "payNow": "去支付",
+    "cancelOrder": "取消订单",
+    "cycle": "付款周期",
+    "periodUsage": "本月使用",
+    "nextBilling": "下次付款日",
+    "termEnd": "到期日",
+    "changePlan": "变更方案",
+    "cancelSub": "预约取消订阅",
+    "resumeSub": "撤销取消",
+    "subStatus": {
+      "active": "使用中",
+      "cancel_scheduled": "已预约取消",
+      "cancelled": "已取消",
+      "expired": "已到期"
+    },
+    "testBadge": "测试",
+    "renewNote": "自动续费需与PG签订定期付款合同后提供。在此之前请在到期前重新支付以续期。",
+    "renew": "续期支付",
+    "amount": "金额",
+    "date": "时间",
+    "item": "商品",
+    "paymentStatus": "状态",
+    "extraBuy": "购买追加调查"
   },
   "status": {
     "received": "已受理",
@@ -453,7 +485,8 @@
     "settings": "网站设置",
     "seo": "SEO·关键词",
     "audit": "操作记录",
-    "backToSite": "返回网站"
+    "backToSite": "返回网站",
+    "payments": "支付·订阅"
   },
   "validation": {
     "required": "此项为必填。",
@@ -467,5 +500,66 @@
     "fileType": "不支持的文件格式。",
     "fileSize": "文件需小于10MB。",
     "fileCount": "附件最多5个。"
+  },
+  "checkout": {
+    "title": "支付",
+    "desc": "请确认订单内容后进行支付。",
+    "summary": "订单内容",
+    "item": "商品",
+    "cycle": "付款周期",
+    "monthly": "按月付款",
+    "yearly": "按年付款（优惠2个月）",
+    "supply": "供货金额",
+    "vat": "增值税（10%）",
+    "total": "支付总额",
+    "request": "需求说明",
+    "requestHelp": "请填写需调查的企业名称、产品、链接等业务所需信息。",
+    "agree": "我已确认订单内容及服务条款、退款政策，并同意支付。",
+    "terms": "服务条款",
+    "refund": "退款政策",
+    "pay": "立即支付",
+    "processing": "处理中…",
+    "testMode": "测试支付模式",
+    "testModeDesc": "尚未与支付机构（PG）签约，不会发生实际扣款。批准后仅记录为“测试支付”，不计入已支付或营业额。",
+    "testApprove": "批准测试支付",
+    "testFail": "模拟支付失败",
+    "liveNote": "支付窗口由支付机构（PG）直接提供，NEXORA服务器不保存银行卡信息。",
+    "openPg": "打开支付窗口",
+    "seller": "卖家信息",
+    "sellerMissing": "尚未登记卖家营业信息。需在管理员设置中登记后才能接收实际付款。",
+    "loginRequired": "请先登录后再支付。",
+    "invalidItem": "该商品无法直接支付。需单独报价的商品请通过咨询申请。",
+    "sellerInfoMissing": "尚未登记卖家营业信息，无法进行实际支付。",
+    "rateLimited": "请求过多，请稍后再试。",
+    "completeTitle": "测试支付已批准",
+    "completePaid": "支付已完成",
+    "completeFailed": "支付未完成",
+    "completePending": "等待支付",
+    "completeTestDesc": "未发生实际扣款。请在个人中心查看进度。",
+    "completeServiceDesc": "服务申请已受理，可通过受理编号查看进度。",
+    "completeSubDesc": "订阅已开始。请在个人中心查看剩余次数。",
+    "retry": "重新支付",
+    "toDashboard": "前往个人中心",
+    "orderId": "订单号",
+    "ticket": "受理编号",
+    "customQuote": "需单独报价的商品，将在咨询后由管理员发送付款请求。",
+    "extraNote": "订阅会员专用的追加调查商品。",
+    "baseScope": "此为基础范围的金额，范围扩大时将另行报价。"
+  },
+  "payment": {
+    "status": {
+      "pending": "待支付",
+      "test": "测试支付",
+      "paid": "已支付",
+      "failed": "支付失败",
+      "cancelled": "已取消",
+      "refunded": "已退款"
+    },
+    "kind": {
+      "one_off": "单项服务",
+      "subscription": "订阅",
+      "quote": "定制报价"
+    },
+    "partialRefund": "部分退款 {amount}"
   }
 }

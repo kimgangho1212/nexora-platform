@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LayoutDashboard, MessagesSquare, Building2, Upload, FileText, Users, Settings, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, Building2, Upload, FileText, Users, Settings, ArrowLeft, CreditCard } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
@@ -23,6 +23,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const items = [
     { href: "/admin", label: t("dashboard"), Icon: LayoutDashboard },
     { href: "/admin/consultations", label: t("consultations"), Icon: MessagesSquare },
+    { href: "/admin/payments", label: t("payments"), Icon: CreditCard },
     { href: "/admin/companies", label: t("companies"), Icon: Building2 },
     { href: "/admin/companies/upload", label: t("upload"), Icon: Upload },
     { href: "/admin/content", label: t("content"), Icon: FileText },

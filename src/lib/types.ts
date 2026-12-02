@@ -156,3 +156,56 @@ export interface SiteSettings {
   googleVerification: string | null;
   demoDataEnabled: boolean;
 }
+
+// ───────── Payments (Phase 2) ─────────
+/** `test` = approved in test mode only. It is never shown or counted as a real payment. */
+export type PaymentStatus = "pending" | "test" | "paid" | "failed" | "cancelled" | "refunded";
+export type PaymentKind = "one_off" | "subscription" | "quote";
+export type BillingCycle = "monthly" | "yearly";
+export type PaymentProviderId = "test" | "toss" | "manual";
+
+export interface Payment {
+  id: string;
+  orderId: string; // sent to the PG; unique
+  userId: string;
+  kind: PaymentKind;
+  itemKey: string; // one-off key, plan code, or consultation id for quotes
+  orderName: L10n;
+  cycle: BillingCycle | null;
+  supplyAmount: number;
+  vatAmount: number;
+  amount: number; // total charged, always computed on the server
+  currency: "KRW";
+  provider: PaymentProviderId;
+  providerRef: string | null; // e.g. Toss paymentKey — never card data
+  method: string | null;
+  status: PaymentStatus;
+  request: string | null; // customer's request note for one-off services
+  consultationId: string | null;
+  refundedAmount: number;
+  refunds: { amount: number; reason: string; by: string; at: string }[];
+  failureReason: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  cancelledAt: string | null;
+  isTest: boolean;
+}
+
+export type SubscriptionStatus = "active" | "cancel_scheduled" | "cancelled" | "expired";
+
+export interface Subscription {
+  id: string;
+  userId: string;
+  planCode: Plan["code"];
+  cycle: BillingCycle;
+  status: SubscriptionStatus;
+  quota: number; // basic investigations per month
+  periodStart: string; // current monthly usage window
+  periodEnd: string;
+  nextBillingAt: string | null;
+  usage: { at: string; consultationId: string | null; delta: number; by: string; note?: string }[];
+  paymentIds: string[];
+  isTest: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

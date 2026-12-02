@@ -3,6 +3,7 @@ import { ConsultationForm } from "@/components/forms/ConsultationForm";
 import { getCompany } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
 import { pageMeta } from "@/lib/seo";
+import { activeSubscription, remainingQuota } from "@/lib/payments/service";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -25,6 +26,7 @@ export default async function ConsultationPage({ params, searchParams }: { param
       <div className="bg-navy-900 text-white"><div className="container max-w-3xl py-12"><p className="eyebrow mb-3 text-gold">Consultation</p><h1 className="text-[30px] font-extrabold text-white">{t("title")}</h1><p className="mt-2 text-white/70">{t("desc")}</p></div></div>
       <div className="container max-w-3xl py-10">
         <ConsultationForm
+          quota={user && activeSubscription(user.id) ? remainingQuota(activeSubscription(user.id)) : null}
           defaults={{
             service: one(sp.service) || "general",
             companySlug: company?.slug,

@@ -5,7 +5,8 @@ import { StatusTimeline } from "@/components/StatusTimeline";
 import { updateConsultation } from "@/app/actions/admin";
 import { db } from "@/lib/demo/store";
 import { CONSULTATION_STATUSES } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatKRW, tr } from "@/lib/utils";
+import { adminCreateQuotePayment } from "@/app/actions/payment";
 
 export default async function AdminConsultationDetail({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -14,6 +15,9 @@ export default async function AdminConsultationDetail({ params }: { params: Prom
   const ts = await getTranslations("status");
   const tcs = await getTranslations("consult.services");
   const tx = await getTranslations("consult.extra");
+  const tp = await getTranslations("payment");
+  const linked = db().payments.filter((p) => p.consultationId === c.id);
+  const canBill = !!(c.userId || db().users.some((u) => u.email === c.email));
   return (
     <div className="grid gap-5">
       <Link href="/admin/consultations" className="text-sm text-primary">← 상담 목록</Link>
@@ -41,6 +45,7 @@ export default async function AdminConsultationDetail({ params }: { params: Prom
           </section>
           <section className="card p-6"><h2 className="mb-3 font-bold">상태 변경 이력 (고객에게 표시됨)</h2><StatusTimeline history={c.history} /></section>
         </div>
+        <div className="grid h-fit gap-5">
         <form action={updateConsultation} className="card grid h-fit gap-4 p-6">
           <h2 className="font-bold">처리</h2>
           <input type="hidden" name="id" value={c.id} />
@@ -51,8 +56,23 @@ export default async function AdminConsultationDetail({ params }: { params: Prom
           <label className="grid gap-1 text-sm"><span className="label mb-0">담당자</span><input name="assignee" defaultValue={c.assignee ?? ""} className="input" /></label>
           <label className="grid gap-1 text-sm"><span className="label mb-0">내부 메모 (고객 비공개)</span><textarea name="memo" defaultValue={c.internalMemo ?? ""} rows={5} className="input py-2" /></label>
           <button className="btn-navy">저장</button>
-          <p className="text-xs text-ink-subtle">견적서 작성·고객 전달은 Phase 2에서 제공됩니다.</p>
         </form>
+        <section className="card grid gap-3 p-6" data-testid="quote-payment">
+          <h2 className="font-bold">맞춤 견적 결제 요청</h2>
+          {linked.length > 0 && (
+            <ul className="grid gap-1 text-sm">{linked.map((p) => <li key={p.id} className="flex flex-wrap gap-2"><span>{tr(p.orderName, "ko")}</span><span className="font-semibold">{formatKRW(p.amount)}</span><span className="rounded-full bg-surface px-2 text-xs font-bold">{tp(`status.${p.status}`)}</span></li>)}</ul>
+          )}
+          {canBill ? (
+            <form action={adminCreateQuotePayment} className="grid gap-3">
+              <input type="hidden" name="consultationId" value={c.id} />
+              <label className="grid gap-1 text-sm"><span className="label mb-0">견적 항목명</span><input name="title" required className="input" placeholder="예: OEM 제조업체 3곳 발굴 및 샘플 진행" /></label>
+              <label className="grid gap-1 text-sm"><span className="label mb-0">공급가액 (원, 부가세 별도)</span><input name="supply" type="number" min={1000} step={1000} required className="input" /></label>
+              <button className="btn-outline">결제 요청 보내기</button>
+              <p className="text-xs text-ink-subtle">고객 마이페이지에 결제 요청이 표시되고, 상태가 &lsquo;결제 대기&rsquo;로 바뀝니다. 부가세 10%가 더해집니다.</p>
+            </form>
+          ) : <p className="text-sm text-ink-muted">비회원 상담입니다. 고객이 같은 이메일로 가입한 뒤 결제 요청을 보낼 수 있습니다.</p>}
+        </section>
+        </div>
       </div>
     </div>
   );

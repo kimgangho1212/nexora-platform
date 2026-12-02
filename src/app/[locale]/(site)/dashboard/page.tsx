@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { Bell, FileDown, Heart, MessageSquareText, UserRound, CreditCard } from "lucide-react";
+import { Bell, FileDown, Heart, MessageSquareText, UserRound, CreditCard, Receipt } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { CompanyCard } from "@/components/CompanyCard";
 import { StatusTimeline } from "@/components/StatusTimeline";
@@ -8,7 +8,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/demo/store";
 import { getCompany } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatKRW, tr } from "@/lib/utils";
+import { activeSubscription, remainingQuota, usedThisPeriod } from "@/lib/payments/service";
+import { EXTRA_INVESTIGATION } from "@/lib/payments/catalog";
+import { cancelMyPendingPayment, cancelSubscription, resumeSubscription } from "@/app/actions/payment";
 import { logoutAction } from "@/app/actions/auth";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -29,10 +32,15 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   const tn = await getTranslations("nav");
   // Customers only ever see their own records (by account id, or by the verified email they signed up with).
   const mine = db().consultations.filter((c) => c.userId === user.id || c.email === user.email);
+  const sub = activeSubscription(user.id);
+  const payments = db().payments.filter((p) => p.userId === user.id);
+  const pendingPays = payments.filter((p) => p.status === "pending");
+  const tp = await getTranslations("payment");
+  const tco = await getTranslations("checkout");
   const favs = user.favorites.map((s) => getCompany(s)).filter((c): c is NonNullable<typeof c> => !!c);
   const menu = [
     { id: "profile", Icon: UserRound }, { id: "favorites", Icon: Heart }, { id: "consultations", Icon: MessageSquareText },
-    { id: "subscription", Icon: CreditCard }, { id: "reports", Icon: FileDown }, { id: "notifications", Icon: Bell },
+    { id: "subscription", Icon: CreditCard }, { id: "payments", Icon: Receipt }, { id: "reports", Icon: FileDown }, { id: "notifications", Icon: Bell },
   ];
   return (
     <div className="bg-surface pb-20">
@@ -51,8 +59,6 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           </ul>
         </nav>
         <div className="grid gap-6">
-          <p className="rounded-lg border border-line bg-white px-4 py-3 text-sm text-ink-muted">{t("phase2")}</p>
-
           <section id="profile" className="card scroll-mt-24 p-6">
             <h2 className="mb-4 text-lg font-bold">{t("menu.profile")}</h2>
             <dl className="grid gap-3 text-[15px] sm:grid-cols-2">
@@ -95,11 +101,69 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             )}
           </section>
 
-          <section id="subscription" className="card scroll-mt-24 p-6">
-            <h2 className="mb-2 text-lg font-bold">{t("menu.subscription")}</h2>
-            <p className="text-[15px]">{t("plan")}: <strong>{t("planFree")}</strong></p>
-            <p className="text-[15px]">{t("remaining")}: <strong>0</strong></p>
-            <Link href="/pricing" className="btn-outline btn-sm mt-4">{tn("pricing")}</Link>
+          <section id="subscription" className="card scroll-mt-24 p-6" data-testid="subscription-card">
+            <h2 className="mb-3 text-lg font-bold">{t("menu.subscription")}</h2>
+            {sub ? (
+              <>
+                <dl className="grid gap-3 text-[15px] sm:grid-cols-2">
+                  <div><dt className="text-sm text-ink-subtle">{t("plan")}</dt><dd className="font-bold text-navy" data-testid="sub-plan">{sub.planCode} {sub.isTest && <span className="ml-1 rounded bg-gold-soft px-1.5 text-[11px] font-bold text-gold-dark">{t("testBadge")}</span>}</dd></div>
+                  <div><dt className="text-sm text-ink-subtle">{t("cycle")}</dt><dd>{tco(sub.cycle)}</dd></div>
+                  <div><dt className="text-sm text-ink-subtle">{t("remaining")}</dt><dd><strong data-testid="sub-remaining">{remainingQuota(sub)}</strong> / {sub.quota} <span className="text-sm text-ink-subtle">({t("periodUsage")} {usedThisPeriod(sub)})</span></dd></div>
+                  <div><dt className="text-sm text-ink-subtle">{sub.status === "cancel_scheduled" ? t("termEnd") : t("nextBilling")}</dt><dd>{formatDate(sub.nextBillingAt, locale)} · <span className="font-semibold">{t(`subStatus.${sub.status}`)}</span></dd></div>
+                </dl>
+                <p className="mt-4 text-sm text-ink-subtle">{t("renewNote")}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href={`/checkout?type=subscription&plan=${sub.planCode}&cycle=${sub.cycle}`} className="btn-outline btn-sm">{t("renew")}</Link>
+                  <Link href="/pricing" className="btn-outline btn-sm">{t("changePlan")}</Link>
+                  {remainingQuota(sub) === 0 && <Link href={`/checkout?type=one_off&item=${EXTRA_INVESTIGATION.key}`} className="btn-outline btn-sm">{t("extraBuy")}</Link>}
+                  {sub.status === "active" ? (
+                    <form action={cancelSubscription}><button className="btn-outline btn-sm text-danger" data-testid="cancel-sub">{t("cancelSub")}</button></form>
+                  ) : (
+                    <form action={resumeSubscription}><button className="btn-outline btn-sm">{t("resumeSub")}</button></form>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-[15px]">{t("plan")}: <strong data-testid="sub-plan">{t("planFree")}</strong></p>
+                <p className="text-[15px]">{t("remaining")}: <strong>0</strong></p>
+                <Link href="/pricing" className="btn-outline btn-sm mt-4">{tn("pricing")}</Link>
+              </>
+            )}
+          </section>
+
+          <section id="payments" className="card scroll-mt-24 p-6">
+            <h2 className="mb-3 text-lg font-bold">{t("menu.payments")}</h2>
+            {pendingPays.length > 0 && (
+              <div className="mb-5 grid gap-2">
+                <p className="text-sm font-bold text-gold-dark">{t("pendingPayments")}</p>
+                {pendingPays.map((p) => (
+                  <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-gold/40 bg-gold-soft px-4 py-3 text-sm" data-testid="pending-payment">
+                    <span className="font-semibold">{tr(p.orderName, locale)}</span>
+                    <span className="font-bold">{formatKRW(p.amount, locale)}</span>
+                    <Link href={`/checkout/pay?orderId=${encodeURIComponent(p.orderId)}`} className="btn-navy btn-sm ml-auto">{t("payNow")}</Link>
+                    {p.kind !== "quote" && <form action={cancelMyPendingPayment}><input type="hidden" name="orderId" value={p.orderId} /><button className="btn-outline btn-sm">{t("cancelOrder")}</button></form>}
+                  </div>
+                ))}
+              </div>
+            )}
+            {payments.filter((p) => p.status !== "pending").length === 0 ? <p className="text-ink-muted">{t("noPayments")}</p> : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead className="text-ink-subtle"><tr><th className="py-2 pr-3 font-semibold">{t("date")}</th><th className="py-2 pr-3 font-semibold">{t("item")}</th><th className="py-2 pr-3 text-right font-semibold">{t("amount")}</th><th className="py-2 font-semibold">{t("paymentStatus")}</th></tr></thead>
+                  <tbody className="divide-y divide-line">
+                    {payments.filter((p) => p.status !== "pending").map((p) => (
+                      <tr key={p.id} data-testid="payment-row">
+                        <td className="py-2.5 pr-3 whitespace-nowrap">{formatDate(p.paidAt ?? p.createdAt, locale)}</td>
+                        <td className="py-2.5 pr-3"><Link href={`/checkout/complete?orderId=${encodeURIComponent(p.orderId)}`} className="font-semibold text-navy hover:text-primary">{tr(p.orderName, locale)}</Link><span className="block font-mono text-[11px] text-ink-subtle">{p.orderId}</span></td>
+                        <td className="py-2.5 pr-3 text-right font-semibold whitespace-nowrap">{formatKRW(p.amount, locale)}{p.refundedAmount > 0 && p.status !== "refunded" && <span className="block text-xs font-normal text-danger">{tp("partialRefund", { amount: formatKRW(p.refundedAmount, locale) })}</span>}</td>
+                        <td className="py-2.5"><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${p.status === "test" ? "bg-gold-soft text-gold-dark" : p.status === "paid" ? "bg-green-50 text-success" : "bg-surface text-ink-muted"}`} data-testid="payment-status">{tp(`status.${p.status}`)}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
           <section id="reports" className="card scroll-mt-24 p-6"><h2 className="mb-2 text-lg font-bold">{t("menu.reports")}</h2><p className="text-ink-muted">{t("noReports")}</p></section>
           <section id="notifications" className="card scroll-mt-24 p-6"><h2 className="mb-2 text-lg font-bold">{t("menu.notifications")}</h2><p className="text-ink-muted">—</p></section>

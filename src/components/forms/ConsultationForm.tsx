@@ -21,7 +21,7 @@ function extraFor(service: string) {
   return [];
 }
 
-export function ConsultationForm({ defaults }: { defaults: { service: string; companySlug?: string; companyName?: string; plan?: string; q?: string; name?: string; email?: string; phone?: string; company?: string } }) {
+export function ConsultationForm({ defaults, quota = null }: { quota?: number | null; defaults: { service: string; companySlug?: string; companyName?: string; plan?: string; q?: string; name?: string; email?: string; phone?: string; company?: string } }) {
   const t = useTranslations("consult");
   const tc = useTranslations("common");
   const tv = useTranslations("validation");
@@ -36,6 +36,7 @@ export function ConsultationForm({ defaults }: { defaults: { service: string; co
         <h2 className="mt-4 text-2xl font-extrabold">{t("successTitle")}</h2>
         <p className="mt-2 text-ink-muted">{t("successDesc")}</p>
         <p className="mx-auto mt-6 inline-block rounded-lg bg-navy-50 px-6 py-3 font-mono text-lg font-bold text-navy" data-testid="ticket">{t("ticket")}: {state.ticket}</p>
+        {state.quotaUsed && <p className="mt-3 text-sm font-semibold text-primary" data-testid="quota-used">{t("quotaUsed")}</p>}
         <p className="mt-5 text-sm text-ink-subtle">{t("trackHint")}</p>
         <div className="mt-6 flex justify-center gap-2"><Link href="/" className="btn-outline">{tc("goHome")}</Link><Link href="/dashboard" className="btn-navy">{tc("viewDetail")}</Link></div>
       </div>
@@ -48,6 +49,7 @@ export function ConsultationForm({ defaults }: { defaults: { service: string; co
   return (
     <form action={action} className="card grid gap-5 p-6 md:p-8" noValidate>
       {state.error === "rateLimited" && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-danger">{t("rateLimited")}</p>}
+      {state.error === "noQuota" && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-danger">{t("noQuota")} <Link href="/checkout?type=one_off&item=extra_investigation" className="font-semibold underline">→</Link></p>}
       {defaults.companySlug && (
         <p className="rounded-lg bg-navy-50 px-4 py-3 text-sm text-navy">{t("relatedCompany")}: <strong>{defaults.companyName}</strong></p>
       )}
@@ -102,6 +104,12 @@ export function ConsultationForm({ defaults }: { defaults: { service: string; co
       <Field id="attachments" label={t("attachments")} help={t("attachHelp")} error={fe.attachments}>
         <input id="attachments" name="attachments" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="block w-full text-sm file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-navy-50 file:px-4 file:font-semibold file:text-navy" />
       </Field>
+      {quota != null && service === "company-investigation" && (
+        <label className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary-soft px-4 py-3 text-[15px]">
+          <input type="checkbox" name="use_quota" className="mt-1 h-4 w-4" defaultChecked={quota > 0} disabled={quota <= 0} data-testid="use-quota" />
+          <span>{t("useQuota", { n: quota })}{quota <= 0 && <span className="mt-1 block text-xs text-danger">{t("noQuota")}</span>}</span>
+        </label>
+      )}
       <div>
         <label className="flex items-start gap-3 text-[15px]">
           <input type="checkbox" name="privacy" className="mt-1 h-4 w-4 rounded border-line text-primary" {...err("privacy")} />
