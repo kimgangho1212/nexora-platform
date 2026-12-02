@@ -40,7 +40,7 @@ export default async function AdminCompanies({ params, searchParams }: { params:
                 </td>
                 <td className="px-4 py-3"><form action={updateCompanyFlags}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="op" value="feature" /><button className={`btn-sm btn min-h-[32px] border text-xs ${c.featured ? "border-gold bg-gold-soft text-gold-dark" : "border-line"}`} aria-pressed={c.featured}>{c.featured ? "추천 중" : "추천"}</button></form></td>
                 <td className="px-4 py-3"><form action={updateCompanyFlags}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="op" value="publish" /><button className="btn-sm btn min-h-[32px] border border-line text-xs">{c.isPublic ? "공개" : "비공개"}</button></form></td>
-                <td className="px-4 py-3"><form action={deleteCompany}><input type="hidden" name="id" value={c.id} /><button className="text-xs font-semibold text-danger hover:underline">삭제</button></form></td>
+                <td className="px-4 py-3"><div className="flex items-center gap-3"><Link href={`/admin/companies/${c.id}/edit`} className="btn-outline btn-sm min-h-[32px] text-xs" data-testid="edit-company">수정</Link><form action={deleteCompany}><input type="hidden" name="id" value={c.id} /><button className="text-xs font-semibold text-danger hover:underline">삭제</button></form></div></td>
               </tr>
             ))}
           </tbody>

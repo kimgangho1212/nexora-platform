@@ -76,6 +76,9 @@ const CompanySchema = z.object({
   website: z.string().trim().url().or(z.literal("")).optional().default(""),
   source: z.string().trim().min(1).max(200),
   isPublic: z.enum(["true", "false"]).optional().default("true"),
+  establishedAt: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).optional().default(""),
+  registeredCapital: z.string().trim().max(100).optional().default(""),
+  legalRepresentative: z.string().trim().max(100).optional().default(""),
 });
 
 const tri = (v: string) => (v === "" ? null : v === "true");
@@ -93,7 +96,8 @@ function buildCompany(v: z.infer<typeof CompanySchema>): Company {
     intro: v.introKo || v.introZh ? { ko: v.introKo || v.introZh, zh: v.introZh || v.introKo } : null,
     oem: tri(v.oem), odm: tri(v.odm), moq: v.moq ? Number(v.moq) : null, moqUnit: null, exportable: tri(v.exportable),
     verification: "unverified", featured: false, isPublic: v.isPublic === "true", isDemo: false,
-    creditCode: v.creditCode || null, establishedAt: null, registeredCapital: null, legalRepresentative: null, capacity: null,
+    creditCode: v.creditCode || null, establishedAt: v.establishedAt || null, registeredCapital: v.registeredCapital || null,
+    legalRepresentative: v.legalRepresentative || null, capacity: null,
     certifications: [], website: v.website || null, photos: [], source: v.source, collectedAt: now, verifiedAt: null, verifiedBy: null,
     lastCheckedAt: null, createdAt: now, updatedAt: now,
   };
@@ -116,6 +120,34 @@ export async function createCompany(_: { ok: boolean; error?: string; slug?: str
   const c = buildCompany(parsed.data);
   db().companies.unshift(c);
   done(admin.email, "company.create", c.slug);
+  return { ok: true, slug: c.slug };
+}
+
+/** Edits an existing company's details. Verification status is changed separately in the list. */
+export async function updateCompany(_: { ok: boolean; error?: string; slug?: string }, fd: FormData) {
+  const admin = await requireAdmin();
+  const c = db().companies.find((x) => x.id === String(fd.get("id") || ""));
+  if (!c) return { ok: false, error: "not found" };
+  const parsed = CompanySchema.safeParse(Object.fromEntries(fd.entries()));
+  if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${i.path[0]}: ${i.message}`).join(", ") };
+  const v = parsed.data;
+  const dup = findDuplicate(v);
+  if (dup && dup.id !== c.id) return { ok: false, error: `duplicate: ${dup.nameZh} (${dup.slug})` };
+  // Keep existing Chinese product names when the Korean list was not changed.
+  const oldProducts = c.products.map((p) => p.ko).join(", ");
+  if (v.products !== oldProducts) {
+    c.products = v.products.split(/[,，、]/).map((x) => x.trim()).filter(Boolean).map((x) => ({ ko: x, zh: c.products.find((p) => p.ko === x)?.zh ?? x }));
+  }
+  Object.assign(c, {
+    nameKo: v.nameKo, nameZh: v.nameZh, nameEn: v.nameEn, regionCode: v.regionCode, categorySlug: v.categorySlug, type: v.type,
+    intro: v.introKo || v.introZh ? { ko: v.introKo || v.introZh, zh: v.introZh || v.introKo } : null,
+    oem: tri(v.oem), odm: tri(v.odm), exportable: tri(v.exportable), moq: v.moq ? Number(v.moq) : null,
+    creditCode: v.creditCode || null, website: v.website || null, source: v.source, isPublic: v.isPublic === "true",
+    establishedAt: v.establishedAt || null, registeredCapital: v.registeredCapital || null, legalRepresentative: v.legalRepresentative || null,
+    updatedAt: new Date().toISOString(),
+  });
+  done(admin.email, "company.update", c.slug);
+  revalidatePath("/[locale]/companies", "layout");
   return { ok: true, slug: c.slug };
 }
 
