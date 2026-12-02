@@ -30,7 +30,10 @@ export interface DemoDB {
 }
 
 const DB_VERSION = 1;
-const FILE = path.join(process.cwd(), ".demo-data", "db.json");
+// On Vercel only /tmp is writable, and it is wiped when the server instance restarts.
+const FILE = process.env.VERCEL
+  ? path.join("/tmp", "nexora-demo", "db.json")
+  : path.join(process.cwd(), ".demo-data", "db.json");
 
 export const DEMO_ACCOUNTS = {
   admin: { email: "admin@nexora.demo", password: "Demo1234!" },
