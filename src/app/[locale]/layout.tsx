@@ -15,7 +15,7 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#102B4E" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#121214" };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;

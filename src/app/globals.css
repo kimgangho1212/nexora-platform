@@ -3,7 +3,25 @@
 @tailwind utilities;
 
 @layer base {
-  :root { color-scheme: light; }
+  /* Brand palette "Charcoal & Gold" as RGB channels, so a palette can be swapped in one place.
+     accent = gold-dark so focus rings keep 3:1+ contrast on white. */
+  :root {
+    color-scheme: light;
+    --c-navy-900: 18 18 20;
+    --c-navy-800: 30 30 34;
+    --c-navy-700: 46 46 52;
+    --c-navy-50: 241 240 236;
+    --c-primary: 51 51 58;
+    --c-primary-hover: 30 30 34;
+    --c-primary-soft: 239 237 231;
+    --c-accent: 126 99 48;
+    --c-gold: 194 161 95;
+    --c-gold-hover: 211 181 119;
+    --c-gold-soft: 245 239 226;
+    --c-gold-dark: 126 99 48;
+    --c-surface: 247 246 242;
+    --c-line: 230 227 220;
+  }
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-white text-ink antialiased; font-feature-settings: "ss01"; word-break: keep-all; }
   html[lang="zh"] body { font-family: "Noto Sans SC", "Pretendard Variable", Inter, system-ui, sans-serif; word-break: normal; }
@@ -15,7 +33,7 @@
   .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60; }
   .btn-primary { @apply btn bg-primary text-white hover:bg-primary-hover; }
   .btn-navy { @apply btn bg-navy text-white hover:bg-navy-700; }
-  .btn-gold { @apply btn bg-gold text-navy-900 hover:bg-[#C9A86C]; }
+  .btn-gold { @apply btn bg-gold text-navy-900 hover:bg-gold-hover; }
   .btn-outline { @apply btn border border-line bg-white text-navy hover:border-primary hover:text-primary; }
   .btn-ghost-light { @apply btn border border-white/25 text-white hover:bg-white/10; }
   .btn-sm { @apply min-h-[36px] px-3 text-sm; }

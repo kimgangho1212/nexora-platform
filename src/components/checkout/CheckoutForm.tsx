@@ -28,7 +28,7 @@ export function CheckoutForm({ type, item, plan, cycle, needsRequest }: { type: 
       )}
       <div>
         <label className="flex items-start gap-3 text-[15px]">
-          <input type="checkbox" name="agree" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-5 w-5 accent-[#2459A6]" aria-invalid={!!fe.agree} aria-describedby={fe.agree ? "agree-error" : undefined} />
+          <input type="checkbox" name="agree" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-5 w-5 accent-primary" aria-invalid={!!fe.agree} aria-describedby={fe.agree ? "agree-error" : undefined} />
           <span>{t("agree")}</span>
         </label>
         <p className="mt-1 pl-8 text-sm"><Link href="/terms" className="text-primary underline">{t("terms")}</Link> · <Link href="/refund" className="text-primary underline">{t("refund")}</Link></p>
