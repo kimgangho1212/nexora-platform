@@ -11,5 +11,14 @@ news-auto-factory.webp     Unsplash photo-1567789884554-0b844b597180  (Unsplash 
 news-engineer.webp         Unsplash photo-1581091226825-a6a2a5aee158  (Unsplash License)
 news-plant.webp            Unsplash photo-1513828583688-c52646db42da  (Unsplash License)
 
+service-factory.webp       Unsplash photo-1504328345606-18bbc8c9d7d1  (Unsplash License)
+service-sourcing.webp      Unsplash photo-1587293852726-70cdb56c2866  (Unsplash License)
+service-oem.webp           Unsplash photo-1611117775350-ac3950990985  (Unsplash License)
+service-investigation.webp Unsplash photo-1554224155-6726b3ff858f  (Unsplash License)
+service-trade.webp         Unsplash photo-1494412519320-aa613dfb7738  (Unsplash License)
+service-subscription.webp  Unsplash photo-1551288049-bebda4e38f71  (Unsplash License)
+service-inspection.webp    Unsplash photo-1581092918056-0c4c3acd3789  (Unsplash License)
+service-matching.webp      Unsplash photo-1521791136064-7986c2920216  (Unsplash License)
+
 Unsplash License: free for commercial use, no permission needed (https://unsplash.com/license).
-To replace a photo, keep the same file name and aspect (industry 3:4, news 16:10).
+To replace a photo, keep the same file name and aspect (industry 3:4, news 16:10, service 9:10).

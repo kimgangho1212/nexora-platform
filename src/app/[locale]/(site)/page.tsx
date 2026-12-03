@@ -104,11 +104,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <HomeHeading en="SERVICE" title={t("servicesTitle")} desc={t("servicesDesc")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {HOME_SERVICE_CARDS.map((s) => (
-              <Link key={s.href} href={s.href} className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-navy hover:bg-navy hover:shadow-lift">
-                <span className="mb-6 grid h-14 w-14 place-items-center rounded-full bg-gold-soft text-gold-dark transition-colors group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-6 w-6" /></span>
-                <h3 className="text-[17px] font-bold transition-colors group-hover:text-white">{tr(s.title, locale)}</h3>
-                <p className="mt-2 flex-1 text-sm leading-6 text-ink-muted transition-colors group-hover:text-white/70">{tr(s.desc, locale)}</p>
-                <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors group-hover:text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+              <Link key={s.href} href={s.href} data-testid="service-card" className="group relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl bg-navy-900 p-7 shadow-sm transition-shadow duration-300 hover:shadow-lift">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/home/photos/service-${s.photo}.webp`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none" />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/55 to-transparent" />
+                <span aria-hidden className="absolute left-7 top-7 grid h-12 w-12 place-items-center rounded-full border border-gold/60 bg-navy-900/40 text-gold backdrop-blur-sm transition-colors group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-5 w-5" /></span>
+                <span className="relative">
+                  <span className="block text-[19px] font-bold text-white">{tr(s.title, locale)}</span>
+                  <span className="mt-2 block text-sm leading-6 text-white/75">{tr(s.desc, locale)}</span>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+                </span>
               </Link>
             ))}
           </div>
