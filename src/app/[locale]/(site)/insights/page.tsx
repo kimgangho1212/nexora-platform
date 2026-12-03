@@ -19,11 +19,16 @@ export default async function InsightsPage({ params, searchParams }: { params: P
   const { category } = await searchParams;
   const t = await getTranslations("insights");
   const tc = await getTranslations("common");
+  const tn = await getTranslations("nav");
   const posts = publishedPosts().filter((p) => !category || p.category === category);
   return (
     <div className="bg-surface pb-20">
       <div className="border-b border-line bg-white"><div className="container py-10"><p className="eyebrow mb-2">Insights</p><h1 className="text-[28px] font-extrabold md:text-[36px]">{t("title")}</h1><p className="mt-2 text-ink-muted">{t("desc")}</p></div></div>
       <div className="container py-8">
+        <Link href="/exhibitions" className="card mb-6 flex flex-wrap items-center justify-between gap-3 border-gold/50 bg-gold-soft p-5 hover:shadow-lift">
+          <span><span className="eyebrow">Trade Shows</span><span className="mt-1 block font-bold text-navy">{tn("exhibitions")}</span></span>
+          <span className="text-sm font-semibold text-gold-dark">→</span>
+        </Link>
         <div className="mb-8 flex flex-wrap gap-2">
           <Link href="/insights" className={`min-h-[40px] rounded-full border px-4 py-2 text-sm font-semibold ${!category ? "border-navy bg-navy text-white" : "border-line bg-white text-navy"}`}>{tc("all")}</Link>
           {POST_CATEGORIES.map((c) => (

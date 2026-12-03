@@ -53,7 +53,8 @@
     "dashboard": "个人中心",
     "admin": "管理后台",
     "experts": "专家",
-    "pricing": "价格说明"
+    "pricing": "价格说明",
+    "exhibitions": "中国展会"
   },
   "bottomNav": {
     "home": "首页",
@@ -356,7 +357,8 @@
       "subscription": "订阅管理",
       "reports": "可下载报告",
       "notifications": "通知",
-      "payments": "支付记录"
+      "payments": "支付记录",
+      "exhibitions": "中国展会"
     },
     "noConsultations": "暂无咨询记录。",
     "noFavorites": "暂无收藏企业。",
@@ -488,7 +490,8 @@
     "seo": "SEO·关键词",
     "audit": "操作记录",
     "backToSite": "返回网站",
-    "payments": "支付·订阅"
+    "payments": "支付·订阅",
+    "exhibitions": "展会管理"
   },
   "validation": {
     "required": "此项为必填。",
@@ -563,5 +566,33 @@
       "quote": "定制报价"
     },
     "partialRefund": "部分退款 {amount}"
+  },
+  "exhibitions": {
+    "title": "中国展会信息",
+    "eyebrow": "Trade Shows",
+    "desc": "为企业会员提供中国主要展会的日期、场馆、行业及参展方式。",
+    "upcoming": "即将举办",
+    "past": "往届展会",
+    "allIndustries": "全部行业",
+    "empty": "没有符合条件的展会。",
+    "schedule": "日期",
+    "scheduleTbd": "日期待确认",
+    "city": "城市",
+    "venue": "场馆",
+    "industries": "行业",
+    "organizer": "主办",
+    "website": "官方网站",
+    "guide": "参展指南",
+    "sample": "示例",
+    "sampleNote": "此为示例信息。日期与场馆每年变化，请务必以官网为准。",
+    "lockedTitle": "企业会员专享信息",
+    "lockedLogin": "请登录企业会员账号后查看。",
+    "lockedNotCompany": "仅限韩国、中国企业会员查看，请注册企业会员。",
+    "lockedPending": "企业会员审核通过后即可查看，管理员确认后将进行审核。",
+    "login": "登录",
+    "signup": "注册企业会员",
+    "consult": "参观·参展支持咨询",
+    "back": "展会列表",
+    "count": "共 {count} 个展会"
   }
 }

@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
-import { CONSULTATION_STATUSES, type Company, type ConsultationStatus } from "@/lib/types";
+import { CONSULTATION_STATUSES, type Company, type ConsultationStatus, type Exhibition } from "@/lib/types";
+import { redirect } from "next/navigation";
 import { slugify } from "@/lib/utils";
 
 /** Every admin action re-checks the role server-side. Client-provided roles are never trusted. */
@@ -311,4 +312,65 @@ export async function savePlan(fd: FormData) {
   p.isPublic = fd.get("isPublic") === "on";
   p.vatIncluded = fd.get("vatIncluded") === "on";
   done(admin.email, "plan.update", p.code);
+}
+
+// ───────── Exhibitions ─────────
+const date = z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).optional().default("");
+const ExhibitionSchema = z.object({
+  id: z.string().max(80).optional().default(""),
+  nameKo: z.string().trim().min(2).max(160),
+  nameZh: z.string().trim().max(160).optional().default(""),
+  startDate: date,
+  endDate: date,
+  noteKo: z.string().trim().max(500).optional().default(""),
+  noteZh: z.string().trim().max(500).optional().default(""),
+  cityKo: z.string().trim().min(1).max(80),
+  cityZh: z.string().trim().max(80).optional().default(""),
+  venueKo: z.string().trim().max(160).optional().default(""),
+  venueZh: z.string().trim().max(160).optional().default(""),
+  organizer: z.string().trim().max(200).optional().default(""),
+  website: z.string().trim().url().refine((u) => /^https?:\/\//.test(u), "http").or(z.literal("")).optional().default(""),
+  guideKo: z.string().trim().max(3000).optional().default(""),
+  guideZh: z.string().trim().max(3000).optional().default(""),
+  isPublic: z.enum(["true", "false"]).optional().default("true"),
+});
+const l10n = (ko: string, zh: string) => (ko || zh ? { ko: ko || zh, zh: zh || ko } : null);
+
+/** Creates or updates a trade show. Dates are optional: leave them empty until the organiser confirms them. */
+export async function saveExhibition(_: { ok: boolean; error?: string }, fd: FormData): Promise<{ ok: boolean; error?: string }> {
+  const admin = await requireAdmin();
+  const parsed = ExhibitionSchema.safeParse(Object.fromEntries([...fd.entries()].filter(([k]) => k !== "industries")));
+  if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${String(i.path[0])}: ${i.message}`).join(", ") };
+  const v = parsed.data;
+  if (v.startDate && v.endDate && v.endDate < v.startDate) return { ok: false, error: "endDate: 종료일이 시작일보다 빠릅니다." };
+  const industries = fd.getAll("industries").map(String).filter((s) => CATEGORIES.some((c) => c.slug === s));
+  const now = new Date().toISOString();
+  const fields = {
+    name: l10n(v.nameKo, v.nameZh)!, startDate: v.startDate || null, endDate: v.endDate || v.startDate || null,
+    scheduleNote: l10n(v.noteKo, v.noteZh), city: l10n(v.cityKo, v.cityZh)!, venue: l10n(v.venueKo, v.venueZh),
+    industries, organizer: v.organizer || null, website: v.website || null, guide: l10n(v.guideKo, v.guideZh),
+    isPublic: v.isPublic === "true", updatedAt: now,
+  };
+  const existing = v.id ? db().exhibitions.find((e) => e.id === v.id) : undefined;
+  if (v.id && !existing) return { ok: false, error: "not found" };
+  if (existing) {
+    Object.assign(existing, fields);
+    done(admin.email, "exhibition.update", existing.id);
+  } else {
+    const e: Exhibition = { id: randomUUID(), ...fields, isDemo: false, createdAt: now };
+    db().exhibitions.unshift(e);
+    done(admin.email, "exhibition.create", e.id);
+  }
+  revalidatePath("/[locale]/exhibitions", "layout");
+  redirect("/admin/exhibitions?saved=1");
+}
+
+export async function deleteExhibition(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const e = db().exhibitions.find((x) => x.id === id);
+  if (!e) return;
+  db().exhibitions = db().exhibitions.filter((x) => x.id !== id);
+  done(admin.email, "exhibition.delete", `${id} ${e.name.ko}`.slice(0, 200));
+  revalidatePath("/[locale]/exhibitions", "layout");
 }

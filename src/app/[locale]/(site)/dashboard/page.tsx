@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { Bell, FileDown, Heart, MessageSquareText, UserRound, CreditCard, Receipt } from "lucide-react";
+import { Bell, CalendarDays, FileDown, Heart, MessageSquareText, UserRound, CreditCard, Receipt } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { CompanyCard } from "@/components/CompanyCard";
 import { StatusTimeline } from "@/components/StatusTimeline";
@@ -64,6 +64,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             {menu.map(({ id, Icon }) => (
               <li key={id}><a href={`#${id}`} className="flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-navy hover:bg-white"><Icon className="h-4 w-4 text-gold-dark" aria-hidden />{t(`menu.${id}`)}</a></li>
             ))}
+            <li><Link href="/exhibitions" className="flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-navy hover:bg-white" data-testid="dash-exhibitions"><CalendarDays className="h-4 w-4 text-gold-dark" aria-hidden />{t("menu.exhibitions")}</Link></li>
           </ul>
         </nav>
         <div className="grid gap-6">

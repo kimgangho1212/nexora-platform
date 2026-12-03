@@ -46,3 +46,8 @@
   .gold-rule { @apply h-px w-12 bg-gold; }
   .prose-nx p { @apply mb-4 leading-8 text-ink-muted; }
 }
+
+/* Home hero: slow breathing glow. Off for reduced motion. */
+@keyframes hero-glow { 0%, 100% { opacity: .55; transform: translate3d(0,0,0) scale(1); } 50% { opacity: .9; transform: translate3d(-40px,30px,0) scale(1.08); } }
+.hero-glow { animation: hero-glow 14s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } }

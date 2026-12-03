@@ -53,7 +53,8 @@
     "dashboard": "마이페이지",
     "admin": "관리자",
     "experts": "전문가",
-    "pricing": "가격 안내"
+    "pricing": "가격 안내",
+    "exhibitions": "중국 전시회"
   },
   "bottomNav": {
     "home": "홈",
@@ -356,7 +357,8 @@
       "subscription": "구독 관리",
       "reports": "다운로드 가능한 보고서",
       "notifications": "알림",
-      "payments": "결제 내역"
+      "payments": "결제 내역",
+      "exhibitions": "중국 전시회"
     },
     "noConsultations": "상담 신청 내역이 없습니다.",
     "noFavorites": "저장한 관심 기업이 없습니다.",
@@ -488,7 +490,8 @@
     "seo": "SEO·키워드",
     "audit": "작업 이력",
     "backToSite": "사이트로 돌아가기",
-    "payments": "결제·구독"
+    "payments": "결제·구독",
+    "exhibitions": "전시회 관리"
   },
   "validation": {
     "required": "필수 입력 항목입니다.",
@@ -563,5 +566,33 @@
       "quote": "맞춤 견적"
     },
     "partialRefund": "부분 환불 {amount}"
+  },
+  "exhibitions": {
+    "title": "중국 전시회 정보",
+    "eyebrow": "Trade Shows",
+    "desc": "중국 주요 전시회의 일정, 장소, 업종과 참가 방법을 기업회원에게 안내합니다.",
+    "upcoming": "예정·진행",
+    "past": "지난 전시회",
+    "allIndustries": "전체 업종",
+    "empty": "조건에 맞는 전시회가 없습니다.",
+    "schedule": "일정",
+    "scheduleTbd": "일정 확인 필요",
+    "city": "도시",
+    "venue": "장소",
+    "industries": "업종",
+    "organizer": "주최",
+    "website": "공식 홈페이지",
+    "guide": "참가 안내",
+    "sample": "샘플",
+    "sampleNote": "샘플 정보입니다. 일정·장소는 매년 바뀌므로 공식 홈페이지에서 꼭 확인하세요.",
+    "lockedTitle": "기업회원 전용 정보입니다",
+    "lockedLogin": "로그인 후 기업회원으로 이용할 수 있습니다.",
+    "lockedNotCompany": "한국·중국 기업회원만 열람할 수 있습니다. 기업회원으로 가입해 주세요.",
+    "lockedPending": "기업회원 승인 후 열람할 수 있습니다. 승인은 관리자가 확인 후 진행합니다.",
+    "login": "로그인",
+    "signup": "기업회원 가입",
+    "consult": "참관·출품 지원 상담",
+    "back": "전시회 목록",
+    "count": "전시회 {count}건"
   }
 }

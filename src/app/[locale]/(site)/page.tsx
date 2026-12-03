@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, Check } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { HeroSearch } from "@/components/home/HeroSearch";
+import { HeroBackground } from "@/components/home/HeroBackground";
 import { Icon } from "@/components/Icon";
 import { CompanyCard } from "@/components/CompanyCard";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -44,8 +45,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       {/* HERO */}
       <section className="relative overflow-hidden bg-navy-900 text-white">
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:56px_56px]" />
-        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-primary/25 blur-3xl" />
+        <HeroBackground />
         <div className="container relative py-16 md:py-24 lg:py-28">
           <p className="eyebrow mb-5 text-gold">{t("eyebrow")}</p>
           <h1 className="max-w-3xl text-[34px] font-extrabold leading-[1.2] text-white md:text-[52px]">
@@ -157,7 +157,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <SectionHeading eyebrow="Insights" title={t("insightsTitle")} desc={t("insightsDesc")} />
           <div className="mb-8 flex flex-wrap gap-2">
             {INSIGHT_TABS.map((tab) => (
-              <Link key={tab.key} href={`/insights?category=${tab.category}`} className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-semibold text-navy hover:border-gold hover:text-primary">
+              <Link key={tab.key} href={tab.key === "exhibition" ? "/exhibitions" : `/insights?category=${tab.category}`} className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-semibold text-navy hover:border-gold hover:text-primary">
                 {t(`insightsTabs.${tab.key}`)}
               </Link>
             ))}

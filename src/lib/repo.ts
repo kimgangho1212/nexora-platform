@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./demo/store";
-import type { Company, CompanyType, Verification } from "./types";
+import type { Company, CompanyType, Exhibition, User, Verification } from "./types";
 import { CATEGORIES, REGIONS } from "./demo/reference";
 
 export interface CompanyQuery {
@@ -109,4 +109,31 @@ export function plans() {
 
 export function settings() {
   return db().settings;
+}
+
+// ───────── Exhibitions (company members only) ─────────
+export type ExhibitionAccess = "ok" | "login" | "notCompany" | "pending";
+
+/** Approved Korean/Chinese company members and admins can read trade show info. */
+export function exhibitionAccess(user: User | null): ExhibitionAccess {
+  if (!user) return "login";
+  if (user.role === "admin") return "ok";
+  if (user.role !== "kr_company" && user.role !== "cn_company") return "notCompany";
+  return user.approval === "approved" && !user.suspended ? "ok" : "pending";
+}
+
+/** Upcoming first (by start date), then entries without confirmed dates, then past ones. */
+export function listExhibitions(opts: { industry?: string; past?: boolean } = {}): Exhibition[] {
+  const d = db();
+  const today = new Date().toISOString().slice(0, 10);
+  const list = d.exhibitions.filter((e) => e.isPublic && (d.settings.demoDataEnabled || !e.isDemo) && (!opts.industry || e.industries.includes(opts.industry)));
+  const isPast = (e: Exhibition) => !!(e.endDate ?? e.startDate) && (e.endDate ?? e.startDate)! < today;
+  return list
+    .filter((e) => (opts.past ? isPast(e) : !isPast(e)))
+    .sort((a, b) => (opts.past ? (b.startDate ?? "").localeCompare(a.startDate ?? "") : (a.startDate ?? "9999").localeCompare(b.startDate ?? "9999")));
+}
+
+export function getExhibition(id: string) {
+  const e = db().exhibitions.find((x) => x.id === id);
+  return e && e.isPublic ? e : null;
 }

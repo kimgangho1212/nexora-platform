@@ -118,6 +118,25 @@ export interface User {
   createdAt: string;
 }
 
+/** China trade show listing. Shown to approved company members only. */
+export interface Exhibition {
+  id: string;
+  name: L10n;
+  startDate: string | null; // YYYY-MM-DD; null when the official dates are not confirmed yet
+  endDate: string | null;
+  scheduleNote: L10n | null; // e.g. "every spring; check the official site"
+  city: L10n;
+  venue: L10n | null;
+  industries: string[]; // category slugs
+  organizer: string | null;
+  website: string | null;
+  guide: L10n | null; // how to take part
+  isPublic: boolean;
+  isDemo: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Post {
   slug: string;
   category: string;

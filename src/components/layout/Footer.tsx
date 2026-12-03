@@ -41,6 +41,7 @@ export async function Footer() {
             <li><Link className="hover:text-white" href="/companies">{tn("companies")}</Link></li>
             <li><Link className="hover:text-white" href="/pricing">{tn("pricing")}</Link></li>
             <li><Link className="hover:text-white" href="/insights">{tn("insights")}</Link></li>
+            <li><Link className="hover:text-white" href="/exhibitions">{tn("exhibitions")}</Link></li>
             <li><Link className="hover:text-white" href="/experts">{tn("experts")}</Link></li>
             <li><Link className="hover:text-white" href="/matching">{tn("matching")}</Link></li>
           </ul>

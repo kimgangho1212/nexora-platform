@@ -2,9 +2,10 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import type { AuditLog, Company, Consultation, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
+import type { AuditLog, Company, Consultation, Exhibition, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
 import { buildDemoCompanies } from "./companies";
 import { FAQS, PLANS, buildExperts, buildPosts } from "./content";
+import { buildExhibitions } from "./exhibitions";
 import { hashPassword } from "../password";
 
 /**
@@ -19,6 +20,7 @@ export interface DemoDB {
   experts: Expert[];
   consultations: Consultation[];
   posts: Post[];
+  exhibitions: Exhibition[];
   faqs: Faq[];
   plans: Plan[];
   audit: AuditLog[];
@@ -62,6 +64,7 @@ function seed(): DemoDB {
     experts: buildExperts(),
     consultations,
     posts: buildPosts(),
+    exhibitions: buildExhibitions(),
     faqs: FAQS,
     plans: PLANS,
     audit: [],
@@ -96,6 +99,7 @@ function load(): DemoDB {
         parsed.payments ??= [];
         parsed.subscriptions ??= [];
         parsed.orderSeq ??= 0;
+        parsed.exhibitions ??= buildExhibitions();
         // Sample consultations were removed from the seed; drop them from older files too.
         parsed.consultations = (parsed.consultations ?? []).filter((c) => !c.isDemo);
         return parsed;
