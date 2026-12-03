@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/routing";
 import { db } from "@/lib/demo/store";
 import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
-import { deleteCompany, updateCompanyFlags } from "@/app/actions/admin";
+import { deleteCompanies, deleteCompany, updateCompanyFlags } from "@/app/actions/admin";
 import { formatDate } from "@/lib/utils";
 import { BulkDeleteBar, BulkSelectProvider, RowCheckbox, SelectAllCheckbox } from "@/components/admin/BulkSelect";
 
@@ -24,7 +24,7 @@ export default async function AdminCompanies({ params, searchParams }: { params:
       </div>
       <form role="search" className="flex gap-2"><input name="q" defaultValue={q} placeholder="기업명(한/중/영), 신용코드" className="input max-w-sm" /><button className="btn-navy btn-sm">검색</button></form>
       <BulkSelectProvider ids={list.map((c) => c.id)}>
-      <BulkDeleteBar />
+      <BulkDeleteBar action={deleteCompanies} />
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[1000px] text-left text-sm">
           <thead className="bg-surface text-xs text-ink-subtle"><tr><th className="w-12 px-4 py-3"><SelectAllCheckbox /></th><th className="px-4 py-3">기업</th><th className="px-4 py-3">지역/업종</th><th className="px-4 py-3">출처 · 수집일</th><th className="px-4 py-3">검증</th><th className="px-4 py-3">추천</th><th className="px-4 py-3">공개</th><th className="px-4 py-3"></th></tr></thead>

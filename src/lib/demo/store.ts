@@ -2,7 +2,7 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import type { AuditLog, Company, Consultation, ConsultationStatus, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
+import type { AuditLog, Company, Consultation, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
 import { buildDemoCompanies } from "./companies";
 import { FAQS, PLANS, buildExperts, buildPosts } from "./content";
 import { hashPassword } from "../password";
@@ -40,8 +40,6 @@ export const DEMO_ACCOUNTS = {
   customer: { email: "customer@nexora.demo", password: "Demo1234!" },
 };
 
-const SERVICES = ["company-investigation", "china-sourcing", "china-oem", "china-trade", "china-factory"];
-const STATUS_FLOW: ConsultationStatus[] = ["received", "reviewing", "quoting", "approved", "awaiting_payment", "in_progress", "result_review", "completed"];
 
 function seed(): DemoDB {
   const now = new Date().toISOString();
@@ -54,40 +52,8 @@ function seed(): DemoDB {
     { id: "demo-user-expert", email: "expert@nexora.demo", passwordHash: hashPassword(randomUUID()), name: "DEMO 전문가 신청자", phone: "010-0000-0002", country: "KR", role: "expert", companyName: null, industry: "trade", bizRegNo: null, approval: "pending", emailVerified: true, suspended: false, favorites: [], isDemo: true, createdAt: now },
   ];
 
-  const consultations: Consultation[] = Array.from({ length: 10 }).map((_, i) => {
-    const created = new Date(Date.now() - (10 - i) * 86400000 * 3).toISOString();
-    const status = i === 9 ? "cancelled" : STATUS_FLOW[i % STATUS_FLOW.length];
-    const idx = STATUS_FLOW.indexOf(status);
-    const history = (idx >= 0 ? STATUS_FLOW.slice(0, idx + 1) : ["received", "cancelled"] as ConsultationStatus[]).map((s, k) => ({
-      status: s,
-      at: new Date(new Date(created).getTime() + k * 86400000).toISOString(),
-      by: k === 0 ? "system" : "DEMO 관리자",
-    }));
-    return {
-      id: `demo-cs-${i + 1}`,
-      ticket: `NX-DEMO-${String(i + 1).padStart(4, "0")}`,
-      kind: (["investigation", "sourcing", "oem", "trade", "general"] as const)[i % 5],
-      userId: i < 4 ? customerId : null,
-      name: `DEMO 신청자 ${i + 1}`,
-      company: `DEMO 테스트기업 ${i + 1}`,
-      phone: "010-0000-0000",
-      email: i < 4 ? DEMO_ACCOUNTS.customer.email : `tester${i + 1}@example.com`,
-      service: SERVICES[i % SERVICES.length],
-      budget: ["100만원 이하", "100~500만원", "500~1,000만원", "협의"][i % 4],
-      schedule: "1개월 이내",
-      message: "테스트 상담 데이터입니다. 실제 고객 문의가 아닙니다.",
-      details: {},
-      attachments: [],
-      relatedCompanySlug: i % 3 === 0 ? "demo-xinda-electronics" : null,
-      status,
-      assignee: i % 2 === 0 ? "DEMO 매니저" : null,
-      internalMemo: "내부 메모 예시 (고객에게 노출되지 않음)",
-      history,
-      isDemo: true,
-      createdAt: created,
-      updatedAt: history[history.length - 1].at,
-    };
-  });
+  // No sample consultations: the admin list starts empty and only holds real requests.
+  const consultations: Consultation[] = [];
 
   return {
     version: DB_VERSION,
@@ -130,6 +96,8 @@ function load(): DemoDB {
         parsed.payments ??= [];
         parsed.subscriptions ??= [];
         parsed.orderSeq ??= 0;
+        // Sample consultations were removed from the seed; drop them from older files too.
+        parsed.consultations = (parsed.consultations ?? []).filter((c) => !c.isDemo);
         return parsed;
       }
     }

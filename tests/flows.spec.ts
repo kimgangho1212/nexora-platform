@@ -78,6 +78,8 @@ test.describe.serial("NEXORA core scenarios", () => {
   test("6 & 10. admin sees the request and changes its status; customer sees the update", async ({ page, browser }) => {
     await login(page, ADMIN.email, ADMIN.password);
     await expect(page).toHaveURL(/\/admin/);
+    await page.goto("/admin/consultations");
+    await expect(page.locator("body")).not.toContainText("NX-DEMO"); // no sample consultations
     await page.goto("/admin/consultations?q=E2E");
     await page.locator("tbody a").first().click();
     await page.getByLabel("진행 상태").selectOption("reviewing");

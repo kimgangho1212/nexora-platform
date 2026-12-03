@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { deleteCompanies } from "@/app/actions/admin";
 
 type Ctx = { ids: string[]; selected: Set<string>; toggle: (id: string) => void; setAll: (on: boolean) => void; clear: () => void };
 const SelectCtx = createContext<Ctx | null>(null);
@@ -52,20 +51,23 @@ export function SelectAllCheckbox() {
   );
 }
 
-export function BulkDeleteBar() {
+type Labels = { noun: string; unit: string; hint: string };
+const COMPANY: Labels = { noun: "기업", unit: "곳", hint: "삭제할 기업을 체크하세요" };
+
+export function BulkDeleteBar({ action, labels = COMPANY }: { action: (fd: FormData) => Promise<unknown>; labels?: Labels }) {
   const { selected, setAll, clear, ids } = useSel();
   const [pending, start] = useTransition();
   const n = selected.size;
   function onDelete() {
     if (!n) return;
-    if (!window.confirm(`선택한 기업 ${n}곳을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
+    if (!window.confirm(`선택한 ${labels.noun} ${n}${labels.unit}을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
     const fd = new FormData();
     for (const id of selected) fd.append("ids", id);
-    start(async () => { await deleteCompanies(fd); clear(); });
+    start(async () => { await action(fd); clear(); });
   }
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-4 py-3" role="region" aria-label="선택한 기업 작업">
-      <span className="text-sm font-semibold" aria-live="polite" data-testid="selected-count">{n > 0 ? `${n}곳 선택됨` : "삭제할 기업을 체크하세요"}</span>
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-4 py-3" role="region" aria-label={`선택한 ${labels.noun} 작업`}>
+      <span className="text-sm font-semibold" aria-live="polite" data-testid="selected-count">{n > 0 ? `${n}${labels.unit} 선택됨` : labels.hint}</span>
       {ids.length > 0 && (
         <button type="button" onClick={() => setAll(n !== ids.length)} className="text-sm text-primary underline-offset-2 hover:underline">
           {n === ids.length ? "선택 해제" : `목록 전체 선택 (${ids.length})`}
