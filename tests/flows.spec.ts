@@ -223,3 +223,20 @@ test("desktop 1280px: no horizontal overflow on key pages", async ({ page }) => 
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test("home hero slider and news carousel work", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.getByTestId("home-hero");
+  await expect(hero.getByRole("heading", { level: 1 })).toContainText("NEXORA");
+  await expect(hero.getByText("01", { exact: true })).toBeVisible();
+  await page.getByTestId("hero-pause").click();
+  await page.getByTestId("hero-next").click();
+  await expect(hero.getByText("02", { exact: true })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "OEM·ODM 알아보기" })).toBeVisible();
+  await expect(page.getByTestId("industry-showcase").getByRole("link")).toHaveCount(5);
+  const track = page.getByTestId("news-track");
+  await track.scrollIntoViewIfNeeded();
+  const before = await track.evaluate((el) => el.scrollLeft);
+  await page.getByTestId("news-next").click();
+  await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before);
+});

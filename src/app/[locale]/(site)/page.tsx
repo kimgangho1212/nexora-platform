@@ -2,17 +2,20 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, Check } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { HeroSearch } from "@/components/home/HeroSearch";
-import { HeroBackground } from "@/components/home/HeroBackground";
+import { HeroGlobe } from "@/components/home/HeroGlobe";
+import { HeroSlider, ScrollCue } from "@/components/home/HeroSlider";
+import { NewsCarousel } from "@/components/home/NewsCarousel";
+import { FloatingActions } from "@/components/home/FloatingActions";
+import { POST_CATEGORIES } from "@/lib/demo/content";
 import { Icon } from "@/components/Icon";
 import { CompanyCard } from "@/components/CompanyCard";
-import { SectionHeading } from "@/components/SectionHeading";
 import { FaqList } from "@/components/Faq";
 import { CATEGORIES } from "@/lib/demo/reference";
 import { HOME_SERVICE_CARDS } from "@/lib/services";
 import { faqs, featuredCompanies, plans, publishedPosts } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
 import { pageMeta } from "@/lib/seo";
-import { formatKRW, tr } from "@/lib/utils";
+import { cn, formatKRW, tr } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -28,6 +31,21 @@ const INSIGHT_TABS = [
   { key: "import", category: "import-guide" },
   { key: "oem", category: "oem-odm" },
 ] as const;
+const INDUSTRY_HIGHLIGHTS = ["electronics", "machinery", "beauty", "apparel", "packaging"];
+const NEWS_ART = ["electronics", "packaging", "machinery", "apparel", "beauty"];
+
+/** Reference-style heading: large English display word with the Korean/Chinese title under it. */
+function HomeHeading({ en, title, desc, align = "center", light = false, className }: { en: string; title: string; desc?: string; align?: "left" | "center"; light?: boolean; className?: string }) {
+  return (
+    <div className={cn("mb-12", align === "center" && "mx-auto max-w-2xl text-center", className)}>
+      <h2>
+        <span className={cn("block text-[32px] font-extrabold leading-none tracking-tight md:text-[48px]", light ? "text-white" : "text-navy")}>{en}</span>
+        <span className={cn("mt-3 block text-[17px] font-bold md:text-[19px]", light ? "text-gold" : "text-gold-dark")}>{title}</span>
+      </h2>
+      {desc && <p className={cn("mt-3 text-[15.5px] leading-7", light ? "text-white/70" : "text-ink-muted")}>{desc}</p>}
+    </div>
+  );
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -37,40 +55,60 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tc = await getTranslations("common");
   const user = await getCurrentUser();
   const featured = featuredCompanies();
-  const posts = publishedPosts().slice(0, 3);
+  const posts = publishedPosts().slice(0, 8);
   const homeFaqs = faqs().filter((f) => HOME_FAQ_IDS.includes(f.id));
   const paidPlans = plans().filter((p) => p.code !== "FREE");
+
+  const slideCopy = (n: 1 | 2 | 3) => {
+    const k = n === 1 ? { e: "eyebrow", t1: "heroTitle1", t2: "heroTitle2", d: "heroDesc" } : { e: `slide${n}Eyebrow`, t1: `slide${n}Title1`, t2: `slide${n}Title2`, d: `slide${n}Desc` };
+    const ctas = n === 1
+      ? [{ href: "/companies", label: t("ctaFind") }, { href: "/consultation", label: t("ctaConsult") }]
+      : n === 2
+        ? [{ href: "/china-oem", label: t("slide2Cta1") }, { href: "/china-sourcing", label: t("slide2Cta2") }]
+        : [{ href: "/company-investigation", label: t("slide3Cta1") }, { href: "/pricing", label: t("slide3Cta2") }];
+    const Heading = n === 1 ? "h1" : "p";
+    return (
+      <div>
+        <p className="eyebrow mb-5 text-gold">{t(k.e)}</p>
+        <Heading className="max-w-3xl text-[34px] font-extrabold leading-[1.18] tracking-tight text-white md:text-[56px]">
+          {t(k.t1)}<br />{t.rich(k.t2, { b: (c) => <span className="text-gold">{c}</span> })}
+        </Heading>
+        <p className="mt-6 max-w-xl text-[16.5px] leading-8 text-white/75 md:text-lg">{t(k.d)}</p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href={ctas[0].href} className="btn-gold px-7">{ctas[0].label}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link href={ctas[1].href} className="btn-ghost-light px-7">{ctas[1].label}</Link>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden bg-navy-900 text-white">
-        <HeroBackground />
-        <div className="container relative py-16 md:py-24 lg:py-28">
-          <p className="eyebrow mb-5 text-gold">{t("eyebrow")}</p>
-          <h1 className="max-w-3xl text-[34px] font-extrabold leading-[1.2] text-white md:text-[52px]">
-            {t("heroTitle1")}<br />{t.rich("heroTitle2", { b: (c) => <span className="text-gold">{c}</span> })}
-          </h1>
-          <p className="mt-6 max-w-2xl text-[16.5px] leading-8 text-white/75 md:text-lg">{t("heroDesc")}</p>
-          <div className="mt-10 max-w-3xl"><HeroSearch /></div>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href="/companies" className="btn-gold px-7">{t("ctaFind")}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
-            <Link href="/consultation" className="btn-ghost-light px-7">{t("ctaConsult")}</Link>
-          </div>
+      <section className="relative overflow-hidden bg-navy-900 text-white" data-testid="home-hero">
+        <HeroGlobe />
+        <div className="container relative flex min-h-[640px] flex-col justify-center py-16 md:min-h-[760px] md:py-24">
+          <HeroSlider
+            slides={[slideCopy(1), slideCopy(2), slideCopy(3)]}
+            labels={{ prev: t("heroPrev"), next: t("heroNext"), pause: t("heroPause"), play: t("heroPlay"), slide: t("heroSlide"), scroll: t("scroll") }}
+          >
+            <div className="mt-10 max-w-3xl"><HeroSearch /></div>
+          </HeroSlider>
         </div>
+        <ScrollCue label={t("scroll")} />
       </section>
 
       {/* SERVICES */}
       <section className="section bg-white">
         <div className="container">
-          <SectionHeading eyebrow="Services" title={t("servicesTitle")} desc={t("servicesDesc")} />
+          <HomeHeading en="SERVICE" title={t("servicesTitle")} desc={t("servicesDesc")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {HOME_SERVICE_CARDS.map((s) => (
-              <Link key={s.href} href={s.href} className="card group flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift">
-                <span className="mb-5 grid h-12 w-12 place-items-center rounded-lg bg-navy text-gold"><Icon name={s.icon} className="h-6 w-6" /></span>
-                <h3 className="text-[17px] font-bold">{tr(s.title, locale)}</h3>
-                <p className="mt-2 flex-1 text-sm leading-6 text-ink-muted">{tr(s.desc, locale)}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+              <Link key={s.href} href={s.href} className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-navy hover:bg-navy hover:shadow-lift">
+                <span className="mb-6 grid h-14 w-14 place-items-center rounded-full bg-gold-soft text-gold-dark transition-colors group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-6 w-6" /></span>
+                <h3 className="text-[17px] font-bold transition-colors group-hover:text-white">{tr(s.title, locale)}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-ink-muted transition-colors group-hover:text-white/70">{tr(s.desc, locale)}</p>
+                <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors group-hover:text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
               </Link>
             ))}
           </div>
@@ -80,17 +118,38 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* INDUSTRIES */}
       <section className="section bg-surface">
         <div className="container">
-          <SectionHeading eyebrow="Industries" title={t("industriesTitle")} desc={t("industriesDesc")} />
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            {CATEGORIES.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/companies?category=${c.slug}`} className="flex h-full min-h-[104px] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white p-3 text-center text-[13.5px] font-semibold text-navy transition-colors hover:border-gold hover:text-primary">
-                  <Icon name={c.icon} className="h-6 w-6 text-primary" />
-                  {tr(c.name, locale)}
-                </Link>
-              </li>
-            ))}
+          <HomeHeading en="INDUSTRIES" title={t("industriesTitle")} desc={t("industriesDesc")} />
+          <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:h-[480px] md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden" data-testid="industry-showcase">
+            {INDUSTRY_HIGHLIGHTS.map((slug) => {
+              const c = CATEGORIES.find((x) => x.slug === slug)!;
+              return (
+                <li key={slug} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto md:flex-1 md:transition-[flex-grow] md:duration-500 md:ease-out md:hover:flex-[2.2]">
+                  <Link href={`/companies?category=${slug}`} className="group relative block h-[380px] overflow-hidden rounded-2xl bg-navy-900 md:h-full">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/home/industries/${slug}.svg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-navy-900/95 via-navy-900/20 to-transparent" />
+                    <span className="absolute inset-x-0 bottom-0 p-6">
+                      <span className="mb-3 grid h-10 w-10 place-items-center rounded-full border border-gold/50 text-gold"><Icon name={c.icon} className="h-5 w-5" /></span>
+                      <span className="block text-[19px] font-bold text-white">{tr(c.name, locale)}</span>
+                      <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-gold">{t("industryCta")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
+          <div className="mt-10">
+            <p className="mb-4 text-center text-sm font-semibold text-ink-muted">{t("industriesAll")}</p>
+            <ul className="flex flex-wrap justify-center gap-2">
+              {CATEGORIES.map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/companies?category=${c.slug}`} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold text-navy transition-colors hover:border-gold hover:text-primary">
+                    <Icon name={c.icon} className="h-4 w-4 text-gold-dark" />{tr(c.name, locale)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -98,7 +157,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="section bg-white">
         <div className="container">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <SectionHeading eyebrow="Featured" title={t("featuredTitle")} desc={t("featuredDesc")} className="mb-0" />
+            <HomeHeading en="FEATURED" title={t("featuredTitle")} desc={t("featuredDesc")} align="left" className="mb-0" />
             <Link href="/companies" className="btn-outline btn-sm self-start md:self-auto">{tc("more")}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
           {featured.length ? (
@@ -114,7 +173,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* PROCESS */}
       <section className="section bg-navy text-white">
         <div className="container">
-          <SectionHeading eyebrow="Process" title={t("processTitle")} light />
+          <HomeHeading en="PROCESS" title={t("processTitle")} light />
           <ol className="grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-2 lg:grid-cols-6">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <li key={n} className="bg-navy p-6">
@@ -130,7 +189,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* PLANS */}
       <section className="section bg-surface">
         <div className="container">
-          <SectionHeading eyebrow="Subscription" title={t("plansTitle")} desc={t("plansDesc")} align="center" />
+          <HomeHeading en="SUBSCRIPTION" title={t("plansTitle")} desc={t("plansDesc")} />
           <div className="grid gap-5 md:grid-cols-3">
             {paidPlans.map((p) => {
               const hi = p.code === "BUSINESS";
@@ -151,25 +210,38 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* INSIGHTS */}
-      <section className="section bg-white">
+      {/* NEWS */}
+      <section className="section overflow-hidden bg-white">
         <div className="container">
-          <SectionHeading eyebrow="Insights" title={t("insightsTitle")} desc={t("insightsDesc")} />
-          <div className="mb-8 flex flex-wrap gap-2">
+          <HomeHeading en="NEWS & INSIGHTS" title={t("insightsTitle")} desc={t("insightsDesc")} />
+          <div className="mb-8 flex flex-wrap justify-center gap-2">
             {INSIGHT_TABS.map((tab) => (
               <Link key={tab.key} href={tab.key === "exhibition" ? "/exhibitions" : `/insights?category=${tab.category}`} className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-semibold text-navy hover:border-gold hover:text-primary">
                 {t(`insightsTabs.${tab.key}`)}
               </Link>
             ))}
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {posts.map((p) => (
-              <Link key={p.slug} href={`/insights/${p.slug}`} className="card group p-6 hover:shadow-lift">
-                <p className="eyebrow">{p.category.toUpperCase()}</p>
-                <h3 className="mt-3 text-[17px] font-bold leading-snug group-hover:text-primary">{tr(p.title, locale)}</h3>
-                <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink-muted">{tr(p.excerpt, locale)}</p>
-              </Link>
-            ))}
+          <NewsCarousel prev={t("newsPrev")} next={t("newsNext")}>
+            {posts.map((p, idx) => {
+              const cat = POST_CATEGORIES.find((c) => c.slug === p.category);
+              return (
+                <Link key={p.slug} href={`/insights/${p.slug}`} data-card className="group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lift sm:w-[46%] lg:w-[calc((100%-40px)/3)]">
+                  <span className="relative block aspect-[16/10] overflow-hidden bg-navy-900">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/home/industries/${NEWS_ART[idx % NEWS_ART.length]}.svg`} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className="absolute left-4 top-4 rounded-full bg-navy-900/80 px-3 py-1 text-xs font-semibold text-gold backdrop-blur">{cat ? tr(cat.name, locale) : p.category}</span>
+                  </span>
+                  <span className="flex flex-1 flex-col p-6">
+                    <span className="text-[17px] font-bold leading-snug text-navy group-hover:text-primary">{tr(p.title, locale)}</span>
+                    <span className="mt-3 line-clamp-2 text-sm leading-6 text-ink-muted">{tr(p.excerpt, locale)}</span>
+                    {p.publishedAt && <span className="mt-auto pt-4 font-mono text-xs text-ink-subtle">{p.publishedAt.slice(0, 10).replaceAll("-", ".")}</span>}
+                  </span>
+                </Link>
+              );
+            })}
+          </NewsCarousel>
+          <div className="mt-4 text-center">
+            <Link href="/insights" className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-primary hover:text-gold-dark">{t("newsMore")}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         </div>
       </section>
@@ -177,21 +249,30 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* FAQ */}
       <section className="section bg-surface">
         <div className="container max-w-3xl">
-          <SectionHeading eyebrow="FAQ" title={t("faqTitle")} align="center" />
+          <HomeHeading en="FAQ" title={t("faqTitle")} />
           <FaqList items={homeFaqs.map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))} />
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-navy-900">
-        <div className="container flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center">
+      {/* CONTACT BAND */}
+      <section className="relative overflow-hidden bg-navy-900">
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(rgb(var(--c-gold)/0.18)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_at_85%_50%,black_10%,transparent_65%)]" />
+        <div aria-hidden className="absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full border border-gold/25" />
+        <div aria-hidden className="absolute -right-6 top-1/2 h-[260px] w-[260px] -translate-y-1/2 rounded-full border border-gold/15" />
+        <div className="container relative flex flex-col items-start justify-between gap-8 py-20 md:flex-row md:items-center">
           <div>
-            <h2 className="text-[26px] font-extrabold leading-snug text-white md:text-[32px]">{t("ctaTitle1")}<br /><span className="text-gold">{t("ctaTitle2")}</span></h2>
-            <p className="mt-3 text-white/70">{t("ctaDesc")}</p>
+            <p className="eyebrow mb-4 text-gold">{t("contactEyebrow")}</p>
+            <h2 className="text-[26px] font-extrabold leading-snug text-white md:text-[34px]">{t("ctaTitle1")}<br /><span className="text-gold">{t("ctaTitle2")}</span></h2>
+            <p className="mt-4 text-white/75">{t("contactSub")}</p>
+            <p className="mt-1 text-sm text-white/55">{t("ctaDesc")}</p>
           </div>
-          <Link href="/consultation" className="btn-gold shrink-0 px-8">{tc("freeConsult")}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <Link href="/consultation" className="btn-gold px-8">{tc("freeConsult")}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link href="/support" className="btn-ghost-light px-8">{t("contactSupport")}</Link>
+          </div>
         </div>
       </section>
+      <FloatingActions consult={t("floatConsult")} top={t("floatTop")} />
     </>
   );
 }

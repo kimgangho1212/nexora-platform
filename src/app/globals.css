@@ -48,6 +48,8 @@
 }
 
 /* Home hero: slow breathing glow. Off for reduced motion. */
-@keyframes hero-glow { 0%, 100% { opacity: .55; transform: translate3d(0,0,0) scale(1); } 50% { opacity: .9; transform: translate3d(-40px,30px,0) scale(1.08); } }
-.hero-glow { animation: hero-glow 14s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } }
+@keyframes hero-progress { from { width: 0; } to { width: 100%; } }
+.hero-progress { animation: hero-progress linear forwards; }
+@keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(250%); } }
+.scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
