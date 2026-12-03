@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
@@ -32,9 +33,7 @@ export async function Header() {
           <div className="hidden items-center gap-2 xl:flex">
             {user ? (
               <>
-                <Link href={user.role === "admin" ? "/admin" : "/dashboard"} className="btn-outline btn-sm">
-                  {user.role === "admin" ? t("admin") : t("dashboard")}
-                </Link>
+                <Link href="/dashboard" className="btn-outline btn-sm">{t("dashboard")}</Link>
                 <form action={logoutAction}>
                   <button className="btn-sm btn text-ink-muted hover:text-navy" type="submit">{t("logout")}</button>
                 </form>
@@ -46,6 +45,11 @@ export async function Header() {
               </>
             )}
           </div>
+          {user?.role === "admin" && (
+            <Link href="/admin" className="btn-gold btn-sm" data-testid="header-admin">
+              <ShieldCheck className="h-4 w-4" aria-hidden />{t("admin")}
+            </Link>
+          )}
           <Suspense fallback={null}><MobileMenu loggedIn={!!user} isAdmin={user?.role === "admin"} /></Suspense>
         </div>
       </div>

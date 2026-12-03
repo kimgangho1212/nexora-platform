@@ -50,6 +50,14 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           <form action={logoutAction}><button className="btn-outline btn-sm">{tn("logout")}</button></form>
         </div>
       </div>
+      {user.role === "admin" && (
+        <div className="container pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-gold-soft px-5 py-4" data-testid="admin-banner">
+            <p className="text-sm font-semibold text-navy">{t("adminBanner")}</p>
+            <Link href="/admin" className="btn-navy btn-sm">{t("goAdmin")}</Link>
+          </div>
+        </div>
+      )}
       <div className="container grid gap-8 py-8 lg:grid-cols-[220px_1fr]">
         <nav aria-label={t("title")} className="lg:sticky lg:top-24 lg:self-start">
           <ul className="flex gap-1 overflow-x-auto lg:grid">

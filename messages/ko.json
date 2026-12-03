@@ -344,6 +344,8 @@
     "resetDemo": "Demo Mode에서는 실제 메일이 발송되지 않습니다. Supabase 연결 후 활성화됩니다."
   },
   "dashboard": {
+    "adminBanner": "관리자 계정으로 로그인했어요. 기업 DB, 상담, 결제를 관리할 수 있어요.",
+    "goAdmin": "관리자 페이지로 이동",
     "title": "마이페이지",
     "welcome": "{name}님, 안녕하세요.",
     "menu": {

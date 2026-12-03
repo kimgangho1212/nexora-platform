@@ -85,6 +85,13 @@ test.describe.serial("NEXORA core scenarios", () => {
     await page.getByRole("button", { name: "저장" }).click();
     await expect(page.getByText("상태 변경 이력")).toBeVisible();
     await expect(page.locator("ol").last()).toContainText("요구사항 확인");
+    // Admin shortcuts on the public site: header button, footer link, My Page banner.
+    await page.goto("/");
+    await expect(page.getByTestId("header-admin")).toBeVisible();
+    await expect(page.getByTestId("footer-admin")).toHaveCount(1);
+    await page.goto("/dashboard");
+    await page.getByTestId("admin-banner").getByRole("link").click();
+    await expect(page).toHaveURL(/\/admin$/);
 
     const ctx = await browser.newContext();
     const p2 = await ctx.newPage();
@@ -99,6 +106,9 @@ test.describe.serial("NEXORA core scenarios", () => {
     await login(page, USER.email, USER.password);
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByTestId("header-admin")).toHaveCount(0);
+    await expect(page.getByTestId("footer-admin")).toHaveCount(0);
+    await expect(page.getByTestId("admin-banner")).toHaveCount(0);
     const res = await page.request.get("/api/admin/companies/export");
     expect(res.status()).toBe(403);
   });

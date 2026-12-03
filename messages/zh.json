@@ -344,6 +344,8 @@
     "resetDemo": "演示模式不会实际发送邮件，连接Supabase后启用。"
   },
   "dashboard": {
+    "adminBanner": "您已使用管理员账号登录，可管理企业库、咨询和支付。",
+    "goAdmin": "进入管理后台",
     "title": "个人中心",
     "welcome": "{name}，您好。",
     "menu": {
