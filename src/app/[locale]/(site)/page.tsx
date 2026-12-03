@@ -32,7 +32,7 @@ const INSIGHT_TABS = [
   { key: "oem", category: "oem-odm" },
 ] as const;
 const INDUSTRY_HIGHLIGHTS = ["electronics", "machinery", "beauty", "apparel", "packaging"];
-const NEWS_ART = ["electronics", "packaging", "machinery", "apparel", "beauty"];
+const NEWS_ART = ["port-aerial", "auto-factory", "container-ship", "engineer", "plant"];
 
 /** Reference-style heading: large English display word with the Korean/Chinese title under it. */
 function HomeHeading({ en, title, desc, align = "center", light = false, className }: { en: string; title: string; desc?: string; align?: "left" | "center"; light?: boolean; className?: string }) {
@@ -126,7 +126,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <li key={slug} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto md:flex-1 md:transition-[flex-grow] md:duration-500 md:ease-out md:hover:flex-[2.2]">
                   <Link href={`/companies?category=${slug}`} className="group relative block h-[380px] overflow-hidden rounded-2xl bg-navy-900 md:h-full">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/home/industries/${slug}.svg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img src={`/home/photos/industry-${slug}.webp`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     <span className="absolute inset-0 bg-gradient-to-t from-navy-900/95 via-navy-900/20 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 p-6">
                       <span className="mb-3 grid h-10 w-10 place-items-center rounded-full border border-gold/50 text-gold"><Icon name={c.icon} className="h-5 w-5" /></span>
@@ -228,7 +228,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <Link key={p.slug} href={`/insights/${p.slug}`} data-card className="group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lift sm:w-[46%] lg:w-[calc((100%-40px)/3)]">
                   <span className="relative block aspect-[16/10] overflow-hidden bg-navy-900">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/home/industries/${NEWS_ART[idx % NEWS_ART.length]}.svg`} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img src={`/home/photos/news-${NEWS_ART[idx % NEWS_ART.length]}.webp`} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     <span className="absolute left-4 top-4 rounded-full bg-navy-900/80 px-3 py-1 text-xs font-semibold text-gold backdrop-blur">{cat ? tr(cat.name, locale) : p.category}</span>
                   </span>
                   <span className="flex flex-1 flex-col p-6">

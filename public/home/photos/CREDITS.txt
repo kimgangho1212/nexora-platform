@@ -1,0 +1,15 @@
+Home page photos (colour-graded to charcoal + gold, cropped, saved as WebP)
+
+industry-electronics.webp  AI-generated with Figma AI (gpt-image), 2026-12-03, for NEXORA
+industry-machinery.webp    Unsplash photo-1504917595217-d4dc5ebe6122  (Unsplash License)
+industry-beauty.webp       Unsplash photo-1617897903246-719242758050  (Unsplash License)
+industry-apparel.webp      Unsplash photo-1523381210434-271e8be1f52b  (Unsplash License)
+industry-packaging.webp    Unsplash photo-1586528116311-ad8dd3c8310d  (Unsplash License)
+news-port-aerial.webp      Unsplash photo-1494412574643-ff11b0a5c1c3  (Unsplash License)
+news-container-ship.webp   Unsplash photo-1578575437130-527eed3abbec  (Unsplash License)
+news-auto-factory.webp     Unsplash photo-1567789884554-0b844b597180  (Unsplash License)
+news-engineer.webp         Unsplash photo-1581091226825-a6a2a5aee158  (Unsplash License)
+news-plant.webp            Unsplash photo-1513828583688-c52646db42da  (Unsplash License)
+
+Unsplash License: free for commercial use, no permission needed (https://unsplash.com/license).
+To replace a photo, keep the same file name and aspect (industry 3:4, news 16:10).
