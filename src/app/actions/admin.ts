@@ -182,6 +182,21 @@ export async function deleteCompany(fd: FormData) {
   done(admin.email, "company.delete", c.slug);
 }
 
+/** Deletes several companies at once (admin list checkboxes). */
+export async function deleteCompanies(fd: FormData) {
+  const admin = await requireAdmin();
+  const ids = new Set(fd.getAll("ids").map(String).slice(0, 1000));
+  if (!ids.size) return { deleted: 0 };
+  const gone = db().companies.filter((c) => ids.has(c.id));
+  if (!gone.length) return { deleted: 0 };
+  const slugs = new Set(gone.map((c) => c.slug));
+  db().companies = db().companies.filter((c) => !ids.has(c.id));
+  for (const u of db().users) u.favorites = u.favorites.filter((s) => !slugs.has(s));
+  done(admin.email, "company.bulk_delete", `${gone.length}: ${[...slugs].slice(0, 20).join(", ")}${slugs.size > 20 ? " …" : ""}`.slice(0, 500));
+  revalidatePath("/[locale]/companies", "layout");
+  return { deleted: gone.length };
+}
+
 export type ImportRow = Record<string, string>;
 export type ImportResult = { row: number; status: "created" | "duplicate" | "error"; message: string; slug?: string };
 

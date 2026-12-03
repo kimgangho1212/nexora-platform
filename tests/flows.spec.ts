@@ -146,6 +146,29 @@ test.describe.serial("NEXORA core scenarios", () => {
     await expect(r).toContainText("실패 1");
   });
 
+  test("admin deletes several companies at once with checkboxes", async ({ page }) => {
+    await login(page, ADMIN.email, ADMIN.password);
+    await page.goto("/admin/companies/upload");
+    const tag = `批量${uniq}`;
+    const csv = ["nameKo,nameZh,region,category,type,source", `일괄A,${tag}A,guangdong,household,manufacturer,DEMO e2e`, `일괄B,${tag}B,guangdong,household,manufacturer,DEMO e2e`].join("\n");
+    await page.locator('input[type="file"]').setInputFiles({ name: "b.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await page.getByRole("button", { name: /중복 확인 후/ }).click();
+    await expect(page.getByTestId("import-results")).toContainText("성공 2");
+
+    await page.goto(`/admin/companies?q=${encodeURIComponent(tag)}`);
+    await expect(page.getByTestId("row-select")).toHaveCount(2);
+    await expect(page.getByTestId("bulk-delete")).toBeDisabled();
+    await page.getByTestId("row-select").first().check();
+    await expect(page.getByTestId("selected-count")).toHaveText("1곳 선택됨");
+    await page.getByTestId("select-all").check();
+    await expect(page.getByTestId("selected-count")).toHaveText("2곳 선택됨");
+    page.once("dialog", (d) => d.accept());
+    await page.getByTestId("bulk-delete").click();
+    await expect(page.getByTestId("row-select")).toHaveCount(0);
+    await page.goto(`/admin/companies?q=${encodeURIComponent(tag)}`);
+    await expect(page.getByTestId("row-select")).toHaveCount(0);
+  });
+
   test("14. language switch to Chinese keeps the page and persists", async ({ page }) => {
     await page.goto("/companies");
     await page.getByRole("button", { name: "中文" }).first().click();
