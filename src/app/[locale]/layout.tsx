@@ -4,7 +4,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/config";
-import { settings } from "@/lib/repo";
+import { settings, siteContent } from "@/lib/repo";
+import { ThemeStyle } from "@/components/site/SiteBlocks";
 import { JsonLd } from "@/lib/seo";
 import "../globals.css";
 
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             ...(settings().email ? { email: settings().email } : {}),
           }}
         />
+        <ThemeStyle theme={siteContent().theme} />
       </head>
       <body className="min-h-screen">
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>

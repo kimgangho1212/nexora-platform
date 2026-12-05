@@ -7,6 +7,8 @@ import { buildDemoCompanies } from "./companies";
 import { FAQS, PLANS, buildExperts, buildPosts } from "./content";
 import { buildExhibitions } from "./exhibitions";
 import { hashPassword } from "../password";
+import type { MediaItem, SiteContent } from "../site/types";
+import { defaultSiteContent, normalizeSiteContent } from "../site/defaults";
 
 /**
  * Demo Mode data store.
@@ -29,6 +31,9 @@ export interface DemoDB {
   payments: Payment[];
   subscriptions: Subscription[];
   orderSeq: number;
+  /** Admin-editable home content, backgrounds, buttons and ad banners. */
+  siteContent: SiteContent;
+  media: MediaItem[];
 }
 
 const DB_VERSION = 1;
@@ -87,6 +92,8 @@ function seed(): DemoDB {
     payments: [],
     subscriptions: [],
     orderSeq: 0,
+    siteContent: defaultSiteContent(),
+    media: [],
   };
 }
 
@@ -100,6 +107,8 @@ function load(): DemoDB {
         parsed.subscriptions ??= [];
         parsed.orderSeq ??= 0;
         parsed.exhibitions ??= buildExhibitions();
+        parsed.siteContent = normalizeSiteContent(parsed.siteContent);
+        parsed.media ??= [];
         // Sample consultations were removed from the seed; drop them from older files too.
         parsed.consultations = (parsed.consultations ?? []).filter((c) => !c.isDemo);
         return parsed;

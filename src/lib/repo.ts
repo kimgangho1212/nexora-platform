@@ -1,4 +1,5 @@
 import "server-only";
+import type { BannerPlacement } from "@/lib/site/types";
 import { db } from "./demo/store";
 import type { Company, CompanyType, Exhibition, User, Verification } from "./types";
 import { CATEGORIES, REGIONS } from "./demo/reference";
@@ -136,4 +137,21 @@ export function listExhibitions(opts: { industry?: string; past?: boolean } = {}
 export function getExhibition(id: string) {
   const e = db().exhibitions.find((x) => x.id === id);
   return e && e.isPublic ? e : null;
+}
+
+// ───────── Site content (admin CMS) ─────────
+export function siteContent() {
+  return db().siteContent;
+}
+
+/** Ad banners that are switched on and inside their date range, for one placement. */
+export function activeBanners(placement: BannerPlacement, today = new Date().toISOString().slice(0, 10)) {
+  return db()
+    .siteContent.banners.filter((b) => b.enabled && b.placement === placement && (!b.startDate || b.startDate <= today) && (!b.endDate || b.endDate >= today))
+    .sort((a, b) => a.order - b.order);
+}
+
+/** Built-in photo path, or the admin's replacement for that slot. */
+export function slotImage(key: string, fallback: string) {
+  return db().siteContent.images[key] ?? fallback;
 }
