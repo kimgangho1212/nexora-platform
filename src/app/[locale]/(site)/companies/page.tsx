@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { SearchX } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { CompanyCard } from "@/components/CompanyCard";
+import { AdBannerSlot } from "@/components/site/SiteBlocks";
 import { SearchControls, SortSelect } from "@/components/companies/SearchControls";
 import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
 import { searchCompanies, type CompanyQuery } from "@/lib/repo";
@@ -63,6 +64,7 @@ export default async function CompaniesPage({ params, searchParams }: { params: 
           <Suspense><SearchControls regions={REGIONS} categories={CATEGORIES} /></Suspense>
         </aside>
         <section aria-live="polite">
+          <AdBannerSlot placement="companies_top" locale={locale} className="mb-6" />
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-navy" data-testid="result-count">{t("resultCount", { count: res.total })}</p>
             <Suspense><SortSelect /></Suspense>

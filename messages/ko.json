@@ -519,7 +519,8 @@
     "audit": "작업 이력",
     "backToSite": "사이트로 돌아가기",
     "payments": "결제·구독",
-    "exhibitions": "전시회 관리"
+    "exhibitions": "전시회 관리",
+    "site": "사이트 편집"
   },
   "validation": {
     "required": "필수 입력 항목입니다.",

@@ -519,7 +519,8 @@
     "audit": "操作记录",
     "backToSite": "返回网站",
     "payments": "支付·订阅",
-    "exhibitions": "展会管理"
+    "exhibitions": "展会管理",
+    "site": "网站编辑"
   },
   "validation": {
     "required": "此项为必填。",
