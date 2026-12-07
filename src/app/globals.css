@@ -52,4 +52,10 @@
 .hero-progress { animation: hero-progress linear forwards; }
 @keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(250%); } }
 .scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
+@keyframes svc-glow { 0%, 100% { transform: translate3d(0,0,0) scale(1); opacity: .8; } 50% { transform: translate3d(-90px,110px,0) scale(1.25); opacity: 1; } }
+.svc-glow { animation: svc-glow 14s ease-in-out infinite; }
+@keyframes svc-grid { from { background-position: 0 0; } to { background-position: 32px 32px; } }
+.svc-grid { animation: svc-grid 9s linear infinite; }
+@keyframes svc-sweep { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
+.svc-sweep { animation: svc-sweep 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .scroll-cue, .svc-glow, .svc-grid, .svc-sweep { animation: none; } }
