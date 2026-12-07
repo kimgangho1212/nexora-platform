@@ -4,10 +4,9 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/routing";
-import { NAV_ITEMS } from "./nav";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
-export function MobileMenu({ loggedIn, isAdmin }: { loggedIn: boolean; isAdmin: boolean }) {
+export function MobileMenu({ items, loggedIn, isAdmin }: { items: { id: string; href: string; label: string }[]; loggedIn: boolean; isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("nav");
   const tc = useTranslations("common");
@@ -33,10 +32,10 @@ export function MobileMenu({ loggedIn, isAdmin }: { loggedIn: boolean; isAdmin: 
               </button>
             </div>
             <ul className="flex-1 overflow-y-auto px-3 py-3">
-              {NAV_ITEMS.map((n) => (
-                <li key={n.key}>
+              {items.map((n) => (
+                <li key={n.id}>
                   <Link href={n.href} className="flex min-h-[48px] items-center rounded-lg px-3 text-[16px] font-semibold text-navy hover:bg-surface">
-                    {t(n.key)}
+                    {n.label}
                   </Link>
                 </li>
               ))}

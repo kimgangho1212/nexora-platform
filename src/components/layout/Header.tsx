@@ -1,11 +1,12 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { Logo } from "../Logo";
-import { NAV_ITEMS } from "./nav";
+import { navItems } from "@/lib/repo";
+import { tr } from "@/lib/utils";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
@@ -13,19 +14,12 @@ import { NavLink } from "./NavLink";
 export async function Header() {
   const t = await getTranslations("nav");
   const user = await getCurrentUser();
+  const locale = await getLocale();
+  const menu = navItems().map((n) => ({ id: n.id, href: n.href, label: tr(n.label, locale) }));
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="container flex h-16 items-center gap-4">
         <Logo />
-        <nav aria-label="Main" className="hidden flex-1 xl:block">
-          <ul className="flex items-center gap-0.5">
-            {NAV_ITEMS.map((n) => (
-              <li key={n.key}>
-                <NavLink href={n.href}>{t(n.key)}</NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden md:block">
             <Suspense fallback={null}><LanguageSwitcher /></Suspense>
@@ -50,9 +44,19 @@ export async function Header() {
               <ShieldCheck className="h-4 w-4" aria-hidden />{t("admin")}
             </Link>
           )}
-          <Suspense fallback={null}><MobileMenu loggedIn={!!user} isAdmin={user?.role === "admin"} /></Suspense>
+          <Suspense fallback={null}><MobileMenu items={menu} loggedIn={!!user} isAdmin={user?.role === "admin"} /></Suspense>
         </div>
       </div>
+      {/* Second row on wide screens: room for every menu button the admin adds. */}
+      <nav aria-label="Main" className="hidden border-t border-line xl:block">
+        <ul className="container flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none]">
+          {menu.map((n) => (
+            <li key={n.id}>
+              <NavLink href={n.href}>{n.label}</NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

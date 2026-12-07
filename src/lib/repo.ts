@@ -1,8 +1,25 @@
 import "server-only";
 import type { BannerPlacement } from "@/lib/site/types";
 import { db } from "./demo/store";
-import type { Company, CompanyType, Exhibition, User, Verification } from "./types";
-import { CATEGORIES, REGIONS } from "./demo/reference";
+import type { Category, Company, CompanyType, Exhibition, NavItem, User, Verification } from "./types";
+import { REGIONS } from "./demo/reference";
+
+const byOrder = <T extends { order?: number }>(a: T, b: T) => (a.order ?? 0) - (b.order ?? 0);
+
+/** Industry categories shown on the site (admin can add, hide, reorder and delete). */
+export function categories(): Category[] {
+  return db().categories.filter((c) => !c.hidden).sort(byOrder);
+}
+/** Every category including hidden ones, for admin screens and lookups. */
+export function allCategories(): Category[] {
+  return [...db().categories].sort(byOrder);
+}
+export function categoryBySlug(slug: string) {
+  return db().categories.find((c) => c.slug === slug);
+}
+export function navItems(): NavItem[] {
+  return db().navItems.filter((n) => !n.hidden).sort(byOrder);
+}
 
 export interface CompanyQuery {
   q?: string;
@@ -10,6 +27,8 @@ export interface CompanyQuery {
   region?: string;
   category?: string;
   companyType?: CompanyType | "";
+  /** Leave this company type out (the main search keeps wholesalers on their own page). */
+  excludeType?: CompanyType;
   oem?: boolean;
   odm?: boolean;
   exportable?: boolean;
@@ -29,7 +48,7 @@ function score(c: Company, q: string, type: CompanyQuery["type"]) {
   const needle = q.toLowerCase();
   const nameHay = [c.nameKo, c.nameZh, c.nameEn].join(" ").toLowerCase();
   const productHay = c.products.map((p) => `${p.ko} ${p.zh}`).join(" ").toLowerCase();
-  const cat = CATEGORIES.find((x) => x.slug === c.categorySlug);
+  const cat = categoryBySlug(c.categorySlug);
   const reg = REGIONS.find((r) => r.code === c.regionCode);
   const metaHay = [cat?.name.ko, cat?.name.zh, reg?.name.ko, reg?.name.zh, c.city?.ko, c.city?.zh].join(" ").toLowerCase();
   let s = 0;
@@ -56,6 +75,7 @@ export function searchCompanies(query: CompanyQuery) {
   if (query.region) list = list.filter((c) => c.regionCode === query.region);
   if (query.category) list = list.filter((c) => c.categorySlug === query.category);
   if (query.companyType) list = list.filter((c) => c.type === query.companyType);
+  if (query.excludeType) list = list.filter((c) => c.type !== query.excludeType);
   if (query.oem) list = list.filter((c) => c.oem === true);
   if (query.odm) list = list.filter((c) => c.odm === true);
   if (query.exportable) list = list.filter((c) => c.exportable === true);

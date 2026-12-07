@@ -2,13 +2,15 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import type { AuditLog, Company, Consultation, Exhibition, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
+import type { AuditLog, Category, NavItem, Company, Consultation, Exhibition, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
 import { buildDemoCompanies } from "./companies";
 import { FAQS, PLANS, buildExperts, buildPosts } from "./content";
 import { buildExhibitions } from "./exhibitions";
 import { hashPassword } from "../password";
 import type { MediaItem, SiteContent } from "../site/types";
 import { defaultSiteContent, normalizeSiteContent } from "../site/defaults";
+import { CATEGORIES } from "./reference";
+import { DEFAULT_NAV } from "@/components/layout/nav";
 
 /**
  * Demo Mode data store.
@@ -34,6 +36,10 @@ export interface DemoDB {
   /** Admin-editable home content, backgrounds, buttons and ad banners. */
   siteContent: SiteContent;
   media: MediaItem[];
+  categories: Category[];
+  navItems: NavItem[];
+  /** Default category slugs the admin deleted, so upgrades do not bring them back. */
+  removedCategories: string[];
 }
 
 const DB_VERSION = 1;
@@ -47,6 +53,10 @@ export const DEMO_ACCOUNTS = {
   customer: { email: "customer@nexora.demo", password: "Demo1234!" },
 };
 
+
+function seedCategories(): Category[] {
+  return CATEGORIES.map((c, i) => ({ ...c, name: { ...c.name }, order: (i + 1) * 10, hidden: false }));
+}
 
 function seed(): DemoDB {
   const now = new Date().toISOString();
@@ -94,6 +104,9 @@ function seed(): DemoDB {
     orderSeq: 0,
     siteContent: defaultSiteContent(),
     media: [],
+    categories: seedCategories(),
+    navItems: DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } })),
+    removedCategories: [],
   };
 }
 
@@ -109,6 +122,13 @@ function load(): DemoDB {
         parsed.exhibitions ??= buildExhibitions();
         parsed.siteContent = normalizeSiteContent(parsed.siteContent);
         parsed.media ??= [];
+        parsed.removedCategories ??= [];
+        parsed.categories ??= seedCategories();
+        // New default categories appear in older files unless the admin removed them.
+        for (const c of seedCategories()) {
+          if (!parsed.categories.some((x) => x.slug === c.slug) && !parsed.removedCategories.includes(c.slug)) parsed.categories.push(c);
+        }
+        parsed.navItems ??= DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } }));
         // Sample consultations were removed from the seed; drop them from older files too.
         parsed.consultations = (parsed.consultations ?? []).filter((c) => !c.isDemo);
         return parsed;

@@ -210,14 +210,14 @@ const ServiceSchema = z.object({
   desc: l10n(200),
   href,
   icon: z.string().refine((v) => (ICON_NAMES as readonly string[]).includes(v), "아이콘을 목록에서 고르세요."),
-  image: imagePath,
+  image: imagePath.nullable(),
 });
 
 export async function saveServiceCard(fd: FormData) {
   const admin = await requireAdmin();
   const s = content().services.find((x) => x.id === str(fd, "id"));
   if (!s) back("/admin/site/buttons");
-  const r = ServiceSchema.safeParse({ title: L(fd, "title"), desc: L(fd, "desc"), href: str(fd, "href"), icon: str(fd, "icon"), image: str(fd, "image") });
+  const r = ServiceSchema.safeParse({ title: L(fd, "title"), desc: L(fd, "desc"), href: str(fd, "href"), icon: str(fd, "icon"), image: optImage(fd, "image") });
   if (!r.success) back("/admin/site/buttons", firstIssue(r.error));
   Object.assign(s, r.data, { enabled: on(fd, "enabled") });
   done(admin.email, "site.service.update", s.id);
@@ -231,7 +231,7 @@ export async function serviceOp(fd: FormData) {
   const op = str(fd, "op");
   if (op === "add") {
     if (c.services.length >= 16) back("/admin/site/buttons", "서비스 카드는 최대 16개입니다.");
-    c.services.push({ id: `svc-${randomUUID().slice(0, 8)}`, enabled: false, title: { ko: "새 서비스", zh: "" }, desc: { ko: "", zh: "" }, href: "/services", icon: "LayoutGrid", image: "/home/photos/service-matching.webp" });
+    c.services.push({ id: `svc-${randomUUID().slice(0, 8)}`, enabled: false, title: { ko: "새 서비스", zh: "" }, desc: { ko: "", zh: "" }, href: "/services", icon: "LayoutGrid", image: null });
   } else if (op === "delete") c.services = c.services.filter((x) => x.id !== id);
   else if (op === "up" || op === "down") move(c.services, id, op);
   done(admin.email, `site.service.${op}`, id || "new");

@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/routing";
 import { db } from "@/lib/demo/store";
-import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
+import { REGIONS } from "@/lib/demo/reference";
+import { categoryBySlug } from "@/lib/repo";
 import { deleteCompanies, deleteCompany, updateCompanyFlags } from "@/app/actions/admin";
 import { formatDate } from "@/lib/utils";
 import { BulkDeleteBar, BulkSelectProvider, RowCheckbox, SelectAllCheckbox } from "@/components/admin/BulkSelect";
@@ -33,7 +34,7 @@ export default async function AdminCompanies({ params, searchParams }: { params:
               <tr key={c.id} className="align-top">
                 <td className="px-4 py-3"><RowCheckbox id={c.id} label={c.nameKo} /></td>
                 <td className="px-4 py-3"><Link href={`/companies/${c.slug}`} className="font-semibold text-navy hover:text-primary">{c.nameKo}</Link><br /><span className="text-xs text-ink-subtle">{c.nameZh}</span>{c.isDemo && <span className="ml-1 rounded bg-gold-soft px-1.5 text-[11px] font-bold text-gold-dark">DEMO</span>}</td>
-                <td className="px-4 py-3">{REGIONS.find((r) => r.code === c.regionCode)?.name.ko}<br /><span className="text-xs text-ink-subtle">{CATEGORIES.find((x) => x.slug === c.categorySlug)?.name.ko}</span></td>
+                <td className="px-4 py-3">{REGIONS.find((r) => r.code === c.regionCode)?.name.ko}<br /><span className="text-xs text-ink-subtle">{categoryBySlug(c.categorySlug)?.name.ko}</span></td>
                 <td className="px-4 py-3 text-xs">{c.source}<br /><span className="text-ink-subtle">{formatDate(c.collectedAt, locale)} · 검증 {formatDate(c.verifiedAt, locale) ?? "—"} {c.verifiedBy ?? ""}</span></td>
                 <td className="px-4 py-3">
                   <form action={updateCompanyFlags} className="flex gap-1">

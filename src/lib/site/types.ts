@@ -67,7 +67,8 @@ export interface ServiceCard {
   desc: L10n;
   href: string;
   icon: string;
-  image: string;
+  /** Optional background photo. null = icon-only card (the default design). */
+  image: string | null;
 }
 
 export const BANNER_PLACEMENTS = ["home_top", "home_middle", "home_bottom", "companies_top"] as const;

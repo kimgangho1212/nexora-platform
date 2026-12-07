@@ -10,8 +10,7 @@ import { POST_CATEGORIES } from "@/lib/demo/content";
 import { Icon } from "@/components/Icon";
 import { CompanyCard } from "@/components/CompanyCard";
 import { FaqList } from "@/components/Faq";
-import { CATEGORIES } from "@/lib/demo/reference";
-import { faqs, featuredCompanies, plans, publishedPosts, siteContent, slotImage } from "@/lib/repo";
+import { categories, categoryBySlug, faqs, featuredCompanies, plans, publishedPosts, siteContent, slotImage } from "@/lib/repo";
 import { AdBannerSlot, Highlight, SectionBackground, SiteButtonLink, sectionBgStyle } from "@/components/site/SiteBlocks";
 import type { HeroSlide } from "@/lib/site/types";
 import { getCurrentUser } from "@/lib/auth";
@@ -134,16 +133,30 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="container">
           <HomeHeading en="SERVICE" title={t("servicesTitle")} desc={t("servicesDesc")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {site.services.filter((s) => s.enabled).map((s) => (
-              <Link key={s.id} href={s.href} data-testid="service-card" className="group relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl bg-navy-900 p-7 shadow-sm transition-shadow duration-300 hover:shadow-lift">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none" />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/55 to-transparent" />
-                <span aria-hidden className="absolute left-7 top-7 grid h-12 w-12 place-items-center rounded-full border border-gold/60 bg-navy-900/40 text-gold backdrop-blur-sm transition-colors group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-5 w-5" /></span>
-                <span className="relative">
+            {site.services.filter((s) => s.enabled).map((s, n) => (
+              <Link key={s.id} href={s.href} data-testid="service-card" className="group relative flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-white/5 bg-navy-900 p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lift">
+                {/* Optional admin photo; by default the cards are photo-free icon cards. */}
+                {s.image && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/70 to-navy-900/30" />
+                  </>
+                )}
+                {/* fine dot grid + soft gold glow */}
+                <span aria-hidden className="svc-grid absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.08)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(160deg,black,transparent_75%)]" />
+                <span aria-hidden className="svc-glow absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gold/15 blur-3xl transition-colors duration-500 group-hover:bg-gold/25" style={{ animationDelay: `${-n * 2.3}s` }} />
+                <span aria-hidden className="svc-sweep absolute inset-0 bg-[linear-gradient(115deg,transparent_40%,rgb(var(--c-gold)/0.08)_50%,transparent_60%)] bg-[length:250%_100%]" style={{ animationDelay: `${-n * 1.1}s` }} />
+                <span aria-hidden className="absolute inset-x-7 top-0 h-px origin-left scale-x-[0.25] bg-gradient-to-r from-gold to-transparent transition-transform duration-500 group-hover:scale-x-100" />
+                <Icon name={s.icon} aria-hidden className="absolute -bottom-6 -right-6 h-36 w-36 text-gold/[0.07] transition-all duration-700 [stroke-width:1] group-hover:-translate-y-1 group-hover:text-gold/[0.14]" />
+                <span className="relative flex items-start justify-between">
+                  <span className="grid h-14 w-14 place-items-center rounded-full border border-gold/40 text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-6 w-6 [stroke-width:1.5]" /></span>
+                  <span className="font-mono text-sm tracking-widest text-white/30">{String(n + 1).padStart(2, "0")}</span>
+                </span>
+                <span className="relative mt-auto pt-10">
                   <span className="block text-[19px] font-bold text-white">{L(s.title)}</span>
-                  <span className="mt-2 block text-sm leading-6 text-white/75">{L(s.desc)}</span>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+                  <span className="mt-2 block text-sm leading-6 text-white/60">{L(s.desc)}</span>
+                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
                 </span>
               </Link>
             ))}
@@ -159,8 +172,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="container">
           <HomeHeading en="INDUSTRIES" title={t("industriesTitle")} desc={t("industriesDesc")} />
           <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:h-[480px] md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden" data-testid="industry-showcase">
-            {INDUSTRY_HIGHLIGHTS.map((slug) => {
-              const c = CATEGORIES.find((x) => x.slug === slug)!;
+            {INDUSTRY_HIGHLIGHTS.filter((slug) => categoryBySlug(slug) && !categoryBySlug(slug)!.hidden).map((slug) => {
+              const c = categoryBySlug(slug)!;
               return (
                 <li key={slug} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto md:flex-1 md:transition-[flex-grow] md:duration-500 md:ease-out md:hover:flex-[2.2]">
                   <Link href={`/companies?category=${slug}`} className="group relative block h-[380px] overflow-hidden rounded-2xl bg-navy-900 md:h-full">
@@ -180,7 +193,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="mt-10">
             <p className="mb-4 text-center text-sm font-semibold text-ink-muted">{t("industriesAll")}</p>
             <ul className="flex flex-wrap justify-center gap-2">
-              {CATEGORIES.map((c) => (
+              {categories().map((c) => (
                 <li key={c.slug}>
                   <Link href={`/companies?category=${c.slug}`} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold text-navy transition-colors hover:border-gold hover:text-primary">
                     <Icon name={c.icon} className="h-4 w-4 text-gold-dark" />{tr(c.name, locale)}

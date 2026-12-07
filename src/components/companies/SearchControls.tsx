@@ -7,7 +7,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/routing";
 import type { Category, Region } from "@/lib/types";
 
-export function SearchControls({ regions, categories }: { regions: Region[]; categories: Category[] }) {
+export function SearchControls({ regions, categories, companyTypes = ["manufacturer", "trading", "wholesale"] }: { regions: Region[]; categories: Category[]; companyTypes?: ("manufacturer" | "trading" | "wholesale")[] }) {
   const t = useTranslations("company");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -67,10 +67,10 @@ export function SearchControls({ regions, categories }: { regions: Region[]; cat
               {categories.map((c) => <option key={c.slug} value={c.slug}>{name(c.name)}</option>)}
             </select>
           </div>
-          <fieldset>
+          {companyTypes.length > 1 && <fieldset>
             <legend className="label">{t("companyType")}</legend>
             <div className="flex flex-wrap gap-2">
-              {(["", "manufacturer", "trading", "wholesale"] as const).map((ty) => {
+              {(["", ...companyTypes] as const).map((ty) => {
                 const active = (sp.get("companyType") ?? "") === ty;
                 return (
                   <button key={ty || "all"} type="button" aria-pressed={active} onClick={() => update({ companyType: ty })} className={`min-h-[36px] rounded-full border px-3 text-sm font-semibold ${active ? "border-navy bg-navy text-white" : "border-line text-ink hover:border-primary"}`}>
@@ -79,7 +79,7 @@ export function SearchControls({ regions, categories }: { regions: Region[]; cat
                 );
               })}
             </div>
-          </fieldset>
+          </fieldset>}
           <div className="grid">{check("oem")}{check("odm")}{check("exportable")}</div>
           <div>
             <label htmlFor="f-moq" className="label">{t("maxMoq")}</label>

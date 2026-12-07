@@ -60,13 +60,13 @@ export function defaultSiteContent(): SiteContent {
     },
     sections,
     services: HOME_SERVICE_CARDS.map((s) => ({
-      id: `svc-${s.photo}`,
+      id: `svc-${s.href.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
       enabled: true,
       title: s.title,
       desc: s.desc,
       href: s.href,
       icon: s.icon,
-      image: `/home/photos/service-${s.photo}.webp`,
+      image: null,
     })),
     contactButtons: [btn("c-b1", P("무료 상담 신청", "免费咨询"), "/consultation", "gold"), btn("c-b2", P("고객센터", "客服中心"), "/support", "ghost")],
     floatingButtons: true,
@@ -86,6 +86,8 @@ export function normalizeSiteContent(c: Partial<SiteContent> | undefined): SiteC
     theme: { ...d.theme, ...c.theme },
     hero: { ...d.hero, ...c.hero },
     sections: Object.fromEntries(SECTION_KEYS.map((k) => [k, { ...d.sections[k], ...c.sections?.[k] }])) as SiteContent["sections"],
+    // Service cards became photo-free icon cards; drop the old built-in photos stored by earlier versions.
+    services: (c.services ?? d.services).map((s) => ({ ...s, image: s.image && !s.image.startsWith("/home/photos/service-") ? s.image : null })),
     images: { ...c.images },
     banners: c.banners ?? [],
   };

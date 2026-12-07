@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LayoutDashboard, MessagesSquare, Building2, Upload, FileText, Users, Settings, ArrowLeft, CreditCard, CalendarDays, Palette } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, Building2, Upload, FileText, Users, Settings, ArrowLeft, CreditCard, CalendarDays, LayoutList, Palette } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
@@ -28,6 +28,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/admin/companies/upload", label: t("upload"), Icon: Upload },
     { href: "/admin/exhibitions", label: t("exhibitions"), Icon: CalendarDays },
     { href: "/admin/site", label: t("site"), Icon: Palette },
+    { href: "/admin/structure", label: t("structure"), Icon: LayoutList },
     { href: "/admin/content", label: t("content"), Icon: FileText },
     { href: "/admin/members", label: t("members"), Icon: Users },
     { href: "/admin/settings", label: t("settings"), Icon: Settings },

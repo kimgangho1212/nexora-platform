@@ -311,13 +311,13 @@ export function getService(slug: string) {
 export const SERVICE_SLUGS = SERVICES.map((s) => s.slug);
 
 /** Home "core services" cards → their detail routes. */
-export const HOME_SERVICE_CARDS: { href: string; slug?: string; icon: string; photo: string; title: L10n; desc: L10n }[] = [
-  { href: "/china-factory", photo: "factory", slug: "china-factory", icon: "Factory", title: P("중국 공장 발굴", "中国工厂开发"), desc: SERVICES[0].cardDesc },
-  { href: "/china-sourcing", photo: "sourcing", slug: "china-sourcing", icon: "Search", title: P("중국 제품 소싱", "中国产品采购"), desc: SERVICES[3].cardDesc },
-  { href: "/china-oem", photo: "oem", slug: "china-oem", icon: "PackageCheck", title: P("OEM·ODM 제작", "OEM·ODM定制"), desc: SERVICES[1].cardDesc },
-  { href: "/company-investigation", photo: "investigation", slug: "company-investigation", icon: "FileSearch", title: P("중국 기업 조사", "中国企业调查"), desc: SERVICES[4].cardDesc },
-  { href: "/china-trade", photo: "trade", slug: "china-trade", icon: "Ship", title: P("중국 무역 대행", "中国贸易代理"), desc: SERVICES[5].cardDesc },
-  { href: "/pricing", photo: "subscription", icon: "CalendarCheck", title: P("기업 구독 서비스", "企业订阅服务"), desc: P("월 단위로 기업 조사·소싱 지원을 이용하는 구독 상품입니다.", "按月使用企业调查与采购支持的订阅服务。") },
-  { href: "/factory-inspection", photo: "inspection", slug: "factory-inspection", icon: "ClipboardCheck", title: P("공장 실사 및 검수", "验厂与验货"), desc: SERVICES[11].cardDesc },
-  { href: "/matching", photo: "matching", icon: "Network", title: P("기업 및 전문가 매칭", "企业与专家对接"), desc: P("한국·중국 기업과 분야별 전문가를 연결합니다.", "连接韩中企业与各领域专家。") },
+export const HOME_SERVICE_CARDS: { href: string; slug?: string; icon: string; title: L10n; desc: L10n }[] = [
+  { href: "/china-factory", slug: "china-factory", icon: "Factory", title: P("중국 공장 발굴", "中国工厂开发"), desc: SERVICES[0].cardDesc },
+  { href: "/china-sourcing", slug: "china-sourcing", icon: "Search", title: P("중국 제품 소싱", "中国产品采购"), desc: SERVICES[3].cardDesc },
+  { href: "/china-oem", slug: "china-oem", icon: "PackageCheck", title: P("OEM·ODM 제작", "OEM·ODM定制"), desc: SERVICES[1].cardDesc },
+  { href: "/company-investigation", slug: "company-investigation", icon: "FileSearch", title: P("중국 기업 조사", "中国企业调查"), desc: SERVICES[4].cardDesc },
+  { href: "/china-trade", slug: "china-trade", icon: "Ship", title: P("중국 무역 대행", "中国贸易代理"), desc: SERVICES[5].cardDesc },
+  { href: "/pricing", icon: "CalendarCheck", title: P("기업 구독 서비스", "企业订阅服务"), desc: P("월 단위로 기업 조사·소싱 지원을 이용하는 구독 상품입니다.", "按月使用企业调查与采购支持的订阅服务。") },
+  { href: "/factory-inspection", slug: "factory-inspection", icon: "ClipboardCheck", title: P("공장 실사 및 검수", "验厂与验货"), desc: SERVICES[11].cardDesc },
+  { href: "/matching", icon: "Network", title: P("기업 및 전문가 매칭", "企业与专家对接"), desc: P("한국·중국 기업과 분야별 전문가를 연결합니다.", "连接韩中企业与各领域专家。") },
 ];

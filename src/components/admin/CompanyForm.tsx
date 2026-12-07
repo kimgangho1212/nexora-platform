@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { Link } from "@/i18n/routing";
 import { createCompany, updateCompany } from "@/app/actions/admin";
 import type { Company } from "@/lib/types";
-import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
+import { REGIONS } from "@/lib/demo/reference";
+import type { Category } from "@/lib/types";
 
 const triVal = (b: boolean | null) => (b === null ? "" : String(b));
 
-export function CompanyForm({ company }: { company?: Company }) {
+export function CompanyForm({ company, categories }: { company?: Company; categories: Category[] }) {
   const c = company;
   const [state, action, pending] = useActionState(c ? updateCompany : createCompany, { ok: false } as { ok: boolean; error?: string; slug?: string });
   const tri = (name: "oem" | "odm" | "exportable", label: string) => (
@@ -24,7 +25,7 @@ export function CompanyForm({ company }: { company?: Company }) {
       <label className="grid gap-1 text-sm"><span className="label mb-0">영문 기업명</span><input name="nameEn" defaultValue={c?.nameEn} className="input" /></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">통일사회신용코드</span><input name="creditCode" defaultValue={c?.creditCode ?? ""} maxLength={18} className="input" /></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">지역 *</span><select name="regionCode" defaultValue={c?.regionCode} className="input">{REGIONS.map((r) => <option key={r.code} value={r.code}>{r.name.ko}</option>)}</select></label>
-      <label className="grid gap-1 text-sm"><span className="label mb-0">산업 *</span><select name="categorySlug" defaultValue={c?.categorySlug} className="input">{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name.ko}</option>)}</select></label>
+      <label className="grid gap-1 text-sm"><span className="label mb-0">산업 *</span><select name="categorySlug" defaultValue={c?.categorySlug} className="input">{categories.map((c) => <option key={c.slug} value={c.slug}>{c.name.ko}</option>)}</select></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">기업 유형 *</span><select name="type" defaultValue={c?.type} className="input"><option value="manufacturer">제조업체</option><option value="trading">무역회사</option><option value="wholesale">도매업체</option></select></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">MOQ</span><input name="moq" defaultValue={c?.moq ?? ""} inputMode="numeric" className="input" /></label>
       {tri("oem", "OEM")}{tri("odm", "ODM")}{tri("exportable", "수출 가능")}

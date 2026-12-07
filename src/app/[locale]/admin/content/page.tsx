@@ -1,7 +1,8 @@
 import { Link } from "@/i18n/routing";
 import { db } from "@/lib/demo/store";
 import { POST_CATEGORIES } from "@/lib/demo/content";
-import { saveFaq, savePost, updatePostStatus } from "@/app/actions/admin";
+import { deleteFaq, deletePost, saveFaq, savePost, updatePostStatus } from "@/app/actions/admin";
+import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 
 const ST = { draft: "초안", review: "검토 중", published: "공개" } as const;
 
@@ -29,7 +30,7 @@ export default async function AdminContent({ searchParams }: { searchParams: Pro
                     <button className="btn-outline btn-sm min-h-[34px] px-2 text-xs">변경</button>
                   </form>
                 </td>
-                <td className="px-3 py-2"><Link href={`/admin/content?edit=${p.slug}#editor`} className="text-xs font-semibold text-primary">편집</Link></td>
+                <td className="px-3 py-2"><div className="flex items-center gap-3"><Link href={`/admin/content?edit=${p.slug}#editor`} className="text-xs font-semibold text-primary">편집</Link><form action={deletePost}><input type="hidden" name="slug" value={p.slug} /><ConfirmSubmit message={`'${p.title.ko}' 글을 삭제할까요? 되돌릴 수 없습니다.`} testId={`post-delete-${p.slug}`} /></form></div></td>
               </tr>
             ))}
           </tbody>
@@ -64,6 +65,7 @@ export default async function AdminContent({ searchParams }: { searchParams: Pro
                   <textarea name="aZh" defaultValue={f.a.zh} rows={3} className="input py-2" aria-label="답변 중국어" />
                   <button className="btn-outline btn-sm md:col-span-2">저장</button>
                 </form>
+                <form action={deleteFaq} className="mt-2 flex justify-end"><input type="hidden" name="id" value={f.id} /><ConfirmSubmit message="이 FAQ를 삭제할까요?" /></form>
               </details>
             </li>
           ))}

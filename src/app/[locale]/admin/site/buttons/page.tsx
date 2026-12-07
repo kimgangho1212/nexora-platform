@@ -42,7 +42,7 @@ export default function AdminSiteButtons() {
                   <label className="grid gap-1 text-sm"><span className="label mb-0">링크</span><input name="href" defaultValue={s.href} className="input font-mono text-xs" /></label>
                   <label className="grid gap-1 text-sm"><span className="label mb-0">아이콘</span><select name="icon" defaultValue={s.icon} className="input">{ICON_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
                 </div>
-                <ImagePicker name="image" label="카드 사진" defaultValue={s.image} media={media} required />
+                <ImagePicker name="image" label="카드 배경 사진 (선택)" defaultValue={s.image} media={media} help="비워두면 기본 디자인(아이콘 카드)으로 보입니다." />
                 <div className="flex items-center gap-4">
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="enabled" defaultChecked={s.enabled} />보이기</label>
                   <button className="btn-navy btn-sm">저장</button>

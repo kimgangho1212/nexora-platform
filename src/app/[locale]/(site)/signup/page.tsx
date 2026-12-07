@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthShell } from "@/components/AuthShell";
 import { SignupForm } from "@/components/forms/AuthForms";
 import { pageMeta } from "@/lib/seo";
+import { categories } from "@/lib/repo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -13,5 +14,5 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("auth");
-  return <AuthShell wide title={t("signupTitle")} desc={t("signupDesc")}><SignupForm /></AuthShell>;
+  return <AuthShell wide title={t("signupTitle")} desc={t("signupDesc")}><SignupForm categories={categories()} /></AuthShell>;
 }

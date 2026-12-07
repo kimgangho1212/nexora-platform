@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CalendarDays, MapPin } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
-import { CATEGORIES } from "@/lib/demo/reference";
+import { categories, categoryBySlug } from "@/lib/repo";
 import { exhibitionAccess, listExhibitions } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
@@ -52,7 +52,7 @@ export default async function ExhibitionsPage({ params, searchParams }: { params
               <label className="sr-only" htmlFor="ex-industry">{t("industries")}</label>
               <select id="ex-industry" name="industry" defaultValue={industry} className="input w-auto">
                 <option value="">{t("allIndustries")}</option>
-                {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{tr(c.name, locale)}</option>)}
+                {categories().map((c) => <option key={c.slug} value={c.slug}>{tr(c.name, locale)}</option>)}
               </select>
               <button className="btn-navy btn-sm">{tc("search")}</button>
               <span className="ml-auto text-sm text-ink-muted">{t("count", { count: list.length })}</span>
@@ -62,7 +62,7 @@ export default async function ExhibitionsPage({ params, searchParams }: { params
                 {list.map((e) => (
                   <Link key={e.id} href={`/exhibitions/${e.id}`} className="card group flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-lift" data-testid="exhibition-card">
                     <div className="flex flex-wrap items-center gap-2">
-                      {e.industries.slice(0, 3).map((s) => <span key={s} className="eyebrow">{tr(CATEGORIES.find((c) => c.slug === s)?.name, locale)}</span>)}
+                      {e.industries.slice(0, 3).map((s) => <span key={s} className="eyebrow">{tr(categoryBySlug(s)?.name, locale)}</span>)}
                       {e.isDemo && <SampleBadge label={t("sample")} />}
                     </div>
                     <h2 className="mt-3 text-[18px] font-bold leading-snug group-hover:text-primary">{tr(e.name, locale)}</h2>

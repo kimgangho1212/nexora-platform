@@ -2,7 +2,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { MapPin } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import type { Company } from "@/lib/types";
-import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
+import { REGIONS } from "@/lib/demo/reference";
+import { categoryBySlug } from "@/lib/repo";
 import { tr } from "@/lib/utils";
 import { DemoBadge, VerificationBadge } from "./Badges";
 import { FavoriteButton } from "./FavoriteButton";
@@ -12,7 +13,7 @@ export async function CompanyCard({ c, favorited = false }: { c: Company; favori
   const t = await getTranslations("company");
   const tc = await getTranslations("common");
   const region = REGIONS.find((r) => r.code === c.regionCode);
-  const cat = CATEGORIES.find((x) => x.slug === c.categorySlug);
+  const cat = categoryBySlug(c.categorySlug);
   const primaryName = locale === "zh" ? c.nameZh : c.nameKo;
   const secondaryName = locale === "zh" ? c.nameEn : c.nameZh;
   return (
