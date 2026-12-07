@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority,
     alternates: { languages: { ko: localizedUrl("ko", path), "zh-CN": localizedUrl("zh", path) } },
   });
-  const statics = ["/", "/companies", "/services", "/pricing", "/consultation", "/insights", "/experts", "/matching", "/support", "/about", "/terms", "/privacy", "/refund"];
+  const statics = ["/", "/companies", "/wholesale", "/services", "/pricing", "/consultation", "/insights", "/experts", "/matching", "/support", "/about", "/terms", "/privacy", "/refund"];
   // Demo companies are never listed in the sitemap.
   const companies = db().companies.filter((c) => c.isPublic && !c.isDemo).map((c) => entry(`/companies/${c.slug}`, 0.6, c.updatedAt));
   return [

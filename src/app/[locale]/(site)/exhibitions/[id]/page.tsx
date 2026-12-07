@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
-import { CATEGORIES } from "@/lib/demo/reference";
+import { categoryBySlug } from "@/lib/repo";
 import { exhibitionAccess, getExhibition } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
@@ -46,7 +46,7 @@ export default async function ExhibitionDetail({ params }: { params: Promise<{ l
             {row(t("schedule"), <>{scheduleText(e, locale, t("scheduleTbd"))}{e.scheduleNote && <span className="mt-1 block text-sm text-ink-muted">{tr(e.scheduleNote, locale)}</span>}</>)}
             {row(t("city"), tr(e.city, locale))}
             {row(t("venue"), tr(e.venue, locale))}
-            {row(t("industries"), e.industries.map((s) => tr(CATEGORIES.find((c) => c.slug === s)?.name, locale)).filter(Boolean).join(", "))}
+            {row(t("industries"), e.industries.map((s) => tr(categoryBySlug(s)?.name, locale)).filter(Boolean).join(", "))}
             {row(t("organizer"), e.organizer)}
             {row(t("website"), e.website && <a href={e.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline">{e.website.replace(/^https?:\/\//, "")}<ExternalLink className="h-3.5 w-3.5" aria-hidden /></a>)}
           </dl>

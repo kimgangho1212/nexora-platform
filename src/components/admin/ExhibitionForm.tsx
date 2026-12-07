@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 import { saveExhibition } from "@/app/actions/admin";
-import { CATEGORIES } from "@/lib/demo/reference";
+import type { Category } from "@/lib/types";
 import type { Exhibition } from "@/lib/types";
 
-export function ExhibitionForm({ exhibition }: { exhibition?: Exhibition }) {
+export function ExhibitionForm({ exhibition, categories }: { exhibition?: Exhibition; categories: Category[] }) {
   const e = exhibition;
   const [state, action, pending] = useActionState(saveExhibition, { ok: false } as { ok: boolean; error?: string });
   const f = (name: string, label: string, def: string | null | undefined, opts: { required?: boolean; type?: string; placeholder?: string } = {}) => (
@@ -34,7 +34,7 @@ export function ExhibitionForm({ exhibition }: { exhibition?: Exhibition }) {
       <fieldset className="md:col-span-2">
         <legend className="label">업종</legend>
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <label key={c.slug} className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm has-[:checked]:border-navy has-[:checked]:bg-navy has-[:checked]:text-white">
               <input type="checkbox" name="industries" value={c.slug} defaultChecked={e?.industries.includes(c.slug)} className="sr-only" />{c.name.ko}
             </label>

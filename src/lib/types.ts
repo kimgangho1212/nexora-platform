@@ -5,7 +5,9 @@ export type ApprovalStatus = "none" | "pending" | "approved" | "rejected";
 export type Verification = "verified" | "pending" | "unverified";
 export type CompanyType = "manufacturer" | "trading" | "wholesale";
 
-export interface Category { slug: string; name: L10n; icon: string }
+export interface Category { slug: string; name: L10n; icon: string; order?: number; hidden?: boolean }
+/** Top navigation button, managed in admin. href must be a site path. */
+export interface NavItem { id: string; label: L10n; href: string; order: number; hidden: boolean }
 export interface Region { code: string; name: L10n }
 
 export interface Company {

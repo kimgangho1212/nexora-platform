@@ -10,9 +10,8 @@ import { POST_CATEGORIES } from "@/lib/demo/content";
 import { Icon } from "@/components/Icon";
 import { CompanyCard } from "@/components/CompanyCard";
 import { FaqList } from "@/components/Faq";
-import { CATEGORIES } from "@/lib/demo/reference";
 import { HOME_SERVICE_CARDS } from "@/lib/services";
-import { faqs, featuredCompanies, plans, publishedPosts } from "@/lib/repo";
+import { categories, categoryBySlug, faqs, featuredCompanies, plans, publishedPosts } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
 import { pageMeta } from "@/lib/seo";
 import { cn, formatKRW, tr } from "@/lib/utils";
@@ -131,8 +130,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="container">
           <HomeHeading en="INDUSTRIES" title={t("industriesTitle")} desc={t("industriesDesc")} />
           <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:h-[480px] md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden" data-testid="industry-showcase">
-            {INDUSTRY_HIGHLIGHTS.map((slug) => {
-              const c = CATEGORIES.find((x) => x.slug === slug)!;
+            {INDUSTRY_HIGHLIGHTS.filter((slug) => categoryBySlug(slug) && !categoryBySlug(slug)!.hidden).map((slug) => {
+              const c = categoryBySlug(slug)!;
               return (
                 <li key={slug} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto md:flex-1 md:transition-[flex-grow] md:duration-500 md:ease-out md:hover:flex-[2.2]">
                   <Link href={`/companies?category=${slug}`} className="group relative block h-[380px] overflow-hidden rounded-2xl bg-navy-900 md:h-full">
@@ -152,7 +151,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="mt-10">
             <p className="mb-4 text-center text-sm font-semibold text-ink-muted">{t("industriesAll")}</p>
             <ul className="flex flex-wrap justify-center gap-2">
-              {CATEGORIES.map((c) => (
+              {categories().map((c) => (
                 <li key={c.slug}>
                   <Link href={`/companies?category=${c.slug}`} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold text-navy transition-colors hover:border-gold hover:text-primary">
                     <Icon name={c.icon} className="h-4 w-4 text-gold-dark" />{tr(c.name, locale)}

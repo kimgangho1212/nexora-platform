@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { loginAction, signupAction, resetPasswordAction, type FormState } from "@/app/actions/auth";
-import { CATEGORIES } from "@/lib/demo/reference";
+import type { Category } from "@/lib/types";
 import { Field } from "./Field";
 
 export function LoginForm({ next, demo }: { next?: string; demo: { admin: string; customer: string; password: string } | null }) {
@@ -34,7 +34,7 @@ export function LoginForm({ next, demo }: { next?: string; demo: { admin: string
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ categories }: { categories: Category[] }) {
   const t = useTranslations("auth");
   const tc = useTranslations("common");
   const tv = useTranslations("validation");
@@ -82,7 +82,7 @@ export function SignupForm() {
         <Field id="industry" label={t("industry")}>
           <select id="industry" name="industry" className="input" defaultValue={d.industry ?? ""}>
             <option value="">—</option>
-            {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name.ko} / {c.name.zh}</option>)}
+            {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name.ko} / {c.name.zh}</option>)}
           </select>
         </Field>
         {isCompany && (

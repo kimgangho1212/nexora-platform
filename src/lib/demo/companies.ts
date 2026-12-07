@@ -46,7 +46,7 @@ const ROWS: Row[] = [
   ["jianhua-building", "建华建材", "젠화 건자재", "hebei", { ko: "랑팡", zh: "廊坊" }, "building", "manufacturer", [["단열재", "保温材料"], ["석고보드", "石膏板"]], false, false, 1000, m, "unverified", false],
   ["taoyuan-ceramic", "陶源陶瓷", "타오위안 세라믹", "guangdong", { ko: "포산", zh: "佛山" }, "building", "manufacturer", [["타일", "瓷砖"], ["위생도기", "卫生陶瓷"]], true, false, 500, m, "pending", false],
   ["yiwu-general-trade", "义通商贸", "이퉁 무역", "zhejiang", { ko: "이우", zh: "义乌" }, "household", "trading", [["잡화", "小商品"], ["시즌 상품", "季节性商品"]], false, false, 50, pcs, "unverified", false],
-  ["haixin-wholesale", "海信达批发", "하이신다 도매", "shanghai", { ko: "상하이", zh: "上海" }, "other", "wholesale", [["판촉물", "促销品"], ["문구류", "文具"]], false, false, 100, pcs, "unverified", false],
+  ["haixin-wholesale", "海信达批发", "하이신다 도매", "shanghai", { ko: "상하이", zh: "上海" }, "gifts-promo", "wholesale", [["판촉물", "促销品"], ["문구류", "文具"]], false, false, 100, pcs, "unverified", false],
   ["chuanwei-kitchen", "川味厨电", "촨웨이 주방가전", "sichuan", { ko: "청두", zh: "成都" }, "kitchen", "manufacturer", [["전기 훠궈냄비", "电火锅"], ["전기 그릴", "电烤盘"]], true, true, 300, units, "pending", false],
 ];
 

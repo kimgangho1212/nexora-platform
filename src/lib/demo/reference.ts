@@ -12,10 +12,15 @@ export const CATEGORIES: Category[] = [
   { slug: "mold-plastic", name: { ko: "금형 및 플라스틱", zh: "模具与塑料" }, icon: "Boxes" },
   { slug: "packaging", name: { ko: "포장재", zh: "包装材料" }, icon: "Package" },
   { slug: "furniture", name: { ko: "가구 및 인테리어", zh: "家具与室内装饰" }, icon: "Sofa" },
-  { slug: "pet", name: { ko: "반려동물용품", zh: "宠物用品" }, icon: "PawPrint" },
+  { slug: "pet", name: { ko: "반려동물(펫)용품", zh: "宠物用品" }, icon: "PawPrint" },
   { slug: "baby", name: { ko: "유아용품", zh: "母婴用品" }, icon: "Baby" },
   { slug: "sports", name: { ko: "스포츠 및 레저", zh: "运动与休闲" }, icon: "Dumbbell" },
   { slug: "building", name: { ko: "건축자재", zh: "建筑材料" }, icon: "Building2" },
+  { slug: "interior-objects", name: { ko: "인테리어 오브제·소품", zh: "家居摆件与饰品" }, icon: "Shapes" },
+  { slug: "lighting", name: { ko: "조명·전등", zh: "照明灯具" }, icon: "Lamp" },
+  { slug: "accessories", name: { ko: "액세서리·패션잡화", zh: "饰品与时尚配件" }, icon: "Gem" },
+  { slug: "toys-stationery", name: { ko: "완구·문구", zh: "玩具与文具" }, icon: "ToyBrick" },
+  { slug: "gifts-promo", name: { ko: "선물·판촉물", zh: "礼品与促销品" }, icon: "Gift" },
   { slug: "other", name: { ko: "기타", zh: "其他" }, icon: "LayoutGrid" },
 ];
 

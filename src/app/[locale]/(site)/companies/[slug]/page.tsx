@@ -5,7 +5,8 @@ import { Link } from "@/i18n/routing";
 import { DemoBadge, VerificationBadge } from "@/components/Badges";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { CompanyCard } from "@/components/CompanyCard";
-import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
+import { REGIONS } from "@/lib/demo/reference";
+import { categoryBySlug } from "@/lib/repo";
 import { getCompany, similarCompanies } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
 import { breadcrumbLd, JsonLd, pageMeta } from "@/lib/seo";
@@ -37,7 +38,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
   const user = await getCurrentUser();
   const U = tc("unknown");
   const region = REGIONS.find((r) => r.code === c.regionCode);
-  const cat = CATEGORIES.find((x) => x.slug === c.categorySlug);
+  const cat = categoryBySlug(c.categorySlug);
   const yn = (v: boolean | null) => (v === null ? U : v ? tc("yes") : tc("no"));
   const val = (v: string | null | undefined) => (v ? v : <span className="text-ink-subtle">{U}</span>);
   const name = locale === "zh" ? c.nameZh : c.nameKo;

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import { CompanyForm } from "@/components/admin/CompanyForm";
 import { db } from "@/lib/demo/store";
+import { allCategories } from "@/lib/repo";
 
 export default async function EditCompany({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,7 +15,7 @@ export default async function EditCompany({ params }: { params: Promise<{ id: st
         <h1 className="text-2xl font-extrabold">기업 정보 수정</h1>
         <Link href={`/companies/${company.slug}`} className="text-sm text-primary underline">공개 페이지 보기</Link>
       </div>
-      <CompanyForm company={company} />
+      <CompanyForm company={company} categories={allCategories()} />
     </div>
   );
 }

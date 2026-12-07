@@ -54,7 +54,8 @@
     "admin": "管理后台",
     "experts": "专家",
     "pricing": "价格说明",
-    "exhibitions": "中国展会"
+    "exhibitions": "中国展会",
+    "wholesale": "批发商"
   },
   "bottomNav": {
     "home": "首页",
@@ -519,7 +520,8 @@
     "audit": "操作记录",
     "backToSite": "返回网站",
     "payments": "支付·订阅",
-    "exhibitions": "展会管理"
+    "exhibitions": "展会管理",
+    "site": "网站配置"
   },
   "validation": {
     "required": "此项为必填。",
@@ -622,5 +624,10 @@
     "consult": "参观·参展支持咨询",
     "back": "展会列表",
     "count": "共 {count} 个展会"
+  },
+  "wholesale": {
+    "title": "中国批发商",
+    "desc": "与工厂、贸易公司分开，单独搜索中国批发商。",
+    "notice": "批发商请在“批发商”菜单中单独查看"
   }
 }

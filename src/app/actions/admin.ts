@@ -5,7 +5,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
-import { CATEGORIES, REGIONS } from "@/lib/demo/reference";
+import { REGIONS } from "@/lib/demo/reference";
 import { CONSULTATION_STATUSES, type Company, type ConsultationStatus, type Exhibition } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { slugify } from "@/lib/utils";
@@ -64,7 +64,7 @@ const CompanySchema = z.object({
   nameZh: z.string().trim().min(1).max(120),
   nameEn: z.string().trim().max(160).optional().default(""),
   regionCode: z.string().refine((v) => REGIONS.some((r) => r.code === v), "region"),
-  categorySlug: z.string().refine((v) => CATEGORIES.some((c) => c.slug === v), "category"),
+  categorySlug: z.string().refine((v) => db().categories.some((c) => c.slug === v), "category"),
   type: z.enum(["manufacturer", "trading", "wholesale"]),
   products: z.string().trim().max(500).optional().default(""),
   introKo: z.string().trim().max(3000).optional().default(""),
@@ -208,7 +208,7 @@ export async function importCompanies(rows: ImportRow[]): Promise<{ results: Imp
   const results: ImportResult[] = [];
   rows.forEach((r, i) => {
     const regionCode = REGIONS.find((x) => x.code === r.region || x.name.ko === r.region || x.name.zh === r.region)?.code ?? "";
-    const categorySlug = CATEGORIES.find((x) => x.slug === r.category || x.name.ko === r.category || x.name.zh === r.category)?.slug ?? "";
+    const categorySlug = db().categories.find((x) => x.slug === r.category || x.name.ko === r.category || x.name.zh === r.category)?.slug ?? "";
     const typeMap: Record<string, string> = { 제조업체: "manufacturer", 生产厂家: "manufacturer", 무역회사: "trading", 贸易公司: "trading", 도매업체: "wholesale", 批发商: "wholesale" };
     const yn = (v?: string) => (!v ? "" : /^(y|yes|true|1|o|가능|是|可以)$/i.test(v.trim()) ? "true" : /^(n|no|false|0|x|불가|否|不可)$/i.test(v.trim()) ? "false" : "");
     const parsed = CompanySchema.safeParse({
@@ -343,7 +343,7 @@ export async function saveExhibition(_: { ok: boolean; error?: string }, fd: For
   if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${String(i.path[0])}: ${i.message}`).join(", ") };
   const v = parsed.data;
   if (v.startDate && v.endDate && v.endDate < v.startDate) return { ok: false, error: "endDate: 종료일이 시작일보다 빠릅니다." };
-  const industries = fd.getAll("industries").map(String).filter((s) => CATEGORIES.some((c) => c.slug === s));
+  const industries = fd.getAll("industries").map(String).filter((s) => db().categories.some((c) => c.slug === s));
   const now = new Date().toISOString();
   const fields = {
     name: l10n(v.nameKo, v.nameZh)!, startDate: v.startDate || null, endDate: v.endDate || v.startDate || null,
@@ -373,4 +373,105 @@ export async function deleteExhibition(fd: FormData) {
   db().exhibitions = db().exhibitions.filter((x) => x.id !== id);
   done(admin.email, "exhibition.delete", `${id} ${e.name.ko}`.slice(0, 200));
   revalidatePath("/[locale]/exhibitions", "layout");
+}
+
+// ───────── Site structure: industry categories ─────────
+const L10nIn = (fd: FormData, k: string, max = 60) => {
+  const ko = String(fd.get(`${k}Ko`) ?? "").trim().slice(0, max);
+  const zh = String(fd.get(`${k}Zh`) ?? "").trim().slice(0, max) || ko;
+  return { ko, zh };
+};
+const ICON_OK = /^[A-Z][A-Za-z0-9]{1,30}$/;
+
+export async function saveCategory(fd: FormData) {
+  const admin = await requireAdmin();
+  const name = L10nIn(fd, "name");
+  if (!name.ko) return;
+  const icon = String(fd.get("icon") || "LayoutGrid");
+  const order = Math.max(0, Math.min(9999, Number(fd.get("order")) || 0));
+  const hidden = fd.get("hidden") === "on";
+  const original = String(fd.get("original") || "");
+  const cats = db().categories;
+  const existing = cats.find((c) => c.slug === original);
+  if (existing) {
+    Object.assign(existing, { name, icon: ICON_OK.test(icon) ? icon : existing.icon, order, hidden });
+    done(admin.email, "category.update", existing.slug);
+  } else {
+    let slug = slugify(String(fd.get("slug") || "")) || slugify(name.ko) || `cat-${Date.now().toString(36)}`;
+    while (cats.some((c) => c.slug === slug)) slug = `${slug}-2`;
+    cats.push({ slug, name, icon: ICON_OK.test(icon) ? icon : "LayoutGrid", order: order || (Math.max(0, ...cats.map((c) => c.order ?? 0)) + 10), hidden });
+    db().removedCategories = db().removedCategories.filter((s) => s !== slug);
+    done(admin.email, "category.create", slug);
+  }
+  revalidatePath("/[locale]", "layout");
+}
+
+/** Deleting is refused while companies still use the category; hide it or move those companies first. */
+export async function deleteCategory(fd: FormData) {
+  const admin = await requireAdmin();
+  const slug = String(fd.get("slug"));
+  if (slug === "other") return;
+  if (db().companies.some((c) => c.categorySlug === slug)) return;
+  const before = db().categories.length;
+  db().categories = db().categories.filter((c) => c.slug !== slug);
+  if (db().categories.length === before) return;
+  if (!db().removedCategories.includes(slug)) db().removedCategories.push(slug);
+  done(admin.email, "category.delete", slug);
+  revalidatePath("/[locale]", "layout");
+}
+
+// ───────── Site structure: top menu buttons ─────────
+/** Only site-internal paths, so a menu button can never point visitors to another site. */
+const HREF_OK = /^\/[a-z0-9\-/?=&_.%]*$/i;
+
+export async function saveNavItem(fd: FormData) {
+  const admin = await requireAdmin();
+  const label = L10nIn(fd, "label", 30);
+  const href = String(fd.get("href") || "").trim().slice(0, 200);
+  if (!label.ko || !HREF_OK.test(href) || href.startsWith("//")) return;
+  const order = Math.max(0, Math.min(9999, Number(fd.get("order")) || 0));
+  const hidden = fd.get("hidden") === "on";
+  const id = String(fd.get("id") || "");
+  const items = db().navItems;
+  const existing = items.find((n) => n.id === id);
+  if (existing) Object.assign(existing, { label, href, order, hidden });
+  else items.push({ id: randomUUID(), label, href, order: order || Math.max(0, ...items.map((n) => n.order)) + 1, hidden });
+  done(admin.email, existing ? "nav.update" : "nav.create", href);
+  revalidatePath("/[locale]", "layout");
+}
+
+export async function deleteNavItem(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id"));
+  const n = db().navItems.find((x) => x.id === id);
+  if (!n) return;
+  db().navItems = db().navItems.filter((x) => x.id !== id);
+  done(admin.email, "nav.delete", n.href);
+  revalidatePath("/[locale]", "layout");
+}
+
+export async function resetNavItems() {
+  const admin = await requireAdmin();
+  const { DEFAULT_NAV } = await import("@/components/layout/nav");
+  db().navItems = DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } }));
+  done(admin.email, "nav.reset", "default");
+  revalidatePath("/[locale]", "layout");
+}
+
+// ───────── Content deletes ─────────
+export async function deletePost(fd: FormData) {
+  const admin = await requireAdmin();
+  const slug = String(fd.get("slug"));
+  const before = db().posts.length;
+  db().posts = db().posts.filter((p) => p.slug !== slug);
+  if (db().posts.length !== before) done(admin.email, "post.delete", slug);
+}
+
+export async function deleteFaq(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id"));
+  const f = db().faqs.find((x) => x.id === id);
+  if (!f) return;
+  db().faqs = db().faqs.filter((x) => x.id !== id);
+  done(admin.email, "faq.delete", f.q.ko.slice(0, 40));
 }

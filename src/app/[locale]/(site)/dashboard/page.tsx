@@ -68,7 +68,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           </ul>
         </nav>
         <div className="grid gap-6">
-          <section id="profile" className="card scroll-mt-24 p-6">
+          <section id="profile" className="card scroll-mt-32 p-6">
             <h2 className="mb-4 text-lg font-bold">{t("menu.profile")}</h2>
             <dl className="grid gap-3 text-[15px] sm:grid-cols-2">
               <div><dt className="text-sm text-ink-subtle">{ta("email")}</dt><dd>{user.email}</dd></div>
@@ -79,7 +79,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             </dl>
           </section>
 
-          <section id="favorites" className="scroll-mt-24">
+          <section id="favorites" className="scroll-mt-32">
             <h2 className="mb-4 text-lg font-bold">{t("menu.favorites")}</h2>
             {favs.length ? (
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{favs.map((c) => <CompanyCard key={c.slug} c={c} favorited />)}</div>
@@ -88,7 +88,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             )}
           </section>
 
-          <section id="consultations" className="scroll-mt-24">
+          <section id="consultations" className="scroll-mt-32">
             <h2 className="mb-4 text-lg font-bold">{t("menu.consultations")}</h2>
             {mine.length ? (
               <ul className="grid gap-4">
@@ -110,7 +110,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             )}
           </section>
 
-          <section id="subscription" className="card scroll-mt-24 p-6" data-testid="subscription-card">
+          <section id="subscription" className="card scroll-mt-32 p-6" data-testid="subscription-card">
             <h2 className="mb-3 text-lg font-bold">{t("menu.subscription")}</h2>
             {sub ? (
               <>
@@ -141,7 +141,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             )}
           </section>
 
-          <section id="payments" className="card scroll-mt-24 p-6">
+          <section id="payments" className="card scroll-mt-32 p-6">
             <h2 className="mb-3 text-lg font-bold">{t("menu.payments")}</h2>
             {pendingPays.length > 0 && (
               <div className="mb-5 grid gap-2">
@@ -174,8 +174,8 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
               </div>
             )}
           </section>
-          <section id="reports" className="card scroll-mt-24 p-6"><h2 className="mb-2 text-lg font-bold">{t("menu.reports")}</h2><p className="text-ink-muted">{t("noReports")}</p></section>
-          <section id="notifications" className="card scroll-mt-24 p-6"><h2 className="mb-2 text-lg font-bold">{t("menu.notifications")}</h2><p className="text-ink-muted">—</p></section>
+          <section id="reports" className="card scroll-mt-32 p-6"><h2 className="mb-2 text-lg font-bold">{t("menu.reports")}</h2><p className="text-ink-muted">{t("noReports")}</p></section>
+          <section id="notifications" className="card scroll-mt-32 p-6"><h2 className="mb-2 text-lg font-bold">{t("menu.notifications")}</h2><p className="text-ink-muted">—</p></section>
         </div>
       </div>
     </div>

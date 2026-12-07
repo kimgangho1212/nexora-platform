@@ -54,7 +54,8 @@
     "admin": "관리자",
     "experts": "전문가",
     "pricing": "가격 안내",
-    "exhibitions": "중국 전시회"
+    "exhibitions": "중국 전시회",
+    "wholesale": "도매업체"
   },
   "bottomNav": {
     "home": "홈",
@@ -519,7 +520,8 @@
     "audit": "작업 이력",
     "backToSite": "사이트로 돌아가기",
     "payments": "결제·구독",
-    "exhibitions": "전시회 관리"
+    "exhibitions": "전시회 관리",
+    "site": "사이트 구성"
   },
   "validation": {
     "required": "필수 입력 항목입니다.",
@@ -622,5 +624,10 @@
     "consult": "참관·출품 지원 상담",
     "back": "전시회 목록",
     "count": "전시회 {count}건"
+  },
+  "wholesale": {
+    "title": "중국 도매업체",
+    "desc": "제조업체·무역회사와 따로, 중국 도매업체만 모아 검색합니다.",
+    "notice": "도매업체는 ‘도매업체’ 메뉴에서 따로 볼 수 있어요"
   }
 }
