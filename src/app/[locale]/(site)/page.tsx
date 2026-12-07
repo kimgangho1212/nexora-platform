@@ -103,16 +103,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="container">
           <HomeHeading en="SERVICE" title={t("servicesTitle")} desc={t("servicesDesc")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {HOME_SERVICE_CARDS.map((s) => (
-              <Link key={s.href} href={s.href} data-testid="service-card" className="group relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl bg-navy-900 p-7 shadow-sm transition-shadow duration-300 hover:shadow-lift">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/home/photos/service-${s.photo}.webp`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none" />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/55 to-transparent" />
-                <span aria-hidden className="absolute left-7 top-7 grid h-12 w-12 place-items-center rounded-full border border-gold/60 bg-navy-900/40 text-gold backdrop-blur-sm transition-colors group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-5 w-5" /></span>
-                <span className="relative">
+            {HOME_SERVICE_CARDS.map((s, n) => (
+              <Link key={s.href} href={s.href} data-testid="service-card" className="group relative flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-white/5 bg-navy-900 p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lift">
+                {/* fine dot grid + soft gold glow, no photos */}
+                <span aria-hidden className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(160deg,black,transparent_70%)]" />
+                <span aria-hidden className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gold/10 blur-3xl transition-opacity duration-500 group-hover:bg-gold/20" />
+                <span aria-hidden className="absolute inset-x-7 top-0 h-px origin-left scale-x-[0.25] bg-gradient-to-r from-gold to-transparent transition-transform duration-500 group-hover:scale-x-100" />
+                <Icon name={s.icon} aria-hidden className="absolute -bottom-6 -right-6 h-36 w-36 text-gold/[0.07] transition-all duration-700 [stroke-width:1] group-hover:-translate-y-1 group-hover:text-gold/[0.14]" />
+                <span className="relative flex items-start justify-between">
+                  <span className="grid h-14 w-14 place-items-center rounded-full border border-gold/40 text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-6 w-6 [stroke-width:1.5]" /></span>
+                  <span className="font-mono text-sm tracking-widest text-white/30">{String(n + 1).padStart(2, "0")}</span>
+                </span>
+                <span className="relative mt-auto pt-10">
                   <span className="block text-[19px] font-bold text-white">{tr(s.title, locale)}</span>
-                  <span className="mt-2 block text-sm leading-6 text-white/75">{tr(s.desc, locale)}</span>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+                  <span className="mt-2 block text-sm leading-6 text-white/60">{tr(s.desc, locale)}</span>
+                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
                 </span>
               </Link>
             ))}
