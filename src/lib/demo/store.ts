@@ -7,6 +7,8 @@ import { buildDemoCompanies } from "./companies";
 import { FAQS, PLANS, buildExperts, buildPosts } from "./content";
 import { buildExhibitions } from "./exhibitions";
 import { hashPassword } from "../password";
+import type { MediaItem, SiteContent } from "../site/types";
+import { defaultSiteContent, normalizeSiteContent } from "../site/defaults";
 import { CATEGORIES } from "./reference";
 import { DEFAULT_NAV } from "@/components/layout/nav";
 
@@ -31,6 +33,9 @@ export interface DemoDB {
   payments: Payment[];
   subscriptions: Subscription[];
   orderSeq: number;
+  /** Admin-editable home content, backgrounds, buttons and ad banners. */
+  siteContent: SiteContent;
+  media: MediaItem[];
   categories: Category[];
   navItems: NavItem[];
   /** Default category slugs the admin deleted, so upgrades do not bring them back. */
@@ -97,6 +102,8 @@ function seed(): DemoDB {
     payments: [],
     subscriptions: [],
     orderSeq: 0,
+    siteContent: defaultSiteContent(),
+    media: [],
     categories: seedCategories(),
     navItems: DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } })),
     removedCategories: [],
@@ -113,6 +120,8 @@ function load(): DemoDB {
         parsed.subscriptions ??= [];
         parsed.orderSeq ??= 0;
         parsed.exhibitions ??= buildExhibitions();
+        parsed.siteContent = normalizeSiteContent(parsed.siteContent);
+        parsed.media ??= [];
         parsed.removedCategories ??= [];
         parsed.categories ??= seedCategories();
         // New default categories appear in older files unless the admin removed them.

@@ -13,7 +13,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 
 /** Company search page body, shared by /companies and /wholesale (wholesale fixes the company type). */
-export async function CompanyListing({ sp, basePath, eyebrow, title, desc, fixedType, excludeType, notice }: { sp: SP; basePath: string; eyebrow: string; title: string; desc: string; fixedType?: CompanyQuery["companyType"]; excludeType?: CompanyQuery["excludeType"]; notice?: React.ReactNode }) {
+export async function CompanyListing({ sp, basePath, eyebrow, title, desc, fixedType, excludeType, notice, top }: { sp: SP; basePath: string; eyebrow: string; title: string; desc: string; fixedType?: CompanyQuery["companyType"]; excludeType?: CompanyQuery["excludeType"]; notice?: React.ReactNode; top?: React.ReactNode }) {
   const t = await getTranslations("company");
   const tc = await getTranslations("common");
   const user = await getCurrentUser();
@@ -55,6 +55,7 @@ export async function CompanyListing({ sp, basePath, eyebrow, title, desc, fixed
           <Suspense><SearchControls regions={REGIONS} categories={categories()} companyTypes={fixedType ? [] : excludeType ? (["manufacturer", "trading", "wholesale"] as const).filter((x) => x !== excludeType) : undefined} /></Suspense>
         </aside>
         <section aria-live="polite">
+          {top}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-navy" data-testid="result-count">{t("resultCount", { count: res.total })}</p>
             <Suspense><SortSelect /></Suspense>

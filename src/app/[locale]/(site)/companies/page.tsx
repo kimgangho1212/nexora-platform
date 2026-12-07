@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Store } from "lucide-react";
 import { Link } from "@/i18n/routing";
+import { AdBannerSlot } from "@/components/site/SiteBlocks";
 import { CompanyListing } from "@/components/companies/CompanyListing";
 import { pageMeta } from "@/lib/seo";
 
@@ -26,6 +27,7 @@ export default async function CompaniesPage({ params, searchParams }: { params: 
       title={t("listTitle")}
       desc={t("listDesc")}
       excludeType="wholesale"
+      top={<AdBannerSlot placement="companies_top" locale={locale} className="mb-6" />}
       notice={
         <Link href="/wholesale" className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-gold/50 bg-gold-soft px-4 text-sm font-semibold text-gold-dark hover:border-gold">
           <Store className="h-4 w-4" aria-hidden />{tw("notice")}
