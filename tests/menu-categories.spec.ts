@@ -38,7 +38,7 @@ test.describe.serial("admin site structure", () => {
   test("admin adds and deletes a menu button and a category", async ({ page }) => {
     page.on("dialog", (d) => d.accept());
     await loginAdmin(page);
-    await page.goto("/admin/site");
+    await page.goto("/admin/structure");
 
     const navAdd = page.getByTestId("nav-add");
     await navAdd.getByLabel(/이름 \(한국어\)/).fill(`E2E메뉴${uniq}`);
@@ -47,7 +47,7 @@ test.describe.serial("admin site structure", () => {
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: `E2E메뉴${uniq}` })).toBeVisible();
 
-    await page.goto("/admin/site");
+    await page.goto("/admin/structure");
     const catAdd = page.getByTestId("cat-add");
     await catAdd.getByLabel(/이름 \(한국어\)/).fill(`E2E업종${uniq}`);
     await catAdd.getByRole("button", { name: "카테고리 추가" }).click();
@@ -55,7 +55,7 @@ test.describe.serial("admin site structure", () => {
     await expect(page.getByRole("link", { name: `E2E업종${uniq}` })).toBeVisible();
 
     // categories in use cannot be deleted
-    await page.goto("/admin/site");
+    await page.goto("/admin/structure");
     await expect(page.getByTestId("cat-delete-beauty")).toBeDisabled();
 
     // delete both again

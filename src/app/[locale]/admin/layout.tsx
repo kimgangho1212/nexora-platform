@@ -27,7 +27,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/admin/companies", label: t("companies"), Icon: Building2 },
     { href: "/admin/companies/upload", label: t("upload"), Icon: Upload },
     { href: "/admin/exhibitions", label: t("exhibitions"), Icon: CalendarDays },
-    { href: "/admin/site", label: t("site"), Icon: LayoutList },
+    { href: "/admin/structure", label: t("structure"), Icon: LayoutList },
     { href: "/admin/content", label: t("content"), Icon: FileText },
     { href: "/admin/members", label: t("members"), Icon: Users },
     { href: "/admin/settings", label: t("settings"), Icon: Settings },

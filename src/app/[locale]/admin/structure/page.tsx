@@ -27,7 +27,7 @@ export default async function AdminSitePage({ params }: { params: Promise<{ loca
   return (
     <div className="grid gap-8">
       <div>
-        <h1 className="text-2xl font-extrabold">사이트 구성</h1>
+        <h1 className="text-2xl font-extrabold">메뉴·업종 관리</h1>
         <p className="mt-1 text-sm text-ink-muted">상단 메뉴 버튼과 산업 카테고리를 추가, 수정, 숨김, 삭제합니다. 저장하면 사이트에 바로 반영됩니다.</p>
       </div>
 

@@ -1,6 +1,6 @@
 import type { NavItem } from "@/lib/types";
 
-/** Default top menu. The live menu is stored in the data store and edited at /admin/site. */
+/** Default top menu. The live menu is stored in the data store and edited at /admin/structure. */
 export const DEFAULT_NAV: NavItem[] = [
   { id: "companies", label: { ko: "기업 검색", zh: "企业搜索" }, href: "/companies", order: 1, hidden: false },
   { id: "wholesale", label: { ko: "도매업체", zh: "批发商" }, href: "/wholesale", order: 2, hidden: false },
