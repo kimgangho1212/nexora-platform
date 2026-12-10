@@ -40,6 +40,7 @@ export async function Footer() {
           <ul className="grid gap-2 text-sm">
             <li><Link className="hover:text-white" href="/companies">{tn("companies")}</Link></li>
             <li><Link className="hover:text-white" href="/pricing">{tn("pricing")}</Link></li>
+            <li><Link className="hover:text-white" href="/rates">{tn("rates")}</Link></li>
             <li><Link className="hover:text-white" href="/insights">{tn("insights")}</Link></li>
             <li><Link className="hover:text-white" href="/exhibitions">{tn("exhibitions")}</Link></li>
             <li><Link className="hover:text-white" href="/experts">{tn("experts")}</Link></li>

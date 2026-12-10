@@ -55,7 +55,8 @@
     "experts": "专家",
     "pricing": "价格说明",
     "exhibitions": "中国展会",
-    "wholesale": "批发商"
+    "wholesale": "批发商",
+    "rates": "服务价目表"
   },
   "bottomNav": {
     "home": "首页",
@@ -245,7 +246,8 @@
     "excluded": "另行收费",
     "paymentNotice": "与PG签约前仅以测试支付进行，不会发生实际扣款。",
     "buy": "立即支付",
-    "yearly": "按年付款优惠2个月"
+    "yearly": "按年付款优惠2个月",
+    "ratesLink": "查看含出差·会谈的完整价目表"
   },
   "consult": {
     "title": "申请咨询",
@@ -629,5 +631,24 @@
     "title": "中国批发商",
     "desc": "与工厂、贸易公司分开，单独搜索中国批发商。",
     "notice": "批发商请在“批发商”菜单中单独查看"
+  },
+  "rates": {
+    "title": "服务价目表",
+    "desc": "企业调查·采购、验厂·出差、会谈·翻译、市场调研以及中国企业进入韩国，各项服务起步价一目了然。",
+    "jump": "快速跳转",
+    "colService": "服务",
+    "colPrice": "起步价",
+    "colAction": "申请报价",
+    "from": "起",
+    "quote": "申请报价",
+    "travelExtra": "差旅费另计",
+    "notesTitle": "报价说明",
+    "noteVat": "所有价格均不含增值税。",
+    "noteFrom": "所示金额为起步价，将根据品类、地区和日程，经咨询后提供最终报价。",
+    "noteTravel": "标注「差旅费另计」的项目，机票、住宿及当地交通费将事先报价，经客户确认后按实际费用收取。",
+    "noteDeposit": "报价确认后预付50%，交付成果时支付剩余50%。",
+    "noteSubscription": "如需定期调查，月度订阅更划算。",
+    "pricingLink": "查看订阅价格",
+    "cta": "申请免费咨询"
   }
 }

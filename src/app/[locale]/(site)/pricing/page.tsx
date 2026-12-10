@@ -66,6 +66,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
               <p className="mb-3 text-sm font-bold text-navy">{t("excluded")}</p>
               <ul className="grid gap-2 text-[15px]">{excluded.map((e) => <li key={e} className="flex gap-2"><Minus className="mt-1 h-4 w-4 text-gold-dark" aria-hidden />{e}</li>)}</ul>
               <p className="mt-5 text-sm leading-6 text-ink-muted">{t("extraNote")}</p>
+              <Link href="/rates" className="btn-outline btn-sm mt-5" data-testid="pricing-rates-link">{t("ratesLink")}</Link>
             </div>
           </section>
         </div>
