@@ -13,11 +13,17 @@ insert into public.categories (slug, name_ko, name_zh, icon, sort_order) values
   ('mold-plastic', '금형 및 플라스틱', '模具与塑料', 'Boxes', 8),
   ('packaging', '포장재', '包装材料', 'Package', 9),
   ('furniture', '가구 및 인테리어', '家具与室内装饰', 'Sofa', 10),
-  ('pet', '반려동물용품', '宠物用品', 'PawPrint', 11),
+  ('pet', '반려동물(펫)용품', '宠物用品', 'PawPrint', 11),
   ('baby', '유아용품', '母婴用品', 'Baby', 12),
   ('sports', '스포츠 및 레저', '运动与休闲', 'Dumbbell', 13),
   ('building', '건축자재', '建筑材料', 'Building2', 14),
-  ('other', '기타', '其他', 'LayoutGrid', 15)
+  ('interior-objects', '인테리어 오브제·소품', '家居摆件与饰品', 'Shapes', 15),
+  ('lighting', '조명·전등', '照明灯具', 'Lamp', 16),
+  ('accessories', '액세서리·패션잡화', '饰品与时尚配件', 'Gem', 17),
+  ('toys-stationery', '완구·문구', '玩具与文具', 'ToyBrick', 18),
+  ('gifts-promo', '선물·판촉물', '礼品与促销品', 'Gift', 19),
+  ('used-cars', '중국 중고차', '中国二手车', 'CarFront', 20),
+  ('other', '기타', '其他', 'LayoutGrid', 21)
 on conflict do nothing;
 insert into public.regions (code, name_ko, name_zh) values
   ('beijing', '베이징', '北京'),
@@ -303,7 +309,7 @@ with ins as (insert into public.companies (slug, name_ko, name_zh, name_en, regi
 , cat as (insert into public.company_categories (company_id, category_id) select ins.id, k.id from ins, public.categories k where k.slug = 'household')
 insert into public.company_products (company_id, name_ko, name_zh) select ins.id, v.ko, v.zh from ins, (values ('잡화', '小商品'), ('시즌 상품', '季节性商品')) as v(ko, zh);
 with ins as (insert into public.companies (slug, name_ko, name_zh, name_en, region_id, city_ko, city_zh, company_type, intro_ko, intro_zh, oem, odm, exportable, moq, moq_unit, verification, featured, is_public, is_demo, source, collected_at, last_checked_at) select 'demo-haixin-wholesale', '하이신다 도매 (DEMO)', '海信达批发（演示）', 'Haixin Wholesale (DEMO)', r.id, '상하이', '上海', 'wholesale', '하이신다 도매는 테스트용 가상 기업입니다. 실제 존재하는 기업이 아니며, 화면 기능 확인을 위한 데모 데이터입니다. 주요 품목은 판촉물, 문구류입니다.', '海信达批发为测试用虚拟企业，并非真实存在的公司，仅用于演示页面功能。主要产品：促销品、文具。', false, false, null, 100, '개', 'unverified', false, true, true, 'DEMO 데이터 (가상)', '2026-10-27T00:00:00.000Z', '2026-09-21T00:00:00.000Z' from public.regions r where r.code = 'shanghai' on conflict do nothing returning id)
-, cat as (insert into public.company_categories (company_id, category_id) select ins.id, k.id from ins, public.categories k where k.slug = 'other')
+, cat as (insert into public.company_categories (company_id, category_id) select ins.id, k.id from ins, public.categories k where k.slug = 'gifts-promo')
 insert into public.company_products (company_id, name_ko, name_zh) select ins.id, v.ko, v.zh from ins, (values ('판촉물', '促销品'), ('문구류', '文具')) as v(ko, zh);
 with ins as (insert into public.companies (slug, name_ko, name_zh, name_en, region_id, city_ko, city_zh, company_type, intro_ko, intro_zh, oem, odm, exportable, moq, moq_unit, verification, featured, is_public, is_demo, source, collected_at, last_checked_at) select 'demo-chuanwei-kitchen', '촨웨이 주방가전 (DEMO)', '川味厨电（演示）', 'Chuanwei Kitchen (DEMO)', r.id, '청두', '成都', 'manufacturer', '촨웨이 주방가전는 테스트용 가상 기업입니다. 실제 존재하는 기업이 아니며, 화면 기능 확인을 위한 데모 데이터입니다. 주요 품목은 전기 훠궈냄비, 전기 그릴입니다.', '川味厨电为测试用虚拟企业，并非真实存在的公司，仅用于演示页面功能。主要产品：电火锅、电烤盘。', true, true, true, 300, '대', 'pending', false, true, true, 'DEMO 데이터 (가상)', '2026-10-29T00:00:00.000Z', '2026-09-30T00:00:00.000Z' from public.regions r where r.code = 'sichuan' on conflict do nothing returning id)
 , cat as (insert into public.company_categories (company_id, category_id) select ins.id, k.id from ins, public.categories k where k.slug = 'kitchen')

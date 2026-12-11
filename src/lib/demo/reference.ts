@@ -21,6 +21,7 @@ export const CATEGORIES: Category[] = [
   { slug: "accessories", name: { ko: "액세서리·패션잡화", zh: "饰品与时尚配件" }, icon: "Gem" },
   { slug: "toys-stationery", name: { ko: "완구·문구", zh: "玩具与文具" }, icon: "ToyBrick" },
   { slug: "gifts-promo", name: { ko: "선물·판촉물", zh: "礼品与促销品" }, icon: "Gift" },
+  { slug: "used-cars", name: { ko: "중국 중고차", zh: "中国二手车" }, icon: "CarFront" },
   { slug: "other", name: { ko: "기타", zh: "其他" }, icon: "LayoutGrid" },
 ];
 
