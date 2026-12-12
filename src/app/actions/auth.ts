@@ -29,7 +29,7 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   await createSession(user.id);
   const locale = await getLocale();
   const next = safeNext(fd.get("next"));
-  redirect(next ?? localePath(locale, user.role === "admin" ? "/admin" : "/dashboard"));
+  redirect(next ?? localePath(locale, user.role === "admin" ? "/admin" : user.role === "staff" ? "/inbox" : "/dashboard"));
 }
 
 export async function logoutAction() {

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LayoutDashboard, MessagesSquare, Building2, Upload, FileText, Users, Settings, ArrowLeft, CreditCard, CalendarDays, LayoutList } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, Building2, Upload, FileText, Users, Settings, ArrowLeft, CreditCard, CalendarDays, LayoutList, Inbox } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { Logo } from "@/components/Logo";
 import { logoutAction } from "@/app/actions/auth";
@@ -17,11 +17,12 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const user = await getCurrentUser();
   // Server-side role check. Non-admins never receive admin HTML.
   if (!user) redirect(`${locale === "ko" ? "" : "/" + locale}/login?next=/admin`);
-  if (user.role !== "admin") redirect(`${locale === "ko" ? "" : "/" + locale}/dashboard?forbidden=1`);
+  if (!isStaffOrAdmin(user)) redirect(`${locale === "ko" ? "" : "/" + locale}/dashboard?forbidden=1`);
   const t = await getTranslations("admin");
   const tn = await getTranslations("nav");
   const items = [
     { href: "/admin", label: t("dashboard"), Icon: LayoutDashboard },
+    { href: "/inbox", label: "문의함 (답장)", Icon: Inbox },
     { href: "/admin/consultations", label: t("consultations"), Icon: MessagesSquare },
     { href: "/admin/payments", label: t("payments"), Icon: CreditCard },
     { href: "/admin/companies", label: t("companies"), Icon: Building2 },
@@ -37,7 +38,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
       <aside className="border-b border-white/10 bg-navy-900 text-white lg:sticky lg:top-0 lg:h-screen lg:border-b-0">
         <div className="flex items-center justify-between px-5 py-4 lg:block">
           <Logo light />
-          <p className="mt-1 hidden text-xs text-gold lg:block">{t("title")} {isDemoMode() && "· DEMO MODE"}</p>
+          <p className="mt-1 hidden text-xs text-gold lg:block">{t("title")} {user.role === "staff" && "· 직원"} {isDemoMode() && "· DEMO MODE"}</p>
         </div>
         <nav aria-label="Admin" className="overflow-x-auto px-3 pb-3">
           <ul className="flex gap-1 lg:grid">

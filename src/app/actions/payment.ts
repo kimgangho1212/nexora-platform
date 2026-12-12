@@ -4,7 +4,7 @@ import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { rateLimit } from "@/lib/rate-limit";
 import { priceOneOff, priceQuote, priceSubscription } from "@/lib/payments/catalog";
@@ -116,6 +116,13 @@ export async function resumeSubscription() {
 // ───────── Admin ─────────
 async function requireAdmin() {
   const u = await getCurrentUser();
+  if (!u || !isStaffOrAdmin(u)) throw new Error("FORBIDDEN");
+  return u;
+}
+
+/** Money changes (refund, manual confirm, quote amounts) stay with the owner admin. */
+async function requireOwner() {
+  const u = await getCurrentUser();
   if (!u || u.role !== "admin") throw new Error("FORBIDDEN");
   return u;
 }
@@ -125,7 +132,7 @@ function adminDone() {
 }
 
 export async function adminRefund(fd: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireOwner();
   const p = findPayment(String(fd.get("orderId") || ""));
   if (!p) return;
   const amount = Math.round(Number(fd.get("amount") || 0));
@@ -135,7 +142,7 @@ export async function adminRefund(fd: FormData) {
 }
 
 export async function adminConfirmManual(fd: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireOwner();
   const p = findPayment(String(fd.get("orderId") || ""));
   if (p) confirmManual(p, admin.email);
   adminDone();
@@ -156,7 +163,7 @@ const QuoteSchema = z.object({
 
 /** Admin issues a payment request for a custom quote; the customer pays it from My Page. */
 export async function adminCreateQuotePayment(fd: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireOwner();
   const v = QuoteSchema.safeParse({ consultationId: fd.get("consultationId"), title: fd.get("title"), supply: fd.get("supply") });
   if (!v.success) return;
   const c = db().consultations.find((x) => x.id === v.data.consultationId);
