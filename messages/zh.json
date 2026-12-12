@@ -56,7 +56,10 @@
     "pricing": "价格说明",
     "exhibitions": "中国展会",
     "wholesale": "批发商",
-    "rates": "服务价目表"
+    "rates": "服务价目表",
+    "megaFactories": "按品类查找中国生产工厂，同时显示是否支持OEM·ODM及认证状态。",
+    "megaWholesale": "从小批量拿货到大宗采购，按品类汇集中国批发商。",
+    "viewAll": "查看全部"
   },
   "bottomNav": {
     "home": "首页",
@@ -650,5 +653,31 @@
     "noteSubscription": "如需定期调查，月度订阅更划算。",
     "pricingLink": "查看订阅价格",
     "cta": "申请免费咨询"
+  },
+  "categoryPage": {
+    "home": "首页",
+    "factories": "生产工厂",
+    "wholesale": "批发商",
+    "companies": "企业搜索",
+    "keywords": "主要产品",
+    "statCompanies": "入驻企业",
+    "statVerified": "认证企业",
+    "statRegions": "主要地区",
+    "count": "{n}家",
+    "preparing": "筹备中",
+    "ctaRequest": "委托定制寻厂",
+    "seeWholesale": "查看批发商",
+    "seeFactories": "查看生产工厂",
+    "browse": "浏览品类",
+    "all": "全部",
+    "emptyTitle": "正在筹备{name}企业",
+    "emptyDesc": "暂无公开企业。告诉我们您需要的产品和条件，NEXORA将在当地直接寻找并核实，以报告形式交付。",
+    "step1Title": "提交需求",
+    "step1Desc": "请告知产品、数量、预算和时间。",
+    "step2Title": "当地寻找与核实",
+    "step2Desc": "核实营业信息与生产、供货能力。",
+    "step3Title": "交付报告",
+    "step3Desc": "附对比表，提供可联系的企业。",
+    "askSupport": "咨询客服"
   }
 }

@@ -5,7 +5,8 @@ import { Link } from "@/i18n/routing";
 import { CompanyCard } from "@/components/CompanyCard";
 import { SearchControls, SortSelect } from "@/components/companies/SearchControls";
 import { REGIONS } from "@/lib/demo/reference";
-import { categories, searchCompanies, type CompanyQuery } from "@/lib/repo";
+import { categories, categoryBySlug, searchCompanies, type CompanyQuery } from "@/lib/repo";
+import { CategoryEmpty, CategoryHero, CategoryStrip, type Section } from "./CategoryHero";
 import { getCurrentUser } from "@/lib/auth";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -13,7 +14,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 
 /** Company search page body, shared by /companies and /wholesale (wholesale fixes the company type). */
-export async function CompanyListing({ sp, basePath, eyebrow, title, desc, fixedType, excludeType, notice }: { sp: SP; basePath: string; eyebrow: string; title: string; desc: string; fixedType?: CompanyQuery["companyType"]; excludeType?: CompanyQuery["excludeType"]; notice?: React.ReactNode }) {
+export async function CompanyListing({ sp, basePath, section, eyebrow, title, desc, fixedType, excludeType, notice }: { sp: SP; basePath: string; section: Exclude<Section, "companies">; eyebrow: string; title: string; desc: string; fixedType?: CompanyQuery["companyType"]; excludeType?: CompanyQuery["excludeType"]; notice?: React.ReactNode }) {
   const t = await getTranslations("company");
   const tc = await getTranslations("common");
   const user = await getCurrentUser();
@@ -33,6 +34,12 @@ export async function CompanyListing({ sp, basePath, eyebrow, title, desc, fixed
     page: Number(one(sp.page)) || 1,
   };
   const res = searchCompanies(query);
+  const cat = query.category ? categoryBySlug(query.category) : undefined;
+  const group = cat?.group ?? "product";
+  // Service categories (logistics, education) are not factories: label them as plain company search.
+  const crumb: Section = cat && group === "service" ? "companies" : section;
+  const stripCats = categories().filter((c) => (c.group ?? "product") === group && c.slug !== "other");
+  const inCategory = cat ? searchCompanies({ category: cat.slug, companyType: fixedType, excludeType, pageSize: 10_000 }).items : [];
   const pageHref = (p: number) => {
     const n = new URLSearchParams();
     for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v) n.set(k, v);
@@ -42,14 +49,19 @@ export async function CompanyListing({ sp, basePath, eyebrow, title, desc, fixed
 
   return (
     <div className="bg-surface pb-16">
-      <div className="border-b border-line bg-white">
-        <div className="container py-10">
-          <p className="eyebrow mb-2">{eyebrow}</p>
-          <h1 className="text-[28px] font-extrabold md:text-[36px]">{title}</h1>
-          <p className="mt-2 text-ink-muted">{desc}</p>
-          {notice}
+      {cat ? (
+        <CategoryHero cat={cat} section={crumb} basePath={basePath} companies={inCategory} />
+      ) : (
+        <div className="border-b border-line bg-white">
+          <div className="container py-10">
+            <p className="eyebrow mb-2">{eyebrow}</p>
+            <h1 className="text-[28px] font-extrabold md:text-[36px]">{title}</h1>
+            <p className="mt-2 text-ink-muted">{desc}</p>
+            {notice}
+          </div>
         </div>
-      </div>
+      )}
+      <CategoryStrip cats={stripCats} current={cat?.slug} basePath={basePath} />
       <div className="container grid gap-8 py-8 lg:grid-cols-[300px_1fr]">
         <aside aria-label={t("filters")}>
           <Suspense><SearchControls regions={REGIONS} categories={categories()} companyTypes={fixedType ? [] : excludeType ? (["manufacturer", "trading", "wholesale"] as const).filter((x) => x !== excludeType) : undefined} /></Suspense>
@@ -59,7 +71,9 @@ export async function CompanyListing({ sp, basePath, eyebrow, title, desc, fixed
             <p className="text-sm font-semibold text-navy" data-testid="result-count">{t("resultCount", { count: res.total })}</p>
             <Suspense><SortSelect /></Suspense>
           </div>
-          {res.items.length === 0 ? (
+          {res.items.length === 0 && cat && inCategory.length === 0 ? (
+            <CategoryEmpty cat={cat} />
+          ) : res.items.length === 0 ? (
             <div className="card flex flex-col items-center px-6 py-16 text-center">
               <SearchX className="h-10 w-10 text-gold" aria-hidden />
               <h2 className="mt-4 text-xl font-bold">{t("emptyTitle")}</h2>

@@ -69,3 +69,26 @@ test.describe.serial("admin site structure", () => {
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: `E2E메뉴${uniq}` })).toHaveCount(0);
   });
 });
+
+test("top menu has the 7 new buttons and a category dropdown", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const name of ["생산공장", "도매업체", "물류/유통업체", "전시회 정보", "중고차", "교육회사", "고객센터"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  await nav.getByRole("link", { name: "생산공장", exact: true }).hover();
+  const mega = page.getByTestId("mega-factories");
+  await expect(mega.getByRole("link", { name: "의료", exact: true })).toHaveAttribute("href", /\/companies\?category=medical$/);
+  await expect(mega.getByRole("link", { name: "성인용품", exact: true })).toBeVisible();
+  await expect(mega.getByRole("link", { name: "기타", exact: true })).toHaveCount(0);
+  await mega.getByRole("link", { name: "화장품 및 뷰티", exact: true }).click();
+  await expect(page).toHaveURL(/category=beauty/);
+  await expect(page.getByTestId("category-hero").getByRole("heading", { level: 1 })).toContainText("화장품 및 뷰티");
+});
+
+test("an empty category page explains the request service", async ({ page }) => {
+  await page.goto("/wholesale?category=adult");
+  await expect(page.getByTestId("category-hero")).toContainText("성인용품");
+  await expect(page.getByTestId("category-empty")).toBeVisible();
+  await expect(page.getByTestId("category-empty").getByRole("link", { name: "맞춤 업체 찾기 의뢰" })).toBeVisible();
+});

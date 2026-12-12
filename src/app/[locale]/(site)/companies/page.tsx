@@ -3,6 +3,8 @@ import { Store } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { CompanyListing } from "@/components/companies/CompanyListing";
 import { pageMeta } from "@/lib/seo";
+import { categoryBySlug } from "@/lib/repo";
+import { tr } from "@/lib/utils";
 
 type SP = Record<string, string | string[] | undefined>;
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
@@ -10,6 +12,13 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "company" });
   const filtered = Object.keys(sp).length > 0; // filter combinations are not indexed
+  const cat = typeof sp.category === "string" ? categoryBySlug(sp.category) : undefined;
+  if (cat) {
+    const tp = await getTranslations({ locale, namespace: "categoryPage" });
+    const section = (cat.group ?? "product") === "service" ? tp("companies") : tp("factories");
+    // Single-category pages are indexed; other filter combinations are not.
+    return pageMeta({ locale, path: `/companies?category=${cat.slug}`, title: `${tr(cat.name, locale)} ${section} | NEXORA`, description: tr(cat.desc, locale) || tr(cat.name, locale), noindex: Object.keys(sp).length > 1 });
+  }
   return pageMeta({ locale, path: "/companies", title: `${t("listTitle")} | NEXORA`, description: t("listDesc"), noindex: filtered });
 }
 
@@ -22,6 +31,7 @@ export default async function CompaniesPage({ params, searchParams }: { params: 
     <CompanyListing
       sp={await searchParams}
       basePath="/companies"
+      section="factories"
       eyebrow="Company Search"
       title={t("listTitle")}
       desc={t("listDesc")}

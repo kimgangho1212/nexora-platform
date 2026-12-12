@@ -11,6 +11,6 @@ test("15. mobile: bottom nav, no horizontal scroll, menu works", async ({ page }
   await nav.getByRole("link", { name: "기업검색" }).click();
   await expect(page).toHaveURL(/\/companies/);
   await page.getByRole("button", { name: "메뉴" }).click();
-  await page.getByRole("dialog").getByRole("link", { name: "중국 소싱" }).click();
-  await expect(page).toHaveURL(/\/china-sourcing/);
+  await page.getByRole("dialog").getByRole("link", { name: "고객센터" }).click();
+  await expect(page).toHaveURL(/\/support/);
 });

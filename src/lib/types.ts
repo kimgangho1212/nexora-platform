@@ -5,9 +5,13 @@ export type ApprovalStatus = "none" | "pending" | "approved" | "rejected";
 export type Verification = "verified" | "pending" | "unverified";
 export type CompanyType = "manufacturer" | "trading" | "wholesale";
 
-export interface Category { slug: string; name: L10n; icon: string; order?: number; hidden?: boolean }
+/**
+ * Industry category. "product" categories fill the 생산공장/도매업체 dropdowns;
+ * "service" ones (logistics, education) are reached from their own menu buttons.
+ */
+export interface Category { slug: string; name: L10n; icon: string; order?: number; hidden?: boolean; group?: "product" | "service"; desc?: L10n; keywords?: L10n }
 /** Top navigation button, managed in admin. href must be a site path. */
-export interface NavItem { id: string; label: L10n; href: string; order: number; hidden: boolean }
+export interface NavItem { id: string; label: L10n; href: string; order: number; hidden: boolean; /** Show the product categories as a dropdown under this button. */ dropdown?: boolean }
 export interface Region { code: string; name: L10n }
 
 export interface Company {

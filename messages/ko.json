@@ -56,7 +56,10 @@
     "pricing": "가격 안내",
     "exhibitions": "중국 전시회",
     "wholesale": "도매업체",
-    "rates": "서비스 단가표"
+    "rates": "서비스 단가표",
+    "megaFactories": "품목별 중국 제조 공장을 찾아보세요. OEM·ODM 가능 여부와 인증 상태를 함께 보여드립니다.",
+    "megaWholesale": "소량 사입부터 대량 구매까지, 품목별 중국 도매업체를 모았습니다.",
+    "viewAll": "전체 보기"
   },
   "bottomNav": {
     "home": "홈",
@@ -650,5 +653,31 @@
     "noteSubscription": "정기적으로 조사가 필요하다면 월간 구독이 더 경제적입니다.",
     "pricingLink": "구독 요금 보기",
     "cta": "무료 상담 신청"
+  },
+  "categoryPage": {
+    "home": "홈",
+    "factories": "생산공장",
+    "wholesale": "도매업체",
+    "companies": "기업 검색",
+    "keywords": "주요 품목",
+    "statCompanies": "등록 업체",
+    "statVerified": "인증 업체",
+    "statRegions": "주요 지역",
+    "count": "{n}곳",
+    "preparing": "준비 중",
+    "ctaRequest": "맞춤 업체 찾기 의뢰",
+    "seeWholesale": "도매업체에서 보기",
+    "seeFactories": "생산공장에서 보기",
+    "browse": "카테고리 둘러보기",
+    "all": "전체",
+    "emptyTitle": "{name} 업체를 준비하고 있어요",
+    "emptyDesc": "아직 공개된 업체가 없습니다. 원하는 품목과 조건을 알려주시면 NEXORA가 현지에서 직접 찾아 검증한 뒤 리포트로 전달해 드립니다.",
+    "step1Title": "조건 전달",
+    "step1Desc": "품목, 수량, 예산, 일정을 알려주세요.",
+    "step2Title": "현지 발굴·검증",
+    "step2Desc": "사업자 정보와 생산·공급 능력을 확인합니다.",
+    "step3Title": "리포트 전달",
+    "step3Desc": "비교표와 함께 연락 가능한 업체를 전달합니다.",
+    "askSupport": "고객센터 문의"
   }
 }
