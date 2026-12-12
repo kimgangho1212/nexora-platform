@@ -316,3 +316,47 @@ export function revenueSummary() {
     pending: d.payments.filter((p) => p.status === "pending").length,
   };
 }
+
+/** True when a payment counts as real money (test approvals never do). */
+export function isRealPayment(p: Payment) {
+  return !p.isTest && (p.status === "paid" || p.status === "refunded");
+}
+/** True when a payment is a settled test approval (shown, never counted as revenue). */
+export function isSettledTestPayment(p: Payment) {
+  return p.isTest && (p.status === "test" || p.status === "refunded");
+}
+
+export interface CustomerPaymentSummary {
+  userId: string;
+  count: number;
+  realTotal: number; // net of refunds, test excluded
+  testTotal: number; // net of refunds, never revenue
+  refunded: number;
+  pending: number;
+  lastAt: string | null;
+  plans: string[]; // plan codes this customer has paid for (subscription orders)
+}
+
+/** Per-customer totals for the admin payments screen, using the same rules as revenueSummary. */
+export function customerPaymentSummary(payments: Payment[], userId: string): CustomerPaymentSummary {
+  const mine = payments.filter((p) => p.userId === userId);
+  const net = (p: Payment) => p.amount - p.refundedAmount;
+  return {
+    userId,
+    count: mine.length,
+    realTotal: mine.filter(isRealPayment).reduce((s, p) => s + net(p), 0),
+    testTotal: mine.filter(isSettledTestPayment).reduce((s, p) => s + net(p), 0),
+    refunded: mine.reduce((s, p) => s + p.refundedAmount, 0),
+    pending: mine.filter((p) => p.status === "pending").length,
+    lastAt: mine.reduce<string | null>((m, p) => (!m || p.createdAt > m ? p.createdAt : m), null),
+    plans: [...new Set(mine.filter((p) => p.kind === "subscription").map((p) => p.itemKey))],
+  };
+}
+
+export function customerPaymentSummaries(): CustomerPaymentSummary[] {
+  const d = db();
+  const ids = [...new Set(d.payments.map((p) => p.userId))];
+  return ids
+    .map((id) => customerPaymentSummary(d.payments, id))
+    .sort((a, b) => b.realTotal - a.realTotal || b.testTotal - a.testTotal || (b.lastAt ?? "").localeCompare(a.lastAt ?? ""));
+}
