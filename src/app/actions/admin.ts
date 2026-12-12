@@ -9,6 +9,7 @@ import { REGIONS } from "@/lib/demo/reference";
 import { CONSULTATION_STATUSES, type Company, type ConsultationStatus, type Exhibition } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { slugify } from "@/lib/utils";
+import { removeLogo, saveLogo } from "@/lib/company-logo";
 
 /** Every admin action re-checks the role server-side. Client-provided roles are never trusted. */
 async function requireAdmin() {
@@ -84,6 +85,17 @@ const CompanySchema = z.object({
 
 const tri = (v: string) => (v === "" ? null : v === "true");
 
+const LOGO_ERRORS = { tooLarge: "로고 파일은 2MB 이하만 올릴 수 있습니다.", type: "로고는 PNG, JPG, WEBP 이미지만 올릴 수 있습니다." } as const;
+
+/** Reads the optional logo file from the company form. undefined = unchanged, null = removed. */
+async function logoFromForm(fd: FormData): Promise<{ url?: string | null; error?: string }> {
+  const r = await saveLogo(fd.get("logo") as File | null);
+  if (r === "tooLarge" || r === "type") return { error: LOGO_ERRORS[r] };
+  if (r) return { url: r };
+  if (fd.get("removeLogo") === "on") return { url: null };
+  return {};
+}
+
 function buildCompany(v: z.infer<typeof CompanySchema>): Company {
   const now = new Date().toISOString();
   const base = slugify(v.nameEn || v.creditCode || randomUUID().slice(0, 8)) || randomUUID().slice(0, 8);
@@ -118,7 +130,10 @@ export async function createCompany(_: { ok: boolean; error?: string; slug?: str
   if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${i.path[0]}: ${i.message}`).join(", ") };
   const dup = findDuplicate(parsed.data);
   if (dup) return { ok: false, error: `duplicate: ${dup.nameZh} (${dup.slug})` };
+  const logo = await logoFromForm(fd);
+  if (logo.error) return { ok: false, error: logo.error };
   const c = buildCompany(parsed.data);
+  if (logo.url) c.logo = logo.url;
   db().companies.unshift(c);
   done(admin.email, "company.create", c.slug);
   return { ok: true, slug: c.slug };
@@ -134,6 +149,12 @@ export async function updateCompany(_: { ok: boolean; error?: string; slug?: str
   const v = parsed.data;
   const dup = findDuplicate(v);
   if (dup && dup.id !== c.id) return { ok: false, error: `duplicate: ${dup.nameZh} (${dup.slug})` };
+  const logo = await logoFromForm(fd);
+  if (logo.error) return { ok: false, error: logo.error };
+  if (logo.url !== undefined) {
+    removeLogo(c.logo);
+    c.logo = logo.url;
+  }
   // Keep existing Chinese product names when the Korean list was not changed.
   const oldProducts = c.products.map((p) => p.ko).join(", ");
   if (v.products !== oldProducts) {
@@ -178,6 +199,7 @@ export async function deleteCompany(fd: FormData) {
   const id = String(fd.get("id"));
   const c = db().companies.find((x) => x.id === id);
   if (!c) return;
+  removeLogo(c.logo);
   db().companies = db().companies.filter((x) => x.id !== id);
   for (const u of db().users) u.favorites = u.favorites.filter((s) => s !== c.slug);
   done(admin.email, "company.delete", c.slug);
@@ -191,6 +213,7 @@ export async function deleteCompanies(fd: FormData) {
   const gone = db().companies.filter((c) => ids.has(c.id));
   if (!gone.length) return { deleted: 0 };
   const slugs = new Set(gone.map((c) => c.slug));
+  for (const c of gone) removeLogo(c.logo);
   db().companies = db().companies.filter((c) => !ids.has(c.id));
   for (const u of db().users) u.favorites = u.favorites.filter((s) => !slugs.has(s));
   done(admin.email, "company.bulk_delete", `${gone.length}: ${[...slugs].slice(0, 20).join(", ")}${slugs.size > 20 ? " …" : ""}`.slice(0, 500));

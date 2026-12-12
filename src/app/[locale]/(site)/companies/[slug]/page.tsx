@@ -4,7 +4,7 @@ import { AlertTriangle, ClipboardCheck, FileSearch, Flag, MessageSquareQuote, Pe
 import { Link } from "@/i18n/routing";
 import { DemoBadge, VerificationBadge } from "@/components/Badges";
 import { FavoriteButton } from "@/components/FavoriteButton";
-import { CompanyCard } from "@/components/CompanyCard";
+import { CompanyCard, CompanyThumb } from "@/components/CompanyCard";
 import { REGIONS } from "@/lib/demo/reference";
 import { categoryBySlug } from "@/lib/repo";
 import { getCompany, similarCompanies } from "@/lib/repo";
@@ -71,13 +71,19 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
           <nav aria-label="Breadcrumb" className="mb-4 text-sm text-ink-subtle">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link> / <Link href="/companies" className="hover:text-primary">{tn("companies")}</Link>
           </nav>
-          <div className="flex flex-wrap items-center gap-2">
-            <VerificationBadge status={c.verification} />
-            <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">{t(`type.${c.type}`)}</span>
-            {c.isDemo && <DemoBadge />}
+          <div className="flex items-center gap-5">
+            <CompanyThumb c={c} cat={cat} size="lg" className="hidden sm:grid" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <CompanyThumb c={c} cat={cat} className="mr-1 sm:hidden" />
+                <VerificationBadge status={c.verification} />
+                <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">{t(`type.${c.type}`)}</span>
+                {c.isDemo && <DemoBadge />}
+              </div>
+              <h1 className="mt-3 text-[26px] font-extrabold md:text-[34px]">{name}</h1>
+              <p className="mt-1 text-ink-muted">{c.nameZh} · {c.nameEn}</p>
+            </div>
           </div>
-          <h1 className="mt-3 text-[26px] font-extrabold md:text-[34px]">{name}</h1>
-          <p className="mt-1 text-ink-muted">{c.nameZh} · {c.nameEn}</p>
           {c.isDemo && (
             <p className="mt-4 flex items-start gap-2 rounded-lg bg-gold-soft px-4 py-3 text-sm text-gold-dark">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{td("demoNotice")}

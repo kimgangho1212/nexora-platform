@@ -5,6 +5,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Company logos (≤2 MB) are uploaded through the admin company form's server action.
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
