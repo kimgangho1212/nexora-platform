@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { SearchX } from "lucide-react";
+import { LayoutGrid, List, RotateCcw, SearchX } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/routing";
 import { CompanyCard } from "@/components/CompanyCard";
 import { SearchControls, SortSelect } from "@/components/companies/SearchControls";
@@ -40,6 +41,16 @@ export async function CompanyListing({ sp, basePath, section, eyebrow, title, de
   const crumb: Section = cat && group === "service" ? "companies" : section;
   const stripCats = categories().filter((c) => (c.group ?? "product") === group && c.slug !== "other");
   const inCategory = cat ? searchCompanies({ category: cat.slug, companyType: fixedType, excludeType, pageSize: 10_000 }).items : [];
+  const view = one(sp.view) === "list" ? "list" : "grid";
+  const hasFilters = Object.entries(sp).some(([k, v]) => !["sort", "page", "view", "category"].includes(k) && typeof v === "string" && v);
+  const viewHref = (v: "grid" | "list") => {
+    const n = new URLSearchParams();
+    for (const [k, val] of Object.entries(sp)) if (typeof val === "string" && val && k !== "view") n.set(k, val);
+    if (v === "list") n.set("view", "list");
+    const qs = n.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
+  const resetHref = cat ? `${basePath}?category=${cat.slug}${view === "list" ? "&view=list" : ""}` : `${basePath}${view === "list" ? "?view=list" : ""}`;
   const pageHref = (p: number) => {
     const n = new URLSearchParams();
     for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v) n.set(k, v);
@@ -69,21 +80,41 @@ export async function CompanyListing({ sp, basePath, section, eyebrow, title, de
         <section aria-live="polite">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-navy" data-testid="result-count">{t("resultCount", { count: res.total })}</p>
-            <Suspense><SortSelect /></Suspense>
+            <div className="flex items-center gap-3">
+              <Suspense><SortSelect /></Suspense>
+              <div className="flex rounded-lg border border-line bg-white p-1" role="group" aria-label="View">
+                {(["grid", "list"] as const).map((v) => {
+                  const Ico = v === "grid" ? LayoutGrid : List;
+                  const label = t(v === "grid" ? "viewGrid" : "viewList");
+                  return (
+                    <Link key={v} href={viewHref(v)} scroll={false} aria-label={label} title={label} aria-current={view === v ? "true" : undefined} data-testid={`view-${v}`}
+                      className={cn("grid h-8 w-8 place-items-center rounded-md transition-colors", view === v ? "bg-navy text-gold" : "text-ink-subtle hover:text-navy")}>
+                      <Ico className="h-4 w-4" aria-hidden />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </div>
           {res.items.length === 0 && cat && inCategory.length === 0 ? (
             <CategoryEmpty cat={cat} />
           ) : res.items.length === 0 ? (
-            <div className="card flex flex-col items-center px-6 py-16 text-center">
-              <SearchX className="h-10 w-10 text-gold" aria-hidden />
-              <h2 className="mt-4 text-xl font-bold">{t("emptyTitle")}</h2>
-              <p className="mt-2 text-ink-muted">{t("emptyDesc")}</p>
-              <Link href={`/consultation?service=custom-discovery${query.q ? `&q=${encodeURIComponent(query.q)}` : ""}`} className="btn-navy mt-6">{t("emptyCta")}</Link>
+            <div className="card relative flex flex-col items-center overflow-hidden px-6 py-16 text-center" data-testid="company-empty">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-[radial-gradient(ellipse_at_top,rgb(var(--c-gold)/0.18),transparent_70%)]" />
+              <span className="relative grid h-16 w-16 place-items-center rounded-2xl bg-navy-900 ring-1 ring-inset ring-gold/40">
+                <SearchX className="h-8 w-8 text-gold" aria-hidden />
+              </span>
+              <h2 className="relative mt-5 text-xl font-bold">{t("emptyTitle")}</h2>
+              <p className="relative mt-2 max-w-md text-ink-muted">{hasFilters ? t("emptyFilteredDesc") : t("emptyDesc")}</p>
+              <div className="relative mt-6 flex flex-wrap justify-center gap-2">
+                {hasFilters && <Link href={resetHref} className="btn-outline"><RotateCcw className="h-4 w-4" aria-hidden />{t("resetFilters")}</Link>}
+                <Link href={`/consultation?service=custom-discovery${query.q ? `&q=${encodeURIComponent(query.q)}` : ""}`} className="btn-navy">{t("emptyCta")}</Link>
+              </div>
             </div>
           ) : (
             <>
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {res.items.map((c) => <CompanyCard key={c.slug} c={c} favorited={!!user?.favorites.includes(c.slug)} />)}
+              <div className={view === "list" ? "grid gap-4" : "grid gap-5 md:grid-cols-2 xl:grid-cols-3"} data-testid="company-results">
+                {res.items.map((c) => <CompanyCard key={c.slug} c={c} view={view} favorited={!!user?.favorites.includes(c.slug)} />)}
               </div>
               {res.totalPages > 1 && (
                 <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-3">

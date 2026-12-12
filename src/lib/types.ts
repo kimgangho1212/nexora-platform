@@ -43,6 +43,8 @@ export interface Company {
   certifications: string[];
   website: string | null;
   photos: string[];
+  /** Uploaded company logo (/api/company-logo/…). Empty = a generated monogram thumbnail is shown. */
+  logo?: string | null;
   source: string;
   collectedAt: string | null;
   verifiedAt: string | null;

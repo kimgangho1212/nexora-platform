@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { createCompany, updateCompany } from "@/app/actions/admin";
 import type { Company } from "@/lib/types";
@@ -20,6 +21,7 @@ export function CompanyForm({ company, categories }: { company?: Company; catego
       {c && <input type="hidden" name="id" value={c.id} />}
       {state.ok && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-success md:col-span-2" role="status">{c ? "저장되었습니다." : "등록되었습니다."} <Link className="underline" href={`/companies/${state.slug}`}>상세 보기</Link></p>}
       {state.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-danger md:col-span-2" role="alert">{state.error}</p>}
+      <LogoField current={c?.logo ?? null} />
       <label className="grid gap-1 text-sm"><span className="label mb-0">한국어 기업명 *</span><input name="nameKo" defaultValue={c?.nameKo} required className="input" /></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">중국어 기업명 *</span><input name="nameZh" defaultValue={c?.nameZh} required className="input" /></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">영문 기업명</span><input name="nameEn" defaultValue={c?.nameEn} className="input" /></label>
@@ -41,5 +43,35 @@ export function CompanyForm({ company, categories }: { company?: Company; catego
       {c ? <p className="text-xs text-ink-subtle md:col-span-2">검증 상태·추천·공개 전환은 기업 목록에서 바꿉니다. 확인되지 않은 정보는 비워 두면 &apos;미확인&apos;으로 표시됩니다.</p> : <p className="text-xs text-ink-subtle md:col-span-2">신규 기업은 &apos;미검증&apos; 상태로 등록됩니다. 통일사회신용코드 또는 (중국어 기업명+지역)으로 중복을 확인합니다.</p>}
       <button disabled={pending} className="btn-navy md:col-span-2">{pending ? (c ? "저장 중…" : "등록 중…") : c ? "저장" : "등록"}</button>
     </form>
+  );
+}
+
+/** Logo upload with a live preview. Without a logo the site shows a generated monogram thumbnail. */
+function LogoField({ current }: { current: string | null }) {
+  const [preview, setPreview] = useState<string | null>(current);
+  const [remove, setRemove] = useState(false);
+  const shown = remove ? null : preview;
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-lg border border-dashed border-line bg-surface p-4 md:col-span-2">
+      <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-white">
+        {shown ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={shown} alt="로고 미리보기" className="h-full w-full object-contain p-2" />
+        ) : (
+          <ImagePlus className="h-7 w-7 text-ink-subtle" aria-hidden />
+        )}
+      </div>
+      <div className="grid min-w-0 flex-1 gap-1.5 text-sm">
+        <span className="label mb-0">기업 로고</span>
+        <input
+          name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white"
+          onChange={(e) => { const f = e.target.files?.[0]; setRemove(false); setPreview(f ? URL.createObjectURL(f) : current); }}
+        />
+        <p className="text-xs text-ink-subtle">PNG·JPG·WEBP, 2MB 이하. 정사각형 또는 가로형 로고를 권장합니다. 기업이 제공했거나 사용 허락을 받은 로고만 올려 주세요. 로고가 없으면 업종 아이콘과 이니셜로 된 기본 썸네일이 표시됩니다.</p>
+        {current && (
+          <label className="flex items-center gap-2 text-xs text-ink-muted"><input type="checkbox" name="removeLogo" checked={remove} onChange={(e) => setRemove(e.target.checked)} /> 현재 로고 삭제</label>
+        )}
+      </div>
+    </div>
   );
 }

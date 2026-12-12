@@ -217,7 +217,10 @@
       "similar": "同行业其他企业",
       "disclaimer": "所示信息以确认日期为准，可能发生变化。“未确认”项目为NEXORA尚未核实的信息。验证标识不代表对交易结果的担保。",
       "demoNotice": "该企业为演示用虚拟数据，并非真实企业。"
-    }
+    },
+    "viewGrid": "卡片视图",
+    "viewList": "列表视图",
+    "emptyFilteredDesc": "请减少筛选条件或换个关键词。留下您的需求，NEXORA 将为您调查候选企业。"
   },
   "service": {
     "problems": "您是否有这些困扰？",
