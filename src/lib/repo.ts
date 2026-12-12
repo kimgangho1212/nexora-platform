@@ -137,7 +137,7 @@ export type ExhibitionAccess = "ok" | "login" | "notCompany" | "pending";
 /** Approved Korean/Chinese company members and admins can read trade show info. */
 export function exhibitionAccess(user: User | null): ExhibitionAccess {
   if (!user) return "login";
-  if (user.role === "admin") return "ok";
+  if (user.role === "admin" || user.role === "staff") return "ok";
   if (user.role !== "kr_company" && user.role !== "cn_company") return "notCompany";
   return user.approval === "approved" && !user.suspended ? "ok" : "pending";
 }

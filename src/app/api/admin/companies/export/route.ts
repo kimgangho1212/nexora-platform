@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { toCSV } from "@/lib/csv";
 
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const u = await getCurrentUser();
-  if (!u || u.role !== "admin") return new NextResponse("Forbidden", { status: 403 });
+  if (!u || !isStaffOrAdmin(u)) return new NextResponse("Forbidden", { status: 403 });
   const rows = db().companies.map((c) => [
     c.slug, c.nameKo, c.nameZh, c.nameEn, c.creditCode, c.regionCode, c.categorySlug, c.type,
     c.products.map((p) => p.ko).join(" | "), c.oem === null ? "" : c.oem ? "Y" : "N", c.odm === null ? "" : c.odm ? "Y" : "N",

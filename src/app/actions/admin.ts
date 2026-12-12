@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { REGIONS } from "@/lib/demo/reference";
 import { CONSULTATION_STATUSES, type Company, type ConsultationStatus, type Exhibition } from "@/lib/types";
@@ -12,6 +12,13 @@ import { slugify } from "@/lib/utils";
 
 /** Every admin action re-checks the role server-side. Client-provided roles are never trusted. */
 async function requireAdmin() {
+  const u = await getCurrentUser();
+  if (!u || !isStaffOrAdmin(u)) throw new Error("FORBIDDEN");
+  return u;
+}
+
+/** Owner-only: prices and staff accounts. */
+async function requireOwner() {
   const u = await getCurrentUser();
   if (!u || u.role !== "admin") throw new Error("FORBIDDEN");
   return u;
@@ -50,11 +57,16 @@ export async function updateMember(fd: FormData) {
   const id = String(fd.get("id"));
   const op = String(fd.get("op"));
   const u = db().users.find((x) => x.id === id);
-  if (!u || u.id === admin.id) return;
+  if (!u || u.id === admin.id || u.role === "admin") return;
+  // Only the owner admin manages staff accounts.
+  if (admin.role !== "admin" && (u.role === "staff" || op === "staff" || op === "unstaff")) return;
   if (op === "approve") u.approval = "approved";
   if (op === "reject") u.approval = "rejected";
   if (op === "suspend") u.suspended = true;
   if (op === "unsuspend") u.suspended = false;
+  // Staff can use the inbox only. Admin rights are never granted from here.
+  if (op === "staff") { u.role = "staff"; u.approval = "approved"; }
+  if (op === "unstaff" && u.role === "staff") u.role = "individual";
   done(admin.email, `member.${op}`, u.email);
 }
 
@@ -301,7 +313,7 @@ export async function saveSettings(fd: FormData) {
 }
 
 export async function savePlan(fd: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireOwner();
   const p = db().plans.find((x) => x.code === String(fd.get("code")));
   if (!p) return;
   const price = Number(String(fd.get("price") || "").replace(/[^\d]/g, ""));

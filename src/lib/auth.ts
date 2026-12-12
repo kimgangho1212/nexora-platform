@@ -48,6 +48,15 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
+/**
+ * Staff (직원) can do everything in /admin and the inbox except change prices or money
+ * (plan prices, refunds, manual payment confirmation, quote amounts) and see company-wide revenue.
+ */
+export function canUseInbox(u: { role: string; suspended?: boolean } | null | undefined) {
+  return !!u && !u.suspended && (u.role === "admin" || u.role === "staff");
+}
+export const isStaffOrAdmin = canUseInbox;
+
 /** Role is always read from the server-side store, never from client input. */
 export async function isAdmin() {
   const u = await getCurrentUser();

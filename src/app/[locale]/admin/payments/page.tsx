@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { adminAdjustUsage, adminCancelPending, adminConfirmManual, adminRefund } from "@/app/actions/payment";
 import { db } from "@/lib/demo/store";
+import { getCurrentUser } from "@/lib/auth";
 import { isLivePaymentConfigured } from "@/lib/payments/provider";
 import { refreshSubscription, remainingQuota, revenueSummary } from "@/lib/payments/service";
 import type { PaymentStatus } from "@/lib/types";
@@ -19,10 +20,14 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
   const d = db();
   const users = new Map(d.users.map((u) => [u.id, u]));
   const list = d.payments.filter((p) => (!status || p.status === status) && (!q || p.orderId.toLowerCase().includes(q) || (users.get(p.userId)?.email ?? "").includes(q)));
+  const viewer = await getCurrentUser();
+  const owner = viewer?.role === "admin";
   const r = revenueSummary();
   const subs = d.subscriptions.map((s) => refreshSubscription(s));
   const live = isLivePaymentConfigured();
-  const kpis = [
+  const kpis = !owner ? [
+    { label: "결제 대기", value: `${r.pending}건` },
+  ] : [
     { label: "결제 완료 매출 (실제)", value: formatKRW(r.realRevenue), sub: "환불 차감 · 테스트 제외" },
     { label: "테스트 결제 합계", value: formatKRW(r.testRevenue), sub: "매출에 포함하지 않음" },
     { label: "월 반복 매출 (MRR)", value: formatKRW(r.mrr), sub: `테스트 구독 기준 ${formatKRW(r.testMrr)}` },
@@ -35,6 +40,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
         <h1 className="text-2xl font-extrabold">결제·구독 관리</h1>
         <p className="text-sm text-ink-muted">결제 방식: {live ? "토스페이먼츠 실제 결제" : "테스트 결제 (PG 계약 전, 실제 돈이 오가지 않음)"}</p>
       </div>
+      {!owner && <p className="rounded-lg border border-gold/40 bg-gold-soft px-4 py-3 text-sm text-gold-dark" data-testid="staff-payments-note">직원 계정은 회사 전체 매출 합계를 볼 수 없고, 환불·입금 확인처럼 금액을 바꾸는 작업도 관리자만 할 수 있어요. 거래처별 결제·구독 내역은 아래와 문의함에서 볼 수 있어요.</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {kpis.map((k) => <div key={k.label} className="card p-5"><p className="text-sm text-ink-subtle">{k.label}</p><p className="mt-2 text-xl font-extrabold text-navy">{k.value}</p>{k.sub && <p className="mt-1 text-xs text-ink-subtle">{k.sub}</p>}</div>)}
       </div>
@@ -64,11 +70,11 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
                       <td className="px-3 py-3">
                         {p.status === "pending" && (
                           <div className="flex flex-wrap gap-1">
-                            <form action={adminConfirmManual}><input type="hidden" name="orderId" value={p.orderId} /><button className="btn-outline btn-sm" title="계좌이체 입금을 확인한 경우">입금 확인</button></form>
+                            {owner && <form action={adminConfirmManual}><input type="hidden" name="orderId" value={p.orderId} /><button className="btn-outline btn-sm" title="계좌이체 입금을 확인한 경우">입금 확인</button></form>}
                             <form action={adminCancelPending}><input type="hidden" name="orderId" value={p.orderId} /><button className="btn-outline btn-sm">주문 취소</button></form>
                           </div>
                         )}
-                        {(p.status === "paid" || p.status === "test") && left > 0 && (
+                        {owner && (p.status === "paid" || p.status === "test") && left > 0 && (
                           <form action={adminRefund} className="flex flex-wrap gap-1" data-testid="refund-form">
                             <input type="hidden" name="orderId" value={p.orderId} />
                             <input name="amount" type="number" min={1} max={left} defaultValue={left} aria-label="환불 금액" className="input min-h-[36px] w-28 text-sm" />
