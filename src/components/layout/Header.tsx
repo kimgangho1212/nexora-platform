@@ -5,17 +5,22 @@ import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { Logo } from "../Logo";
-import { navItems } from "@/lib/repo";
+import { categories, navItems } from "@/lib/repo";
 import { tr } from "@/lib/utils";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
-import { NavLink } from "./NavLink";
+import { MainNav } from "./MainNav";
 
 export async function Header() {
   const t = await getTranslations("nav");
   const user = await getCurrentUser();
   const locale = await getLocale();
-  const menu = navItems().map((n) => ({ id: n.id, href: n.href, label: tr(n.label, locale) }));
+  const menu = navItems().map((n) => ({ id: n.id, href: n.href, label: tr(n.label, locale), dropdown: !!n.dropdown }));
+  // Product categories fill the 생산공장 / 도매업체 dropdowns; "other" and service categories stay out.
+  const cats = categories()
+    .filter((c) => (c.group ?? "product") === "product" && c.slug !== "other")
+    .map((c) => ({ slug: c.slug, label: tr(c.name, locale), icon: c.icon }));
+  const hint = { factories: t("megaFactories"), wholesale: t("megaWholesale") };
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="container flex h-16 items-center gap-4">
@@ -44,19 +49,11 @@ export async function Header() {
               <ShieldCheck className="h-4 w-4" aria-hidden />{t("admin")}
             </Link>
           )}
-          <Suspense fallback={null}><MobileMenu items={menu} loggedIn={!!user} isAdmin={user?.role === "admin"} /></Suspense>
+          <Suspense fallback={null}><MobileMenu items={menu} cats={cats} allLabel={t("viewAll")} loggedIn={!!user} isAdmin={user?.role === "admin"} /></Suspense>
         </div>
       </div>
       {/* Second row on wide screens: room for every menu button the admin adds. */}
-      <nav aria-label="Main" className="hidden border-t border-line xl:block">
-        <ul className="container flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none]">
-          {menu.map((n) => (
-            <li key={n.id}>
-              <NavLink href={n.href}>{n.label}</NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Suspense fallback={null}><MainNav items={menu} cats={cats} hint={hint} allLabel={t("viewAll")} /></Suspense>
     </header>
   );
 }

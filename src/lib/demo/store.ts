@@ -35,7 +35,12 @@ export interface DemoDB {
   navItems: NavItem[];
   /** Default category slugs the admin deleted, so upgrades do not bring them back. */
   removedCategories: string[];
+  /** Bumped when the default top menu changes shape, so older stores pick up the new menu once. */
+  navVersion?: number;
 }
+
+/** 2 = 생산공장 / 도매업체 / 물류·유통업체 / 전시회 정보 / 중고차 / 교육회사 / 고객센터 (2026-12-12). */
+export const NAV_VERSION = 2;
 
 const DB_VERSION = 1;
 // On Vercel only /tmp is writable, and it is wiped when the server instance restarts.
@@ -50,7 +55,9 @@ export const DEMO_ACCOUNTS = {
 
 
 function seedCategories(): Category[] {
-  return CATEGORIES.map((c, i) => ({ ...c, name: { ...c.name }, order: (i + 1) * 10, hidden: false }));
+  return CATEGORIES.map((c, i) => ({
+    ...c, name: { ...c.name }, desc: c.desc && { ...c.desc }, keywords: c.keywords && { ...c.keywords }, order: (i + 1) * 10, hidden: false,
+  }));
 }
 
 function seed(): DemoDB {
@@ -100,6 +107,7 @@ function seed(): DemoDB {
     categories: seedCategories(),
     navItems: DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } })),
     removedCategories: [],
+    navVersion: NAV_VERSION,
   };
 }
 
@@ -119,7 +127,18 @@ function load(): DemoDB {
         for (const c of seedCategories()) {
           if (!parsed.categories.some((x) => x.slug === c.slug) && !parsed.removedCategories.includes(c.slug)) parsed.categories.push(c);
         }
-        parsed.navItems ??= DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } }));
+        // Fill in group, description and keywords on categories saved before those fields existed.
+        for (const c of seedCategories()) {
+          const x = parsed.categories.find((y) => y.slug === c.slug);
+          if (!x) continue;
+          x.group ??= c.group;
+          if (!x.desc && c.desc) x.desc = { ...c.desc };
+          if (!x.keywords && c.keywords) x.keywords = { ...c.keywords };
+        }
+        if (!parsed.navItems || (parsed.navVersion ?? 1) < NAV_VERSION) {
+          parsed.navItems = DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } }));
+          parsed.navVersion = NAV_VERSION;
+        }
         // Sample consultations were removed from the seed; drop them from older files too.
         parsed.consultations = (parsed.consultations ?? []).filter((c) => !c.isDemo);
         return parsed;

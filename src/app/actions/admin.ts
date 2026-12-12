@@ -391,15 +391,21 @@ export async function saveCategory(fd: FormData) {
   const order = Math.max(0, Math.min(9999, Number(fd.get("order")) || 0));
   const hidden = fd.get("hidden") === "on";
   const original = String(fd.get("original") || "");
+  const group = fd.get("group") === "service" ? "service" : "product";
+  const desc = L10nIn(fd, "desc", 300);
+  const keywords = L10nIn(fd, "keywords", 200);
+  const extra = { group, desc: desc.ko ? desc : undefined, keywords: keywords.ko ? keywords : undefined } as const;
   const cats = db().categories;
   const existing = cats.find((c) => c.slug === original);
   if (existing) {
     Object.assign(existing, { name, icon: ICON_OK.test(icon) ? icon : existing.icon, order, hidden });
+    // Inline row saves don't send the detail fields; only touch them when the details form did.
+    if (fd.has("group")) Object.assign(existing, extra);
     done(admin.email, "category.update", existing.slug);
   } else {
     let slug = slugify(String(fd.get("slug") || "")) || slugify(name.ko) || `cat-${Date.now().toString(36)}`;
     while (cats.some((c) => c.slug === slug)) slug = `${slug}-2`;
-    cats.push({ slug, name, icon: ICON_OK.test(icon) ? icon : "LayoutGrid", order: order || (Math.max(0, ...cats.map((c) => c.order ?? 0)) + 10), hidden });
+    cats.push({ slug, name, icon: ICON_OK.test(icon) ? icon : "LayoutGrid", order: order || (Math.max(0, ...cats.map((c) => c.order ?? 0)) + 10), hidden, ...extra });
     db().removedCategories = db().removedCategories.filter((s) => s !== slug);
     done(admin.email, "category.create", slug);
   }
@@ -431,11 +437,12 @@ export async function saveNavItem(fd: FormData) {
   if (!label.ko || !HREF_OK.test(href) || href.startsWith("//")) return;
   const order = Math.max(0, Math.min(9999, Number(fd.get("order")) || 0));
   const hidden = fd.get("hidden") === "on";
+  const dropdown = fd.get("dropdown") === "on";
   const id = String(fd.get("id") || "");
   const items = db().navItems;
   const existing = items.find((n) => n.id === id);
-  if (existing) Object.assign(existing, { label, href, order, hidden });
-  else items.push({ id: randomUUID(), label, href, order: order || Math.max(0, ...items.map((n) => n.order)) + 1, hidden });
+  if (existing) Object.assign(existing, { label, href, order, hidden, dropdown });
+  else items.push({ id: randomUUID(), label, href, order: order || Math.max(0, ...items.map((n) => n.order)) + 1, hidden, dropdown });
   done(admin.email, existing ? "nav.update" : "nav.create", href);
   revalidatePath("/[locale]", "layout");
 }

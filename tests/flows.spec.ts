@@ -210,7 +210,8 @@ test.describe.serial("NEXORA core scenarios", () => {
   test("private pages are noindex", async ({ page }) => {
     await page.goto("/login");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await page.goto("/companies?category=beauty");
+    // A single category page is a real landing page and is indexed; filter combinations are not.
+    await page.goto("/companies?category=beauty&region=guangdong");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 });
