@@ -678,6 +678,10 @@
     "step2Desc": "核实营业信息与生产、供货能力。",
     "step3Title": "交付报告",
     "step3Desc": "附对比表，提供可联系的企业。",
-    "askSupport": "咨询客服"
+    "askSupport": "咨询客服",
+    "byField": "按领域",
+    "byArea": "按地区",
+    "eduField": "领域",
+    "eduArea": "地区"
   }
 }

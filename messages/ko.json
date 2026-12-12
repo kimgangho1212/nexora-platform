@@ -678,6 +678,10 @@
     "step2Desc": "사업자 정보와 생산·공급 능력을 확인합니다.",
     "step3Title": "리포트 전달",
     "step3Desc": "비교표와 함께 연락 가능한 업체를 전달합니다.",
-    "askSupport": "고객센터 문의"
+    "askSupport": "고객센터 문의",
+    "byField": "업종별",
+    "byArea": "지역별",
+    "eduField": "업종",
+    "eduArea": "지역"
   }
 }

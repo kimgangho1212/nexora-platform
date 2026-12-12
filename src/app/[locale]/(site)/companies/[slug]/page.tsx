@@ -5,7 +5,7 @@ import { Link } from "@/i18n/routing";
 import { DemoBadge, VerificationBadge } from "@/components/Badges";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { CompanyCard } from "@/components/CompanyCard";
-import { REGIONS } from "@/lib/demo/reference";
+import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
 import { categoryBySlug } from "@/lib/repo";
 import { getCompany, similarCompanies } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
@@ -39,6 +39,8 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
   const U = tc("unknown");
   const region = REGIONS.find((r) => r.code === c.regionCode);
   const cat = categoryBySlug(c.categorySlug);
+  const isService = cat?.group === "service";
+  const tp = await getTranslations("categoryPage");
   const yn = (v: boolean | null) => (v === null ? U : v ? tc("yes") : tc("no"));
   const val = (v: string | null | undefined) => (v ? v : <span className="text-ink-subtle">{U}</span>);
   const name = locale === "zh" ? c.nameZh : c.nameKo;
@@ -114,10 +116,17 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
               [t("industry"), tr(cat?.name, locale)],
               [t("mainProducts"), c.products.length ? c.products.map((p) => tr(p, locale)).join(", ") : val(null)],
               [td("capacity"), val(c.capacity ? tr(c.capacity, locale) : null)],
-              [td("moq"), c.moq !== null ? `${c.moq.toLocaleString()} ${c.moqUnit ? tr(c.moqUnit, locale) : ""}` : val(null)],
-              ["OEM", yn(c.oem)],
-              ["ODM", yn(c.odm)],
-              [t("exportable"), yn(c.exportable)],
+              // Logistics and education companies don't make products: skip the manufacturing rows.
+              ...(isService ? [] : [
+                [td("moq"), c.moq !== null ? `${c.moq.toLocaleString()} ${c.moqUnit ? tr(c.moqUnit, locale) : ""}` : val(null)],
+                ["OEM", yn(c.oem)],
+                ["ODM", yn(c.odm)],
+                [t("exportable"), yn(c.exportable)],
+              ] as [string, React.ReactNode][]),
+              ...(c.categorySlug === "education" ? [
+                [tp("eduField"), val(tr(EDU_FIELDS.find((f) => f.code === c.eduField)?.name, locale) || null)],
+                [tp("eduArea"), val(tr(EDU_AREAS.find((a) => a.code === c.eduArea)?.name, locale) || null)],
+              ] as [string, React.ReactNode][] : []),
               [td("certifications"), c.certifications.length ? c.certifications.join(", ") : val(null)],
             ])}
             <h3 className="mb-3 mt-6 text-sm font-semibold text-ink-subtle">{td("photos")}</h3>

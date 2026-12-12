@@ -5,7 +5,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
-import { REGIONS } from "@/lib/demo/reference";
+import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
 import { CONSULTATION_STATUSES, type Company, type ConsultationStatus, type Exhibition } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { slugify } from "@/lib/utils";
@@ -80,6 +80,8 @@ const CompanySchema = z.object({
   establishedAt: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).optional().default(""),
   registeredCapital: z.string().trim().max(100).optional().default(""),
   legalRepresentative: z.string().trim().max(100).optional().default(""),
+  eduField: z.string().refine((v) => v === "" || EDU_FIELDS.some((f) => f.code === v), "eduField").optional().default(""),
+  eduArea: z.string().refine((v) => v === "" || EDU_AREAS.some((a) => a.code === v), "eduArea").optional().default(""),
 });
 
 const tri = (v: string) => (v === "" ? null : v === "true");
@@ -93,7 +95,7 @@ function buildCompany(v: z.infer<typeof CompanySchema>): Company {
   const products = v.products.split(/[,，、]/).map((s) => s.trim()).filter(Boolean).map((p) => ({ ko: p, zh: p }));
   return {
     id: randomUUID(), slug, nameKo: v.nameKo, nameZh: v.nameZh, nameEn: v.nameEn, regionCode: v.regionCode, city: null,
-    categorySlug: v.categorySlug, type: v.type, products,
+    categorySlug: v.categorySlug, type: v.type, products, eduField: v.eduField || null, eduArea: v.eduArea || null,
     intro: v.introKo || v.introZh ? { ko: v.introKo || v.introZh, zh: v.introZh || v.introKo } : null,
     oem: tri(v.oem), odm: tri(v.odm), moq: v.moq ? Number(v.moq) : null, moqUnit: null, exportable: tri(v.exportable),
     verification: "unverified", featured: false, isPublic: v.isPublic === "true", isDemo: false,
@@ -141,6 +143,7 @@ export async function updateCompany(_: { ok: boolean; error?: string; slug?: str
   }
   Object.assign(c, {
     nameKo: v.nameKo, nameZh: v.nameZh, nameEn: v.nameEn, regionCode: v.regionCode, categorySlug: v.categorySlug, type: v.type,
+    eduField: v.eduField || null, eduArea: v.eduArea || null,
     intro: v.introKo || v.introZh ? { ko: v.introKo || v.introZh, zh: v.introZh || v.introKo } : null,
     oem: tri(v.oem), odm: tri(v.odm), exportable: tri(v.exportable), moq: v.moq ? Number(v.moq) : null,
     creditCode: v.creditCode || null, website: v.website || null, source: v.source, isPublic: v.isPublic === "true",

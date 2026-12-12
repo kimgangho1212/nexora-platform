@@ -7,8 +7,16 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/routing";
 import type { Category, Region } from "@/lib/types";
 
-export function SearchControls({ regions, categories, companyTypes = ["manufacturer", "trading", "wholesale"] }: { regions: Region[]; categories: Category[]; companyTypes?: ("manufacturer" | "trading" | "wholesale")[] }) {
+type Opt = { code: string; name: { ko: string; zh: string } };
+
+/**
+ * Sidebar filters. "service" (logistics, education) drops the manufacturing filters (OEM/ODM/export/MOQ,
+ * company type); "education" also swaps the China provinces for teaching areas and adds subject fields.
+ */
+export function SearchControls({ regions, categories, companyTypes = ["manufacturer", "trading", "wholesale"], mode = "default", eduFields = [], eduAreas = [] }: { regions: Region[]; categories: Category[]; companyTypes?: ("manufacturer" | "trading" | "wholesale")[]; mode?: "default" | "service" | "education"; eduFields?: Opt[]; eduAreas?: Opt[] }) {
   const t = useTranslations("company");
+  const tp = useTranslations("categoryPage");
+  const isService = mode !== "default";
   const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
@@ -53,21 +61,40 @@ export function SearchControls({ regions, categories, companyTypes = ["manufactu
       <details className="group mt-4 lg:!block" open>
         <summary className="btn-outline btn-sm mb-3 list-none lg:hidden"><SlidersHorizontal className="h-4 w-4" aria-hidden />{t("filters")}</summary>
         <div className="grid gap-5 rounded-xl border border-line bg-white p-5">
-          <div>
-            <label htmlFor="f-region" className="label">{t("region")}</label>
-            <select id="f-region" className="input" value={sp.get("region") ?? ""} onChange={(e) => update({ region: e.target.value })}>
-              <option value="">{tc("all")}</option>
-              {regions.map((r) => <option key={r.code} value={r.code}>{name(r.name)}</option>)}
-            </select>
-          </div>
-          <div>
+          {mode === "education" ? (
+            <>
+              <div>
+                <label htmlFor="f-area" className="label">{tp("eduArea")}</label>
+                <select id="f-area" className="input" value={sp.get("area") ?? ""} onChange={(e) => update({ area: e.target.value })}>
+                  <option value="">{tc("all")}</option>
+                  {eduAreas.map((r) => <option key={r.code} value={r.code}>{name(r.name)}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="f-field" className="label">{tp("eduField")}</label>
+                <select id="f-field" className="input" value={sp.get("field") ?? ""} onChange={(e) => update({ field: e.target.value })}>
+                  <option value="">{tc("all")}</option>
+                  {eduFields.map((r) => <option key={r.code} value={r.code}>{name(r.name)}</option>)}
+                </select>
+              </div>
+            </>
+          ) : (
+            <div>
+              <label htmlFor="f-region" className="label">{t("region")}</label>
+              <select id="f-region" className="input" value={sp.get("region") ?? ""} onChange={(e) => update({ region: e.target.value })}>
+                <option value="">{tc("all")}</option>
+                {regions.map((r) => <option key={r.code} value={r.code}>{name(r.name)}</option>)}
+              </select>
+            </div>
+          )}
+          {!isService && <div>
             <label htmlFor="f-cat" className="label">{t("category")}</label>
             <select id="f-cat" className="input" value={sp.get("category") ?? ""} onChange={(e) => update({ category: e.target.value })}>
               <option value="">{tc("all")}</option>
               {categories.map((c) => <option key={c.slug} value={c.slug}>{name(c.name)}</option>)}
             </select>
-          </div>
-          {companyTypes.length > 1 && <fieldset>
+          </div>}
+          {!isService && companyTypes.length > 1 && <fieldset>
             <legend className="label">{t("companyType")}</legend>
             <div className="flex flex-wrap gap-2">
               {(["", ...companyTypes] as const).map((ty) => {
@@ -80,14 +107,14 @@ export function SearchControls({ regions, categories, companyTypes = ["manufactu
               })}
             </div>
           </fieldset>}
-          <div className="grid">{check("oem")}{check("odm")}{check("exportable")}</div>
-          <div>
+          {!isService && <div className="grid">{check("oem")}{check("odm")}{check("exportable")}</div>}
+          {!isService && <div>
             <label htmlFor="f-moq" className="label">{t("maxMoq")}</label>
             <select id="f-moq" className="input" value={sp.get("maxMoq") ?? ""} onChange={(e) => update({ maxMoq: e.target.value })}>
               <option value="">{tc("all")}</option>
               {[100, 500, 1000, 5000].map((n) => <option key={n} value={n}>≤ {n.toLocaleString()}</option>)}
             </select>
-          </div>
+          </div>}
           <div>
             <label htmlFor="f-ver" className="label">{t("verification")}</label>
             <select id="f-ver" className="input" value={sp.get("verification") ?? ""} onChange={(e) => update({ verification: e.target.value })}>
@@ -95,7 +122,7 @@ export function SearchControls({ regions, categories, companyTypes = ["manufactu
               {(["verified", "pending", "unverified"] as const).map((v) => <option key={v} value={v}>{t(`verif.${v}`)}</option>)}
             </select>
           </div>
-          <button type="button" className="btn-outline btn-sm" onClick={() => { setQ(""); start(() => router.replace(pathname)); }}>{t("resetFilters")}</button>
+          <button type="button" className="btn-outline btn-sm" onClick={() => { setQ(""); const c = sp.get("category"); start(() => router.replace(isService && c ? `${pathname}?category=${c}` : pathname)); }}>{t("resetFilters")}</button>
         </div>
       </details>
     </div>
