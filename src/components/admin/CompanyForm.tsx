@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Link } from "@/i18n/routing";
 import { createCompany, updateCompany } from "@/app/actions/admin";
 import type { Company } from "@/lib/types";
-import { REGIONS } from "@/lib/demo/reference";
+import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
 import type { Category } from "@/lib/types";
 
 const triVal = (b: boolean | null) => (b === null ? "" : String(b));
@@ -28,6 +28,8 @@ export function CompanyForm({ company, categories }: { company?: Company; catego
       <label className="grid gap-1 text-sm"><span className="label mb-0">산업 *</span><select name="categorySlug" defaultValue={c?.categorySlug} className="input">{categories.map((c) => <option key={c.slug} value={c.slug}>{c.name.ko}</option>)}</select></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">기업 유형 *</span><select name="type" defaultValue={c?.type} className="input"><option value="manufacturer">제조업체</option><option value="trading">무역회사</option><option value="wholesale">도매업체</option></select></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">MOQ</span><input name="moq" defaultValue={c?.moq ?? ""} inputMode="numeric" className="input" /></label>
+      <label className="grid gap-1 text-sm"><span className="label mb-0">교육 분야 (교육회사만)</span><select name="eduField" defaultValue={c?.eduField ?? ""} className="input"><option value="">선택 안 함</option>{EDU_FIELDS.map((f) => <option key={f.code} value={f.code}>{f.name.ko}</option>)}</select></label>
+      <label className="grid gap-1 text-sm"><span className="label mb-0">교육 지역 (교육회사만)</span><select name="eduArea" defaultValue={c?.eduArea ?? ""} className="input"><option value="">선택 안 함</option>{EDU_AREAS.map((a) => <option key={a.code} value={a.code}>{a.name.ko}</option>)}</select></label>
       {tri("oem", "OEM")}{tri("odm", "ODM")}{tri("exportable", "수출 가능")}
       <label className="grid gap-1 text-sm"><span className="label mb-0">홈페이지</span><input name="website" defaultValue={c?.website ?? ""} type="url" className="input" /></label>
       <label className="grid gap-1 text-sm"><span className="label mb-0">설립일</span><input name="establishedAt" type="date" defaultValue={c?.establishedAt?.slice(0, 10) ?? ""} className="input" /></label>

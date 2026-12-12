@@ -25,6 +25,9 @@ export interface CompanyQuery {
   type?: "all" | "company" | "product" | "manufacturer" | "expert";
   region?: string;
   category?: string;
+  /** Education companies: subject field and teaching area. */
+  field?: string;
+  area?: string;
   companyType?: CompanyType | "";
   /** Leave this company type out (the main search keeps wholesalers on their own page). */
   excludeType?: CompanyType;
@@ -73,6 +76,8 @@ export function searchCompanies(query: CompanyQuery) {
   if (query.type === "manufacturer") list = list.filter((c) => c.type === "manufacturer");
   if (query.region) list = list.filter((c) => c.regionCode === query.region);
   if (query.category) list = list.filter((c) => c.categorySlug === query.category);
+  if (query.field) list = list.filter((c) => c.eduField === query.field);
+  if (query.area) list = list.filter((c) => c.eduArea === query.area);
   if (query.companyType) list = list.filter((c) => c.type === query.companyType);
   if (query.excludeType) list = list.filter((c) => c.type !== query.excludeType);
   if (query.oem) list = list.filter((c) => c.oem === true);

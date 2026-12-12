@@ -24,6 +24,9 @@ export interface Company {
   city: L10n | null;
   categorySlug: string;
   type: CompanyType;
+  /** Education companies only: subject field (EDU_FIELDS) and teaching area (EDU_AREAS). */
+  eduField?: string | null;
+  eduArea?: string | null;
   products: L10n[];
   intro: L10n | null;
   oem: boolean | null;

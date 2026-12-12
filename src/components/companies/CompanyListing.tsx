@@ -4,9 +4,9 @@ import { SearchX } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { CompanyCard } from "@/components/CompanyCard";
 import { SearchControls, SortSelect } from "@/components/companies/SearchControls";
-import { REGIONS } from "@/lib/demo/reference";
+import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
 import { categories, categoryBySlug, searchCompanies, type CompanyQuery } from "@/lib/repo";
-import { CategoryEmpty, CategoryHero, CategoryStrip, type Section } from "./CategoryHero";
+import { CategoryEmpty, CategoryHero, CategoryStrip, EduBrowse, type Section } from "./CategoryHero";
 import { getCurrentUser } from "@/lib/auth";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -23,6 +23,8 @@ export async function CompanyListing({ sp, basePath, section, eyebrow, title, de
     type: (one(sp.type) || "all") as CompanyQuery["type"],
     region: one(sp.region),
     category: one(sp.category),
+    field: one(sp.field),
+    area: one(sp.area),
     companyType: fixedType || (one(sp.companyType) as CompanyQuery["companyType"]),
     oem: one(sp.oem) === "1",
     odm: one(sp.odm) === "1",
@@ -39,6 +41,7 @@ export async function CompanyListing({ sp, basePath, section, eyebrow, title, de
   // Service categories (logistics, education) are not factories: label them as plain company search.
   const crumb: Section = cat && group === "service" ? "companies" : section;
   const stripCats = categories().filter((c) => (c.group ?? "product") === group && c.slug !== "other");
+  const mode = cat?.slug === "education" ? "education" : cat && group === "service" ? "service" : "default";
   const inCategory = cat ? searchCompanies({ category: cat.slug, companyType: fixedType, excludeType, pageSize: 10_000 }).items : [];
   const pageHref = (p: number) => {
     const n = new URLSearchParams();
@@ -62,9 +65,10 @@ export async function CompanyListing({ sp, basePath, section, eyebrow, title, de
         </div>
       )}
       <CategoryStrip cats={stripCats} current={cat?.slug} basePath={basePath} />
+      {mode === "education" && cat && <EduBrowse basePath={basePath} slug={cat.slug} field={query.field} area={query.area} companies={inCategory} />}
       <div className="container grid gap-8 py-8 lg:grid-cols-[300px_1fr]">
         <aside aria-label={t("filters")}>
-          <Suspense><SearchControls regions={REGIONS} categories={categories()} companyTypes={fixedType ? [] : excludeType ? (["manufacturer", "trading", "wholesale"] as const).filter((x) => x !== excludeType) : undefined} /></Suspense>
+          <Suspense><SearchControls regions={REGIONS} categories={categories()} companyTypes={fixedType ? [] : excludeType ? (["manufacturer", "trading", "wholesale"] as const).filter((x) => x !== excludeType) : undefined} mode={mode} eduFields={EDU_FIELDS} eduAreas={EDU_AREAS} /></Suspense>
         </aside>
         <section aria-live="polite">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
