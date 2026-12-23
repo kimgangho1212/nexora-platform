@@ -23,7 +23,7 @@ export async function Footer() {
     <footer className="bg-navy-900 pb-24 text-white/75 md:pb-0">
       <div className="container grid gap-10 py-14 md:grid-cols-12">
         <div className="md:col-span-4">
-          <Logo light />
+          <Logo light layout="stacked" className="h-36" />
           <p className="mt-4 max-w-sm text-sm leading-7 text-white/65">{tr(s.companyIntro, locale)}</p>
           <p className="mt-3 text-sm italic text-gold">Your Business Partner in China</p>
         </div>
