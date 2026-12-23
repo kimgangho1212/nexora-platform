@@ -39,7 +39,7 @@ export function HeroSearch() {
       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-white/60">{t("suggested")}</span>
         {SUGGESTED.map((s) => (
-          <button key={s} type="button" onClick={() => go(s, "all")} className="min-h-[32px] rounded-full border border-white/20 px-3 text-white/85 hover:border-gold hover:text-gold">
+          <button key={s} type="button" onClick={() => go(s, "all")} className="min-h-[32px] rounded-full border border-white/20 bg-navy-900/70 px-3 text-white/85 hover:border-gold hover:text-gold">
             #{s}
           </button>
         ))}
