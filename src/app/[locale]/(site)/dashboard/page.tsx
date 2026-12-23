@@ -11,6 +11,7 @@ import { pageMeta } from "@/lib/seo";
 import { formatDate, formatKRW, tr } from "@/lib/utils";
 import { activeSubscription, remainingQuota, usedThisPeriod } from "@/lib/payments/service";
 import { EXTRA_INVESTIGATION } from "@/lib/payments/catalog";
+import { unreadStaffMessagesForCustomer } from "@/lib/inbox";
 import { cancelMyPendingPayment, cancelSubscription, resumeSubscription } from "@/app/actions/payment";
 import { logoutAction } from "@/app/actions/auth";
 
@@ -30,6 +31,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   const ts = await getTranslations("status");
   const tcs = await getTranslations("consult.services");
   const tn = await getTranslations("nav");
+  const ti = await getTranslations("inquiry");
   // Customers only ever see their own records (by account id, or by the verified email they signed up with).
   const mine = db().consultations.filter((c) => c.userId === user.id || c.email === user.email);
   const sub = activeSubscription(user.id);
@@ -50,11 +52,19 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           <form action={logoutAction}><button className="btn-outline btn-sm">{tn("logout")}</button></form>
         </div>
       </div>
+      {user.role === "staff" && (
+        <div className="container pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-gold-soft px-5 py-4" data-testid="staff-banner">
+            <p className="text-sm font-semibold text-navy">{t("staffBanner")}</p>
+            <div className="flex flex-wrap gap-2"><Link href="/inbox" className="btn-gold btn-sm">{t("goInbox")}</Link><Link href="/admin" className="btn-navy btn-sm">{t("goAdmin")}</Link></div>
+          </div>
+        </div>
+      )}
       {user.role === "admin" && (
         <div className="container pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-gold-soft px-5 py-4" data-testid="admin-banner">
             <p className="text-sm font-semibold text-navy">{t("adminBanner")}</p>
-            <Link href="/admin" className="btn-navy btn-sm">{t("goAdmin")}</Link>
+            <div className="flex flex-wrap gap-2"><Link href="/inbox" className="btn-gold btn-sm">{t("goInbox")}</Link><Link href="/admin" className="btn-navy btn-sm">{t("goAdmin")}</Link></div>
           </div>
         </div>
       )}
@@ -99,7 +109,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                       <h3 className="mt-1 text-[16px] font-bold">{tcs.has(c.service) ? tcs(c.service) : c.service}</h3>
                       <p className="mt-1 text-sm text-ink-subtle">{t("requestedAt")}: {formatDate(c.createdAt, locale)}</p>
                       <p className="mt-3 line-clamp-2 text-sm text-ink-muted">{c.message}</p>
-                      <p className="mt-3"><span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{t("status")}: {ts(c.status)}</span></p>
+                      <p className="mt-3 flex flex-wrap items-center gap-2"><span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{t("status")}: {ts(c.status)}</span>
+                        {unreadStaffMessagesForCustomer(c) > 0 && <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-navy-900" data-testid="new-reply-badge">{ti("newReplies", { count: unreadStaffMessagesForCustomer(c) })}</span>}</p>
+                      <Link href={`/dashboard/consultations/${c.id}`} className="btn-outline btn-sm mt-4" data-testid="open-thread">{ti("open")}</Link>
                     </div>
                     <div><p className="mb-2 text-sm font-semibold text-ink-subtle">{t("timeline")}</p><StatusTimeline history={c.history} /></div>
                   </li>

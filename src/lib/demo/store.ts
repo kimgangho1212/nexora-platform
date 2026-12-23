@@ -51,6 +51,7 @@ const FILE = process.env.VERCEL
 export const DEMO_ACCOUNTS = {
   admin: { email: "admin@nexora.demo", password: "Demo1234!" },
   customer: { email: "customer@nexora.demo", password: "Demo1234!" },
+  staff: { email: "staff@nexora.demo", password: "Demo1234!" },
 };
 
 
@@ -60,6 +61,10 @@ function seedCategories(): Category[] {
   }));
 }
 
+function demoStaff(now: string): User {
+  return { id: "demo-user-staff", email: DEMO_ACCOUNTS.staff.email, passwordHash: hashPassword(DEMO_ACCOUNTS.staff.password), name: "DEMO 직원", phone: "010-0000-0003", country: "KR", role: "staff", companyName: "NEXORA", industry: null, bizRegNo: null, approval: "approved", emailVerified: true, suspended: false, favorites: [], isDemo: true, createdAt: now };
+}
+
 function seed(): DemoDB {
   const now = new Date().toISOString();
   const adminId = "demo-user-admin";
@@ -67,6 +72,7 @@ function seed(): DemoDB {
   const users: User[] = [
     { id: adminId, email: DEMO_ACCOUNTS.admin.email, passwordHash: hashPassword(DEMO_ACCOUNTS.admin.password), name: "DEMO 관리자", phone: "010-0000-0000", country: "KR", role: "admin", companyName: "NEXORA", industry: null, bizRegNo: null, approval: "approved", emailVerified: true, suspended: false, favorites: [], isDemo: true, createdAt: now },
     { id: customerId, email: DEMO_ACCOUNTS.customer.email, passwordHash: hashPassword(DEMO_ACCOUNTS.customer.password), name: "DEMO 고객", phone: "010-0000-0001", country: "KR", role: "kr_company", companyName: "DEMO 테스트상사", industry: "household", bizRegNo: null, approval: "approved", emailVerified: true, suspended: false, favorites: ["demo-lumina-cosmetic"], isDemo: true, createdAt: now },
+    demoStaff(now),
     { id: "demo-user-cn", email: "cn-company@nexora.demo", passwordHash: hashPassword(randomUUID()), name: "DEMO 中国企业", phone: "000-0000-0000", country: "CN", role: "cn_company", companyName: "DEMO 演示企业", industry: "electronics", bizRegNo: null, approval: "pending", emailVerified: true, suspended: false, favorites: [], isDemo: true, createdAt: now },
     { id: "demo-user-expert", email: "expert@nexora.demo", passwordHash: hashPassword(randomUUID()), name: "DEMO 전문가 신청자", phone: "010-0000-0002", country: "KR", role: "expert", companyName: null, industry: "trade", bizRegNo: null, approval: "pending", emailVerified: true, suspended: false, favorites: [], isDemo: true, createdAt: now },
   ];
@@ -139,6 +145,8 @@ function load(): DemoDB {
           parsed.navItems = DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } }));
           parsed.navVersion = NAV_VERSION;
         }
+        // The demo staff account arrived with the customer inbox (2026-12-12).
+        if (!parsed.users.some((u) => u.id === "demo-user-staff")) parsed.users.push(demoStaff(new Date().toISOString()));
         // Sample consultations were removed from the seed; drop them from older files too.
         parsed.consultations = (parsed.consultations ?? []).filter((c) => !c.isDemo);
         return parsed;

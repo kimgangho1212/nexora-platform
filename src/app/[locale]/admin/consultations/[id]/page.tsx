@@ -4,6 +4,7 @@ import { Link } from "@/i18n/routing";
 import { StatusTimeline } from "@/components/StatusTimeline";
 import { updateConsultation } from "@/app/actions/admin";
 import { db } from "@/lib/demo/store";
+import { getCurrentUser } from "@/lib/auth";
 import { CONSULTATION_STATUSES } from "@/lib/types";
 import { formatDate, formatKRW, tr } from "@/lib/utils";
 import { adminCreateQuotePayment } from "@/app/actions/payment";
@@ -17,10 +18,11 @@ export default async function AdminConsultationDetail({ params }: { params: Prom
   const tx = await getTranslations("consult.extra");
   const tp = await getTranslations("payment");
   const linked = db().payments.filter((p) => p.consultationId === c.id);
+  const owner = (await getCurrentUser())?.role === "admin";
   const canBill = !!(c.userId || db().users.some((u) => u.email === c.email));
   return (
     <div className="grid gap-5">
-      <Link href="/admin/consultations" className="text-sm text-primary">← 상담 목록</Link>
+      <div className="flex flex-wrap items-center justify-between gap-2"><Link href="/admin/consultations" className="text-sm text-primary">← 상담 목록</Link><Link href={`/inbox/${c.id}`} className="btn-gold btn-sm" data-testid="open-in-inbox">문의함에서 대화·답장</Link></div>
       <div className="flex flex-wrap items-center gap-3"><h1 className="font-mono text-2xl font-extrabold">{c.ticket}</h1>{c.isDemo && <span className="rounded bg-gold-soft px-2 py-0.5 text-xs font-bold text-gold-dark">DEMO</span>}<span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{ts(c.status)}</span></div>
       <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
         <div className="grid gap-5">
@@ -62,7 +64,7 @@ export default async function AdminConsultationDetail({ params }: { params: Prom
           {linked.length > 0 && (
             <ul className="grid gap-1 text-sm">{linked.map((p) => <li key={p.id} className="flex flex-wrap gap-2"><span>{tr(p.orderName, "ko")}</span><span className="font-semibold">{formatKRW(p.amount)}</span><span className="rounded-full bg-surface px-2 text-xs font-bold">{tp(`status.${p.status}`)}</span></li>)}</ul>
           )}
-          {canBill ? (
+          {!owner ? <p className="text-sm text-ink-muted" data-testid="quote-owner-only">견적 금액을 정해 결제 요청을 보내는 일은 관리자만 할 수 있어요.</p> : canBill ? (
             <form action={adminCreateQuotePayment} className="grid gap-3">
               <input type="hidden" name="consultationId" value={c.id} />
               <label className="grid gap-1 text-sm"><span className="label mb-0">견적 항목명</span><input name="title" required className="input" placeholder="예: OEM 제조업체 3곳 발굴 및 샘플 진행" /></label>

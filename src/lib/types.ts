@@ -1,6 +1,6 @@
 import type { L10n } from "./utils";
 
-export type Role = "individual" | "kr_company" | "cn_company" | "expert" | "admin";
+export type Role = "individual" | "kr_company" | "cn_company" | "expert" | "staff" | "admin";
 export type ApprovalStatus = "none" | "pending" | "approved" | "rejected";
 export type Verification = "verified" | "pending" | "unverified";
 export type CompanyType = "manufacturer" | "trading" | "wholesale";
@@ -85,6 +85,15 @@ export const CONSULTATION_STATUSES: ConsultationStatus[] = [
 
 export interface StatusHistory { status: ConsultationStatus; at: string; by: string; note?: string }
 
+/** One message in a consultation's conversation. The customer's first request is Consultation.message, not an entry here. */
+export interface ConsultationMessage {
+  id: string;
+  from: "staff" | "customer";
+  body: string;
+  at: string;
+  by: string;
+}
+
 export interface Consultation {
   id: string;
   ticket: string;
@@ -105,6 +114,13 @@ export interface Consultation {
   assignee: string | null;
   internalMemo: string | null; // never exposed to customers
   history: StatusHistory[];
+  /** Replies after the first request, shown to the customer on My Page. */
+  messages?: ConsultationMessage[];
+  /** When staff last opened the conversation in the inbox (null = unread). */
+  staffReadAt?: string | null;
+  /** When the customer last opened the conversation on My Page. */
+  customerReadAt?: string | null;
+  starred?: boolean;
   isDemo: boolean;
   createdAt: string;
   updatedAt: string;

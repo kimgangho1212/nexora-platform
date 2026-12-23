@@ -5,6 +5,7 @@ import { db } from "@/lib/demo/store";
 import { isDemoMode } from "@/lib/config";
 import { formatDate, formatKRW } from "@/lib/utils";
 import { revenueSummary } from "@/lib/payments/service";
+import { getCurrentUser } from "@/lib/auth";
 
 export default async function AdminHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -17,6 +18,8 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
   const inProgress = all.filter((c) => ["reviewing", "quoting", "approved", "awaiting_payment", "in_progress", "result_review"].includes(c.status)).length;
   const completed = all.filter((c) => c.status === "completed").length;
   const converted = all.filter((c) => ["approved", "awaiting_payment", "in_progress", "result_review", "completed"].includes(c.status)).length;
+  const viewer = await getCurrentUser();
+  const owner = viewer?.role === "admin";
   const rev = revenueSummary();
   const kpis = [
     { label: "신규 회원 (7일)", value: d.users.filter((u) => new Date(u.createdAt).getTime() > weekAgo).length },
@@ -26,8 +29,11 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
     { label: "진행 중 업무", value: inProgress },
     { label: "완료 업무", value: completed },
     { label: "상담 → 승인 전환율", value: all.length ? `${Math.round((converted / all.length) * 100)}%` : "—" },
-    { label: "결제 완료 매출 (실제)", value: formatKRW(rev.realRevenue), sub: `테스트 결제 ${formatKRW(rev.testRevenue)} 별도` },
-    { label: "월 반복 매출 (MRR)", value: formatKRW(rev.mrr), sub: `구독 ${rev.realSubs} · 테스트 구독 ${rev.testSubs}` },
+    // Company-wide revenue is for the owner admin only; staff see customer-level amounts instead.
+    ...(owner ? [
+      { label: "결제 완료 매출 (실제)", value: formatKRW(rev.realRevenue), sub: `테스트 결제 ${formatKRW(rev.testRevenue)} 별도` },
+      { label: "월 반복 매출 (MRR)", value: formatKRW(rev.mrr), sub: `구독 ${rev.realSubs} · 테스트 구독 ${rev.testSubs}` },
+    ] : []),
   ];
   const byService = Object.entries(all.reduce<Record<string, number>>((acc, c) => ((acc[c.service] = (acc[c.service] ?? 0) + 1), acc), {})).map(([k, v]) => ({ name: tcs.has(k) ? tcs(k) : k, value: v }));
   const bySource = Object.entries(
