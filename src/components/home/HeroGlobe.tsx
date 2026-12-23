@@ -24,6 +24,9 @@ const ROUTES: [string, string][] = [
   ["shanghai", "frankfurt"], ["busan", "dubai"], ["seoul", "tokyo"], ["guangzhou", "hochiminh"],
   ["shanghai", "sydney"], ["shenzhen", "mumbai"],
 ];
+/** AI backdrop (Abocado AI, GPT Image 2.5 Flare): nebula halo with a dark round hole the globe sits in. */
+const NEBULA = { w: 2560, h: 1440, hx: 1752, hy: 706, hr: 305 };
+
 const KOREA_CHINA = new Set(["seoul", "busan", "beijing", "shanghai", "shenzhen", "guangzhou", "yiwu", "qingdao"]);
 
 type V3 = [number, number, number];
@@ -81,6 +84,7 @@ function buildMesh(step: number) {
 
 export function HeroGlobe() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const neb = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -110,6 +114,15 @@ export function HeroGlobe() {
       if (w >= 1024) { R = Math.min(h * 0.4, w * 0.27); cx = w * 0.74; cy = h * 0.5; }
       else if (w >= 640) { R = Math.min(h * 0.36, w * 0.38); cx = w * 0.82; cy = h * 0.42; }
       else { R = w * 0.62; cx = w * 0.92; cy = h * 0.26; }
+      // fit the nebula so its dark hole sits just outside the globe rim
+      if (neb.current) {
+        const s = (R * 1.06) / NEBULA.hr;
+        const st = neb.current.style;
+        st.width = `${NEBULA.w * s}px`; st.height = `${NEBULA.h * s}px`;
+        st.left = `${cx - NEBULA.hx * s}px`; st.top = `${cy - NEBULA.hy * s}px`;
+        st.transformOrigin = `${NEBULA.hx * s}px ${NEBULA.hy * s}px`;
+        st.opacity = "0.88";
+      }
       // finer mesh for bigger globes, lighter for phones
       const step = R > 260 ? 0.9 : R > 180 ? 1.15 : 1.6;
       dot = Math.max(1.1, Math.min(2.1, (R * rad(step)) * 0.62));
@@ -285,6 +298,10 @@ export function HeroGlobe() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_45%,#2a2620_0%,rgb(var(--c-navy-900))_60%)]" />
+      <div ref={neb} className="hero-nebula absolute opacity-0 transition-opacity duration-1000">
+        <img src="/home/hero/nebula-2560.webp" srcSet="/home/hero/nebula-1440.webp 1440w, /home/hero/nebula-2560.webp 2560w" sizes="(min-width: 1024px) 140vw, 200vw" alt="" decoding="async" fetchPriority="high" className="h-full w-full select-none" draggable={false} />
+        <img src="/home/hero/nebula-1440.webp" alt="" decoding="async" className="hero-nebula-glow absolute inset-0 h-full w-full mix-blend-screen" draggable={false} />
+      </div>
       <canvas ref={ref} className="absolute inset-0 h-full w-full" />
       {/* keep the copy side readable */}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(var(--c-navy-900)/0.9)_0%,rgb(var(--c-navy-900)/0.55)_38%,transparent_62%)] max-lg:bg-[linear-gradient(180deg,rgb(var(--c-navy-900)/0.2)_0%,rgb(var(--c-navy-900)/0.75)_45%,rgb(var(--c-navy-900)/0.92)_100%)]" />
