@@ -2,8 +2,10 @@ import { db } from "@/lib/demo/store";
 import { SEARCH_KEYWORD_RESEARCH } from "@/lib/demo/reference";
 import { isDemoMode } from "@/lib/config";
 import { savePlan, saveSettings } from "@/app/actions/admin";
+import { getCurrentUser } from "@/lib/auth";
 
-export default function AdminSettings() {
+export default async function AdminSettings() {
+  const owner = (await getCurrentUser())?.role === "admin";
   const s = db().settings;
   const f = (name: string, label: string, v: string | null, help?: string) => (
     <label className="grid gap-1 text-sm"><span className="label mb-0">{label}</span><input name={name} defaultValue={v ?? ""} className="input" />{help && <span className="text-xs text-ink-subtle">{help}</span>}</label>
@@ -26,16 +28,17 @@ export default function AdminSettings() {
 
       <section className="card p-6">
         <h2 className="mb-3 font-bold">구독 상품</h2>
+        {!owner && <p className="mb-3 text-sm text-gold-dark" data-testid="plans-locked">가격·할인율 수정은 관리자만 할 수 있어요.</p>}
         <div className="grid gap-3">
           {db().plans.map((p) => (
             <form key={p.code} action={savePlan} className="grid items-end gap-2 rounded-lg border border-line p-3 text-sm md:grid-cols-[120px_1fr_1fr_1fr_auto_auto_auto]">
               <input type="hidden" name="code" value={p.code} /><strong>{p.code}</strong>
-              <label className="grid gap-1"><span className="text-xs text-ink-subtle">월 가격(원)</span><input name="price" defaultValue={p.price} className="input" /></label>
-              <label className="grid gap-1"><span className="text-xs text-ink-subtle">월 기본조사 횟수</span><input name="quota" defaultValue={p.monthlyInvestigations} className="input" /></label>
-              <label className="grid gap-1"><span className="text-xs text-ink-subtle">할인율(%)</span><input name="discount" defaultValue={p.discountRate} className="input" /></label>
+              <label className="grid gap-1"><span className="text-xs text-ink-subtle">월 가격(원)</span><input name="price" defaultValue={p.price} className="input" disabled={!owner} /></label>
+              <label className="grid gap-1"><span className="text-xs text-ink-subtle">월 기본조사 횟수</span><input name="quota" defaultValue={p.monthlyInvestigations} className="input" disabled={!owner} /></label>
+              <label className="grid gap-1"><span className="text-xs text-ink-subtle">할인율(%)</span><input name="discount" defaultValue={p.discountRate} className="input" disabled={!owner} /></label>
               <label className="flex items-center gap-1"><input type="checkbox" name="isPublic" defaultChecked={p.isPublic} />공개</label>
               <label className="flex items-center gap-1"><input type="checkbox" name="vatIncluded" defaultChecked={p.vatIncluded} />VAT 포함</label>
-              <button className="btn-outline btn-sm">저장</button>
+              {owner && <button className="btn-outline btn-sm">저장</button>}
             </form>
           ))}
         </div>

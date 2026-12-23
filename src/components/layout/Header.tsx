@@ -1,12 +1,14 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Inbox, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { getCurrentUser } from "@/lib/auth";
+import { canUseInbox, getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { Logo } from "../Logo";
 import { categories, navItems } from "@/lib/repo";
 import { tr } from "@/lib/utils";
+import { db } from "@/lib/demo/store";
+import { unreadForStaff } from "@/lib/inbox";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
 import { MainNav } from "./MainNav";
@@ -20,6 +22,7 @@ export async function Header() {
   const cats = categories()
     .filter((c) => (c.group ?? "product") === "product" && c.slug !== "other")
     .map((c) => ({ slug: c.slug, label: tr(c.name, locale), icon: c.icon }));
+  const unread = canUseInbox(user) ? db().consultations.filter(unreadForStaff).length : 0;
   const hint = { factories: t("megaFactories"), wholesale: t("megaWholesale") };
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
@@ -44,12 +47,18 @@ export async function Header() {
               </>
             )}
           </div>
-          {user?.role === "admin" && (
+          {canUseInbox(user) && (
+            <Link href="/inbox" className="btn-outline btn-sm relative" data-testid="header-inbox" aria-label={unread ? `문의함, 안 읽은 문의 ${unread}건` : "문의함"}>
+              <Inbox className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">문의함</span>
+              {unread > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-navy-900">{unread > 99 ? "99+" : unread}</span>}
+            </Link>
+          )}
+          {canUseInbox(user) && (
             <Link href="/admin" className="btn-gold btn-sm" data-testid="header-admin">
               <ShieldCheck className="h-4 w-4" aria-hidden />{t("admin")}
             </Link>
           )}
-          <Suspense fallback={null}><MobileMenu items={menu} cats={cats} allLabel={t("viewAll")} loggedIn={!!user} isAdmin={user?.role === "admin"} /></Suspense>
+          <Suspense fallback={null}><MobileMenu items={menu} cats={cats} allLabel={t("viewAll")} loggedIn={!!user} isAdmin={canUseInbox(user)} /></Suspense>
         </div>
       </div>
       {/* Second row on wide screens: room for every menu button the admin adds. */}

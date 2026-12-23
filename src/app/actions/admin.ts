@@ -3,15 +3,23 @@
 import { z } from "zod";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
 import { CONSULTATION_STATUSES, type Company, type ConsultationStatus, type Exhibition } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { slugify } from "@/lib/utils";
+import { removeLogo, saveLogo } from "@/lib/company-logo";
 
 /** Every admin action re-checks the role server-side. Client-provided roles are never trusted. */
 async function requireAdmin() {
+  const u = await getCurrentUser();
+  if (!u || !isStaffOrAdmin(u)) throw new Error("FORBIDDEN");
+  return u;
+}
+
+/** Owner-only: prices and staff accounts. */
+async function requireOwner() {
   const u = await getCurrentUser();
   if (!u || u.role !== "admin") throw new Error("FORBIDDEN");
   return u;
@@ -50,11 +58,16 @@ export async function updateMember(fd: FormData) {
   const id = String(fd.get("id"));
   const op = String(fd.get("op"));
   const u = db().users.find((x) => x.id === id);
-  if (!u || u.id === admin.id) return;
+  if (!u || u.id === admin.id || u.role === "admin") return;
+  // Only the owner admin manages staff accounts.
+  if (admin.role !== "admin" && (u.role === "staff" || op === "staff" || op === "unstaff")) return;
   if (op === "approve") u.approval = "approved";
   if (op === "reject") u.approval = "rejected";
   if (op === "suspend") u.suspended = true;
   if (op === "unsuspend") u.suspended = false;
+  // Staff can use the inbox only. Admin rights are never granted from here.
+  if (op === "staff") { u.role = "staff"; u.approval = "approved"; }
+  if (op === "unstaff" && u.role === "staff") u.role = "individual";
   done(admin.email, `member.${op}`, u.email);
 }
 
@@ -85,6 +98,17 @@ const CompanySchema = z.object({
 });
 
 const tri = (v: string) => (v === "" ? null : v === "true");
+
+const LOGO_ERRORS = { tooLarge: "로고 파일은 2MB 이하만 올릴 수 있습니다.", type: "로고는 PNG, JPG, WEBP 이미지만 올릴 수 있습니다." } as const;
+
+/** Reads the optional logo file from the company form. undefined = unchanged, null = removed. */
+async function logoFromForm(fd: FormData): Promise<{ url?: string | null; error?: string }> {
+  const r = await saveLogo(fd.get("logo") as File | null);
+  if (r === "tooLarge" || r === "type") return { error: LOGO_ERRORS[r] };
+  if (r) return { url: r };
+  if (fd.get("removeLogo") === "on") return { url: null };
+  return {};
+}
 
 function buildCompany(v: z.infer<typeof CompanySchema>): Company {
   const now = new Date().toISOString();
@@ -120,7 +144,10 @@ export async function createCompany(_: { ok: boolean; error?: string; slug?: str
   if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${i.path[0]}: ${i.message}`).join(", ") };
   const dup = findDuplicate(parsed.data);
   if (dup) return { ok: false, error: `duplicate: ${dup.nameZh} (${dup.slug})` };
+  const logo = await logoFromForm(fd);
+  if (logo.error) return { ok: false, error: logo.error };
   const c = buildCompany(parsed.data);
+  if (logo.url) c.logo = logo.url;
   db().companies.unshift(c);
   done(admin.email, "company.create", c.slug);
   return { ok: true, slug: c.slug };
@@ -136,6 +163,12 @@ export async function updateCompany(_: { ok: boolean; error?: string; slug?: str
   const v = parsed.data;
   const dup = findDuplicate(v);
   if (dup && dup.id !== c.id) return { ok: false, error: `duplicate: ${dup.nameZh} (${dup.slug})` };
+  const logo = await logoFromForm(fd);
+  if (logo.error) return { ok: false, error: logo.error };
+  if (logo.url !== undefined) {
+    removeLogo(c.logo);
+    c.logo = logo.url;
+  }
   // Keep existing Chinese product names when the Korean list was not changed.
   const oldProducts = c.products.map((p) => p.ko).join(", ");
   if (v.products !== oldProducts) {
@@ -181,6 +214,7 @@ export async function deleteCompany(fd: FormData) {
   const id = String(fd.get("id"));
   const c = db().companies.find((x) => x.id === id);
   if (!c) return;
+  removeLogo(c.logo);
   db().companies = db().companies.filter((x) => x.id !== id);
   for (const u of db().users) u.favorites = u.favorites.filter((s) => s !== c.slug);
   done(admin.email, "company.delete", c.slug);
@@ -194,6 +228,7 @@ export async function deleteCompanies(fd: FormData) {
   const gone = db().companies.filter((c) => ids.has(c.id));
   if (!gone.length) return { deleted: 0 };
   const slugs = new Set(gone.map((c) => c.slug));
+  for (const c of gone) removeLogo(c.logo);
   db().companies = db().companies.filter((c) => !ids.has(c.id));
   for (const u of db().users) u.favorites = u.favorites.filter((s) => !slugs.has(s));
   done(admin.email, "company.bulk_delete", `${gone.length}: ${[...slugs].slice(0, 20).join(", ")}${slugs.size > 20 ? " …" : ""}`.slice(0, 500));
@@ -304,7 +339,7 @@ export async function saveSettings(fd: FormData) {
 }
 
 export async function savePlan(fd: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireOwner();
   const p = db().plans.find((x) => x.code === String(fd.get("code")));
   if (!p) return;
   const price = Number(String(fd.get("price") || "").replace(/[^\d]/g, ""));

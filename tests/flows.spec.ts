@@ -92,7 +92,7 @@ test.describe.serial("NEXORA core scenarios", () => {
     await expect(page.getByTestId("header-admin")).toBeVisible();
     await expect(page.getByTestId("footer-admin")).toHaveCount(1);
     await page.goto("/dashboard");
-    await page.getByTestId("admin-banner").getByRole("link").click();
+    await page.getByTestId("admin-banner").getByRole("link", { name: "관리자 페이지로 이동" }).click();
     await expect(page).toHaveURL(/\/admin$/);
 
     const ctx = await browser.newContext();

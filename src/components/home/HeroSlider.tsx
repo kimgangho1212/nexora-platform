@@ -23,6 +23,11 @@ export function HeroSlider({ slides, labels, children }: { slides: ReactNode[]; 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
   }, []);
+  // Per-slide background images live outside the slider (full-bleed); tell them which slide is active.
+  useEffect(() => {
+    const el = document.getElementById("hero-backdrops");
+    if (el) el.dataset.active = String(i);
+  }, [i]);
   useEffect(() => {
     if (!playing || hold) return;
     const id = setTimeout(() => go(i + 1), INTERVAL);

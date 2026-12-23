@@ -217,7 +217,10 @@
       "similar": "同行业其他企业",
       "disclaimer": "所示信息以确认日期为准，可能发生变化。“未确认”项目为NEXORA尚未核实的信息。验证标识不代表对交易结果的担保。",
       "demoNotice": "该企业为演示用虚拟数据，并非真实企业。"
-    }
+    },
+    "viewGrid": "卡片视图",
+    "viewList": "列表视图",
+    "emptyFilteredDesc": "请减少筛选条件或换个关键词。留下您的需求，NEXORA 将为您调查候选企业。"
   },
   "service": {
     "problems": "您是否有这些困扰？",
@@ -359,7 +362,8 @@
       "individual": "个人会员",
       "kr_company": "韩国企业会员",
       "cn_company": "中国企业会员",
-      "expert": "专家会员"
+      "expert": "专家会员",
+      "staff": "员工"
     },
     "companyName": "公司名称",
     "industry": "行业",
@@ -435,7 +439,9 @@
     "date": "时间",
     "item": "商品",
     "paymentStatus": "状态",
-    "extraBuy": "购买追加调查"
+    "extraBuy": "购买追加调查",
+    "goInbox": "打开收件箱",
+    "staffBanner": "您已使用员工账号登录。可在收件箱与客户沟通，并在管理页面管理企业、会员和内容。价格与营收相关操作仅限管理员。"
   },
   "status": {
     "received": "已受理",
@@ -526,6 +532,7 @@
     "backToSite": "返回网站",
     "payments": "支付·订阅",
     "exhibitions": "展会管理",
+    "site": "网站编辑",
     "structure": "菜单与行业管理"
   },
   "validation": {
@@ -683,5 +690,21 @@
     "byArea": "按地区",
     "eduField": "领域",
     "eduArea": "地区"
+  },
+  "inquiry": {
+    "open": "查看对话·回复",
+    "newReplies": "新回复 {count}",
+    "back": "返回我的页面",
+    "title": "咨询对话",
+    "firstRequest": "首次咨询",
+    "you": "我",
+    "staff": "NEXORA 负责人",
+    "statusChanged": "进度：{status}",
+    "replyLabel": "补充咨询或回复",
+    "replyPlaceholder": "请输入要发送给负责人的内容。",
+    "send": "发送",
+    "note": "发送的内容会直接转到负责人收件箱。请勿填写联系方式或支付信息等敏感信息。",
+    "waiting": "负责人确认后会在此处回复。",
+    "noReplies": "暂无回复。"
   }
 }

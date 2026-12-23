@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { settings } from "@/lib/repo";
-import { getCurrentUser } from "@/lib/auth";
+import { canUseInbox, getCurrentUser } from "@/lib/auth";
 import { SERVICES } from "@/lib/services";
 import { tr } from "@/lib/utils";
 import { Logo } from "../Logo";
@@ -63,7 +63,7 @@ export async function Footer() {
               <Link className="hover:text-white" href="/terms">{t("terms")}</Link>
               <Link className="font-bold text-white hover:text-gold" href="/privacy">{t("privacy")}</Link>
               <Link className="hover:text-white" href="/refund">{t("refund")}</Link>
-              {user?.role === "admin" && <Link className="font-semibold text-gold hover:text-white" href="/admin" data-testid="footer-admin">{tn("admin")}</Link>}
+              {canUseInbox(user) && <Link className="font-semibold text-gold hover:text-white" href="/admin" data-testid="footer-admin">{tn("admin")}</Link>}
             </nav>
             <p>{t("bizInfo")}: {biz.length ? biz.join(" · ") : t("bizInfoEmpty")}</p>
           </div>
