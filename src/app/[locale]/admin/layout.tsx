@@ -36,7 +36,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="border-b border-white/10 bg-navy-900 text-white lg:sticky lg:top-0 lg:h-screen lg:border-b-0">
         <div className="flex items-center justify-between px-5 py-4 lg:block">
-          <Logo light />
+          <Logo light className="h-9" />
           <p className="mt-1 hidden text-xs text-gold lg:block">{t("title")} {isDemoMode() && "· DEMO MODE"}</p>
         </div>
         <nav aria-label="Admin" className="overflow-x-auto px-3 pb-3">

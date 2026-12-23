@@ -24,7 +24,7 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="container flex h-16 items-center gap-4">
-        <Logo />
+        <Logo className="h-8 sm:h-11" />
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden md:block">
             <Suspense fallback={null}><LanguageSwitcher /></Suspense>
