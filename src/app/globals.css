@@ -64,12 +64,12 @@
 .svc-grid { animation: svc-grid 9s linear infinite; }
 @keyframes svc-sweep { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
 .svc-sweep { animation: svc-sweep 9s ease-in-out infinite; }
-/* home hero AI nebula: slow drift around the globe + breathing glow */
-@keyframes hero-nebula { 0% { transform: rotate(-2.5deg) scale(1); } 100% { transform: rotate(2.5deg) scale(1.04); } }
-.hero-nebula { animation: hero-nebula 38s ease-in-out infinite alternate; will-change: transform; }
-@keyframes hero-nebula-glow { 0%, 100% { opacity: 0; } 50% { opacity: 0.35; } }
-.hero-nebula-glow { animation: hero-nebula-glow 7s ease-in-out infinite; filter: blur(6px) saturate(1.2); }
-@media (prefers-reduced-motion: reduce) { .scroll-cue, .svc-glow, .svc-grid, .svc-sweep, .hero-nebula, .hero-nebula-glow { animation: none; } }
+/* home hero AI skyline: very slow drift + city lights gently brightening */
+@keyframes hero-city { from { transform: translate3d(-1.2%,0,0); } to { transform: translate3d(1.2%,0,0); } }
+.hero-city { animation: hero-city 40s ease-in-out infinite alternate; will-change: transform; }
+@keyframes hero-city-glow { 0%, 100% { opacity: .1; } 50% { opacity: .6; } }
+.hero-city-glow { animation: hero-city-glow 8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .scroll-cue, .svc-glow, .svc-grid, .svc-sweep, .hero-city, .hero-city-glow { animation: none; } }
 
 /* Company cards: lift + gold edge on hover, industry icon drifts, glow brightens. */
 .co-card { transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease, border-color .25s ease; }
