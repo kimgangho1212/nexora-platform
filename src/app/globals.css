@@ -50,6 +50,12 @@
 /* Home hero: slow breathing glow. Off for reduced motion. */
 @keyframes hero-progress { from { width: 0; } to { width: 100%; } }
 .hero-progress { animation: hero-progress linear forwards; }
+/* home service cards: 3D objects float gently above their glow */
+@keyframes svc-float { 0%, 100% { transform: translate3d(0,4px,0) rotate(-1.2deg); } 50% { transform: translate3d(0,-6px,0) rotate(1.2deg); } }
+.svc-float { animation: svc-float 7s ease-in-out infinite; }
+@keyframes svc-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.82); opacity: .6; } }
+.svc-shadow { animation: svc-shadow 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .svc-float, .svc-shadow { animation: none; } }
 @keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(250%); } }
 .scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
 @keyframes svc-glow { 0%, 100% { transform: translate3d(0,0,0) scale(1); opacity: .8; } 50% { transform: translate3d(-90px,110px,0) scale(1.25); opacity: 1; } }

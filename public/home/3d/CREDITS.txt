@@ -1,0 +1,2 @@
+3D objects for the home service cards. Modelled and rendered for NEXORA with Blender Cycles
+(scripts/render3d/service_objects.py). No third-party models, textures or photos.

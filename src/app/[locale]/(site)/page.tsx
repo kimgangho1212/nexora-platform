@@ -103,18 +103,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <HomeHeading en="SERVICE" title={t("servicesTitle")} desc={t("servicesDesc")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {HOME_SERVICE_CARDS.map((s, n) => (
-              <Link key={s.href} href={s.href} data-testid="service-card" className="group relative flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-white/5 bg-navy-900 p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lift">
-                {/* fine dot grid + soft gold glow, no photos */}
+              <Link key={s.href} href={s.href} data-testid="service-card" className="group relative flex min-h-[380px] flex-col overflow-hidden rounded-2xl border border-white/5 bg-navy-900 p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lift">
+                {/* fine dot grid + soft gold glow behind a 3D object, no photos */}
                 <span aria-hidden className="svc-grid absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.08)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(160deg,black,transparent_75%)]" />
                 <span aria-hidden className="svc-glow absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gold/15 blur-3xl transition-colors duration-500 group-hover:bg-gold/25" style={{ animationDelay: `${-n * 2.3}s` }} />
                 <span aria-hidden className="svc-sweep absolute inset-0 bg-[linear-gradient(115deg,transparent_40%,rgb(var(--c-gold)/0.08)_50%,transparent_60%)] bg-[length:250%_100%]" style={{ animationDelay: `${-n * 1.1}s` }} />
                 <span aria-hidden className="absolute inset-x-7 top-0 h-px origin-left scale-x-[0.25] bg-gradient-to-r from-gold to-transparent transition-transform duration-500 group-hover:scale-x-100" />
-                <Icon name={s.icon} aria-hidden className="absolute -bottom-6 -right-6 h-36 w-36 text-gold/[0.07] transition-all duration-700 [stroke-width:1] group-hover:-translate-y-1 group-hover:text-gold/[0.14]" />
-                <span className="relative flex items-start justify-between">
-                  <span className="grid h-14 w-14 place-items-center rounded-full border border-gold/40 text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-navy-900"><Icon name={s.icon} className="h-6 w-6 [stroke-width:1.5]" /></span>
-                  <span className="font-mono text-sm tracking-widest text-white/30">{String(n + 1).padStart(2, "0")}</span>
+                <span className="relative font-mono text-sm tracking-widest text-white/40">{String(n + 1).padStart(2, "0")}</span>
+                <span aria-hidden className="relative mx-auto mt-1 block h-48 w-48 transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-110 motion-reduce:transform-none">
+                  <span className="svc-shadow absolute inset-x-8 -bottom-1 h-5 rounded-[50%] bg-gold/25 blur-lg" style={{ animationDelay: `${-n * 0.9}s` }} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/home/3d/${s.art}.webp`} alt="" width={640} height={640} loading="lazy" decoding="async" draggable={false} className="svc-float relative h-full w-full select-none object-contain" style={{ animationDelay: `${-n * 0.9}s` }} />
                 </span>
-                <span className="relative mt-auto pt-10">
+                <span className="relative mt-auto pt-6">
                   <span className="block text-[19px] font-bold text-white">{tr(s.title, locale)}</span>
                   <span className="mt-2 block text-sm leading-6 text-white/60">{tr(s.desc, locale)}</span>
                   <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-gold">{tc("viewDetail")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
