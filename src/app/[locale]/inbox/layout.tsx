@@ -22,7 +22,7 @@ export default async function InboxLayout({ children, params }: { children: Reac
     <div className="flex min-h-screen flex-col bg-surface">
       <header className="sticky top-0 z-30 bg-navy-900 text-white">
         <div className="flex h-14 items-center gap-3 px-4 md:px-6">
-          <Logo light className="[&>span]:text-[18px]" />
+          <Logo light className="h-7 sm:h-8" />
           <span className="h-5 w-px bg-white/20" aria-hidden />
           <p className="text-sm font-bold text-gold">문의함{isDemoMode() && <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/70">DEMO MODE</span>}</p>
           <span className="ml-auto hidden text-xs text-white/50 md:inline">{user.name} · {user.role === "admin" ? "관리자" : "직원"}</span>

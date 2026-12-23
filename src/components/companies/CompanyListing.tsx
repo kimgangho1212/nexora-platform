@@ -15,7 +15,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 
 /** Company search page body, shared by /companies and /wholesale (wholesale fixes the company type). */
-export async function CompanyListing({ sp, basePath, section, eyebrow, title, desc, fixedType, excludeType, notice }: { sp: SP; basePath: string; section: Exclude<Section, "companies">; eyebrow: string; title: string; desc: string; fixedType?: CompanyQuery["companyType"]; excludeType?: CompanyQuery["excludeType"]; notice?: React.ReactNode }) {
+export async function CompanyListing({ sp, basePath, section, eyebrow, title, desc, fixedType, excludeType, notice, top }: { sp: SP; basePath: string; section: Exclude<Section, "companies">; eyebrow: string; title: string; desc: string; fixedType?: CompanyQuery["companyType"]; excludeType?: CompanyQuery["excludeType"]; notice?: React.ReactNode; top?: React.ReactNode }) {
   const t = await getTranslations("company");
   const tc = await getTranslations("common");
   const user = await getCurrentUser();
@@ -82,6 +82,7 @@ export async function CompanyListing({ sp, basePath, section, eyebrow, title, de
           <Suspense><SearchControls regions={REGIONS} categories={categories()} companyTypes={fixedType ? [] : excludeType ? (["manufacturer", "trading", "wholesale"] as const).filter((x) => x !== excludeType) : undefined} mode={mode} eduFields={EDU_FIELDS} eduAreas={EDU_AREAS} /></Suspense>
         </aside>
         <section aria-live="polite">
+          {top}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-navy" data-testid="result-count">{t("resultCount", { count: res.total })}</p>
             <div className="flex items-center gap-3">
