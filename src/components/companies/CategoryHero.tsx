@@ -77,7 +77,7 @@ export async function CategoryHero({ cat, section, basePath, companies }: { cat:
           </div>
         </div>
 
-        {/* Orbit badge with the category icon, echoing the NEXORA orbit logo. */}
+        {/* Orbit badge with the category icon, echoing the ring in the NEXORA logo. */}
         <div className="hidden lg:block" aria-hidden>
           <div className="relative mx-auto grid aspect-square w-[300px] place-items-center">
             <span className="absolute inset-0 rounded-full border border-white/10" />
