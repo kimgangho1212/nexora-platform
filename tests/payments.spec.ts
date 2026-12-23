@@ -148,6 +148,24 @@ test.describe.serial("payments (test mode)", () => {
     await ctx.close();
   });
 
+  test("admin clicks a customer to see which plans they paid for and how much", async ({ page }) => {
+    await login(page, ADMIN.email, ADMIN.password);
+    await page.goto("/admin/payments");
+    const card = page.getByTestId("customer-link").filter({ hasText: BUYER.email });
+    await expect(card).toContainText("BUSINESS");
+    await card.click();
+    await expect(page).toHaveURL(/\/admin\/payments\/customers\//);
+    await expect(page.getByTestId("customer-name")).toHaveText(BUYER.name);
+    await expect(page.getByTestId("customer-current-plan")).toContainText("BUSINESS");
+    // Everything this buyer paid was a test approval: real revenue stays 0.
+    await expect(page.getByTestId("customer-real-total")).toHaveText("0원");
+    await expect(page.getByTestId("customer-test-total")).not.toHaveText("0원");
+    const sub = page.getByTestId("customer-payment-row").filter({ hasText: "BUSINESS 구독" });
+    await expect(sub).toContainText("328,900원");
+    await expect(sub).toContainText("테스트");
+    await expect(page.getByTestId("customer-item-row").filter({ hasText: "BUSINESS 구독" })).toBeVisible();
+  });
+
   test("member schedules subscription cancellation", async ({ browser }) => {
     const { ctx, page } = await asBuyer(browser);
     await page.goto("/dashboard");

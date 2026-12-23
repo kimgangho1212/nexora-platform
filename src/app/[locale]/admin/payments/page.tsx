@@ -3,7 +3,7 @@ import { Link } from "@/i18n/routing";
 import { adminAdjustUsage, adminCancelPending, adminConfirmManual, adminRefund } from "@/app/actions/payment";
 import { db } from "@/lib/demo/store";
 import { isLivePaymentConfigured } from "@/lib/payments/provider";
-import { refreshSubscription, remainingQuota, revenueSummary } from "@/lib/payments/service";
+import { customerPaymentSummaries, refreshSubscription, remainingQuota, revenueSummary } from "@/lib/payments/service";
 import type { PaymentStatus } from "@/lib/types";
 import { formatDate, formatKRW, tr } from "@/lib/utils";
 
@@ -22,6 +22,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
   const r = revenueSummary();
   const subs = d.subscriptions.map((s) => refreshSubscription(s));
   const live = isLivePaymentConfigured();
+  const customers = customerPaymentSummaries();
   const kpis = [
     { label: "결제 완료 매출 (실제)", value: formatKRW(r.realRevenue), sub: "환불 차감 · 테스트 제외" },
     { label: "테스트 결제 합계", value: formatKRW(r.testRevenue), sub: "매출에 포함하지 않음" },
@@ -38,6 +39,36 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {kpis.map((k) => <div key={k.label} className="card p-5"><p className="text-sm text-ink-subtle">{k.label}</p><p className="mt-2 text-xl font-extrabold text-navy">{k.value}</p>{k.sub && <p className="mt-1 text-xs text-ink-subtle">{k.sub}</p>}</div>)}
       </div>
+
+      <section className="card p-5" data-testid="customer-summary">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-bold">거래처별 결제 현황 ({customers.length})</h2>
+          <p className="text-xs text-ink-subtle">거래처를 누르면 요금제별 결제 내역을 볼 수 있습니다. 테스트 결제는 매출에 넣지 않습니다.</p>
+        </div>
+        {customers.length === 0 ? <p className="text-sm text-ink-muted">아직 결제한 거래처가 없습니다.</p> : (
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {customers.map((c) => {
+              const u = users.get(c.userId);
+              return (
+                <li key={c.userId}>
+                  <Link href={`/admin/payments/customers/${c.userId}`} className="group flex h-full items-start justify-between gap-3 rounded-xl border border-line p-4 transition hover:border-gold hover:bg-surface" data-testid="customer-link">
+                    <div className="min-w-0">
+                      <p className="truncate font-bold group-hover:text-gold-dark">{u?.companyName || u?.name || "탈퇴/삭제된 회원"}</p>
+                      <p className="truncate text-xs text-ink-subtle">{u?.companyName ? `${u.name} · ` : ""}{u?.email}</p>
+                      <p className="mt-2 text-xs text-ink-muted">{c.count}건{c.plans.length > 0 && ` · ${c.plans.join(", ")}`}{c.pending > 0 && ` · 대기 ${c.pending}`} · 최근 {formatDate(c.lastAt)}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-sm font-extrabold text-navy">{formatKRW(c.realTotal)}</p>
+                      <p className="text-[11px] text-ink-subtle">실결제</p>
+                      {c.testTotal > 0 && <p className="mt-1 text-[11px] font-semibold text-gold-dark">테스트 {formatKRW(c.testTotal)}</p>}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <section className="card p-5">
         <form className="mb-4 flex flex-wrap gap-2">
@@ -57,7 +88,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
                   return (
                     <tr key={p.id} className="align-top" data-testid="admin-payment-row">
                       <td className="px-3 py-3"><p className="font-semibold">{tr(p.orderName, "ko")}</p><p className="font-mono text-[11px] text-ink-subtle">{p.orderId}</p><p className="text-xs text-ink-subtle">{formatDate(p.createdAt)} · {p.provider}{p.method ? ` · ${p.method}` : ""}</p></td>
-                      <td className="px-3 py-3">{u?.name}<p className="text-xs text-ink-subtle">{u?.email}</p></td>
+                      <td className="px-3 py-3"><Link href={`/admin/payments/customers/${p.userId}`} className="font-semibold text-primary hover:text-gold-dark hover:underline">{u?.companyName || u?.name || "탈퇴/삭제된 회원"}</Link><p className="text-xs text-ink-subtle">{u?.email}</p></td>
                       <td className="px-3 py-3">{tp(`kind.${p.kind}`)}{p.consultationId && <Link href={`/admin/consultations/${p.consultationId}`} className="block text-xs text-primary">상담 보기</Link>}</td>
                       <td className="px-3 py-3 whitespace-nowrap"><p className="font-bold">{formatKRW(p.amount)}</p><p className="text-xs text-ink-subtle">공급가 {formatKRW(p.supplyAmount)} · VAT {formatKRW(p.vatAmount)}</p>{p.refundedAmount > 0 && <p className="text-xs text-danger">환불 {formatKRW(p.refundedAmount)}</p>}</td>
                       <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${p.status === "test" ? "bg-gold-soft text-gold-dark" : p.status === "paid" ? "bg-green-50 text-success" : "bg-surface text-ink-muted"}`} data-testid="admin-payment-status">{tp(`status.${p.status}`)}</span>{p.failureReason && <p className="mt-1 max-w-[160px] text-xs text-danger">{p.failureReason}</p>}</td>
@@ -95,7 +126,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
               <tbody className="divide-y divide-line">
                 {subs.map((s) => (
                   <tr key={s.id}>
-                    <td className="px-3 py-3">{users.get(s.userId)?.email}</td>
+                    <td className="px-3 py-3"><Link href={`/admin/payments/customers/${s.userId}`} className="text-primary hover:text-gold-dark hover:underline">{users.get(s.userId)?.email}</Link></td>
                     <td className="px-3 py-3 font-semibold">{s.planCode} · {s.cycle === "yearly" ? "연간" : "월간"}{s.isTest && <span className="ml-1 rounded bg-gold-soft px-1.5 text-[11px] font-bold text-gold-dark">테스트</span>}</td>
                     <td className="px-3 py-3">{{ active: "이용 중", cancel_scheduled: "해지 예약", cancelled: "해지됨", expired: "만료" }[s.status]}</td>
                     <td className="px-3 py-3">{s.quota - remainingQuota(s)} / {s.quota}</td>
