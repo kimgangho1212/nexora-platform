@@ -1,0 +1,4 @@
+nebula-2560.webp / nebula-1440.webp
+AI-generated with Abocado AI (GPT Image 2.5 Flare, 2560x1440, quality medium), 2026-12-21, for NEXORA.
+The dark round hole is centred at (1752, 706), radius ~305 px in the 2560x1440 image; HeroGlobe.tsx (NEBULA) uses
+these numbers to sit the globe inside it. Keep them in sync if the image is replaced.
