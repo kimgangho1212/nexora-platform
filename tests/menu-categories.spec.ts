@@ -92,3 +92,16 @@ test("an empty category page explains the request service", async ({ page }) => 
   await expect(page.getByTestId("category-empty")).toBeVisible();
   await expect(page.getByTestId("category-empty").getByRole("link", { name: "맞춤 업체 찾기 의뢰" })).toBeVisible();
 });
+
+test("education page filters by field and area, without manufacturing filters", async ({ page }) => {
+  await page.goto("/companies?category=education");
+  await expect(page.getByLabel("OEM 가능")).toHaveCount(0);
+  await expect(page.getByLabel(/MOQ/)).toHaveCount(0);
+  const browse = page.getByTestId("edu-browse");
+  await expect(browse.getByRole("link", { name: /AI·데이터/ })).toBeVisible();
+  await browse.getByRole("link", { name: /IT·소프트웨어/ }).click();
+  await expect(page).toHaveURL(/field=it/);
+  await page.getByTestId("edu-browse").getByRole("link", { name: /서울/ }).click();
+  await expect(page).toHaveURL(/field=it.*area=seoul|area=seoul.*field=it/);
+  await expect(page.locator("#f-area")).toHaveValue("seoul");
+});

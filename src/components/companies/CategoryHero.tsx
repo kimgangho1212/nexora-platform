@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, BadgeCheck, Building, ChevronRight, ClipboardList, FileCheck2, MapPin, MessageSquareText, SearchCheck } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { Icon } from "@/components/Icon";
-import { REGIONS } from "@/lib/demo/reference";
+import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
 import type { Category, Company } from "@/lib/types";
 import { cn, tr } from "@/lib/utils";
 
@@ -15,7 +15,11 @@ export async function CategoryHero({ cat, section, basePath, companies }: { cat:
   const t = await getTranslations("categoryPage");
   const locale = await getLocale();
   const name = tr(cat.name, locale);
-  const keywords = tr(cat.keywords, locale).split(/[,，]/).map((k) => k.trim()).filter(Boolean);
+  // Education chips jump to a subject field; other categories search the key item.
+  const chips = cat.slug === "education"
+    ? EDU_FIELDS.slice(0, 6).map((f) => ({ label: tr(f.name, locale), href: `${basePath}?category=${cat.slug}&field=${f.code}` }))
+    : tr(cat.keywords, locale).split(/[,，]/).map((k) => k.trim()).filter(Boolean)
+        .map((k) => ({ label: k, href: `${basePath}?category=${cat.slug}&q=${encodeURIComponent(k)}` }));
   const verified = companies.filter((c) => c.verification === "verified").length;
   const regionCount = new Map<string, number>();
   for (const c of companies) regionCount.set(c.regionCode, (regionCount.get(c.regionCode) ?? 0) + 1);
@@ -55,11 +59,11 @@ export async function CategoryHero({ cat, section, basePath, companies }: { cat:
           </h1>
           {cat.desc && <p className="mt-4 max-w-2xl text-[15px] leading-7 text-white/70 md:text-base">{tr(cat.desc, locale)}</p>}
 
-          {keywords.length > 0 && (
+          {chips.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2" aria-label={t("keywords")}>
-              {keywords.map((k) => (
+              {chips.map(({ label: k, href }) => (
                 <li key={k}>
-                  <Link href={`${basePath}?category=${cat.slug}&q=${encodeURIComponent(k)}`} className="inline-flex min-h-[34px] items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 text-[13px] text-white/80 transition-colors hover:border-gold/60 hover:text-gold">
+                  <Link href={href} className="inline-flex min-h-[34px] items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 text-[13px] text-white/80 transition-colors hover:border-gold/60 hover:text-gold">
                     #{k}
                   </Link>
                 </li>
@@ -169,5 +173,57 @@ export async function CategoryEmpty({ cat }: { cat: Category }) {
         <Link href="/support" className="btn-outline">{t("askSupport")}</Link>
       </div>
     </div>
+  );
+}
+
+/** Education page: browse by subject field (IT, AI, …) and by teaching area, each with a company count. */
+export async function EduBrowse({ basePath, slug, field, area, companies }: { basePath: string; slug: string; field?: string; area?: string; companies: Company[] }) {
+  const t = await getTranslations("categoryPage");
+  const locale = await getLocale();
+  const href = (p: { field?: string; area?: string }) => {
+    const n = new URLSearchParams({ category: slug });
+    if (p.field) n.set("field", p.field);
+    if (p.area) n.set("area", p.area);
+    return `${basePath}?${n}`;
+  };
+  const count = (k: "eduField" | "eduArea", v: string) => companies.filter((c) => c[k] === v).length;
+  const chip = (on: boolean) => cn(
+    "flex min-h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-[13.5px] font-medium transition-colors",
+    on ? "border-navy-900 bg-navy-900 text-white" : "border-line bg-white text-ink hover:border-gold hover:text-gold-dark",
+  );
+  const num = (n: number, on: boolean) => n > 0 && <span className={cn("text-xs", on ? "text-gold" : "text-ink-subtle")}>{n}</span>;
+  const row = "grid gap-3 py-4 md:grid-cols-[96px_1fr] md:items-center";
+  const head = "flex items-center gap-2 text-sm font-bold text-navy";
+  return (
+    <section className="border-b border-line bg-white" data-testid="edu-browse">
+      <div className="container divide-y divide-line">
+        <div className={row}>
+          <p className={head}><span className="h-4 w-1 rounded bg-gold" aria-hidden />{t("byField")}</p>
+          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+            <li><Link href={href({ area })} className={chip(!field)}>{t("all")}</Link></li>
+            {EDU_FIELDS.map((f) => (
+              <li key={f.code}>
+                <Link href={href({ field: f.code, area })} aria-current={field === f.code ? "true" : undefined} className={chip(field === f.code)}>
+                  <Icon name={f.icon} className={cn("h-4 w-4", field === f.code ? "text-gold" : "text-gold-dark")} />{tr(f.name, locale)}{num(count("eduField", f.code), field === f.code)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={row}>
+          <p className={head}><span className="h-4 w-1 rounded bg-gold" aria-hidden />{t("byArea")}</p>
+          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+            <li><Link href={href({ field })} className={chip(!area)}>{t("all")}</Link></li>
+            {EDU_AREAS.map((a) => (
+              <li key={a.code}>
+                <Link href={href({ field, area: a.code })} aria-current={area === a.code ? "true" : undefined} className={chip(area === a.code)}>
+                  <MapPin className={cn("h-3.5 w-3.5", area === a.code ? "text-gold" : "text-gold-dark")} aria-hidden />{tr(a.name, locale)}{num(count("eduArea", a.code), area === a.code)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }

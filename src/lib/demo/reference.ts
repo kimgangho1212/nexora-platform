@@ -74,9 +74,34 @@ export const CATEGORIES: Category[] = [
     desc: { ko: "해상·항공 운송, 창고, 통관, 유통을 맡는 중국 물류·유통 업체입니다.", zh: "负责海运、空运、仓储、清关与分销的中国物流分销企业。" },
     keywords: { ko: "해상운송, 항공운송, 창고·풀필먼트, 통관, 유통·배송", zh: "海运, 空运, 仓储与履约, 清关, 分销配送" } },
   { slug: "education", group: "service", name: { ko: "교육", zh: "教育" }, icon: "GraduationCap",
-    desc: { ko: "중국어·무역 실무·현지 비즈니스 교육을 제공하는 교육 회사입니다.", zh: "提供中文、外贸实务与当地商务培训的教育企业。" },
-    keywords: { ko: "중국어 교육, 무역 실무, 비즈니스 연수, 기업 교육, 자격 과정", zh: "中文培训, 外贸实务, 商务研修, 企业培训, 资格课程" } },
+    desc: { ko: "IT·AI부터 무역 실무, 중국어까지 지역별·분야별로 교육 회사를 찾아보세요.", zh: "从IT、AI到外贸实务与中文，按地区和领域查找教育企业。" },
+    keywords: { ko: "IT, AI, 무역 실무, 중국어, 마케팅", zh: "IT, AI, 外贸实务, 中文, 营销" } },
   { slug: "other", group: "product", name: { ko: "기타", zh: "其他" }, icon: "LayoutGrid" },
+];
+
+/** Subject fields for education companies (교육회사 업종). */
+export const EDU_FIELDS: { code: string; name: { ko: string; zh: string }; icon: string }[] = [
+  { code: "it", name: { ko: "IT·소프트웨어", zh: "IT与软件" }, icon: "Laptop" },
+  { code: "ai", name: { ko: "AI·데이터", zh: "AI与数据" }, icon: "BrainCircuit" },
+  { code: "trade", name: { ko: "무역·수출입", zh: "外贸与进出口" }, icon: "Ship" },
+  { code: "language", name: { ko: "중국어·어학", zh: "中文与语言" }, icon: "Languages" },
+  { code: "marketing", name: { ko: "마케팅·이커머스", zh: "营销与电商" }, icon: "Megaphone" },
+  { code: "business", name: { ko: "경영·창업", zh: "经营与创业" }, icon: "Briefcase" },
+  { code: "design", name: { ko: "디자인·영상", zh: "设计与视频" }, icon: "Palette" },
+  { code: "manufacturing", name: { ko: "제조·품질관리", zh: "制造与品质管理" }, icon: "Factory" },
+  { code: "certificate", name: { ko: "자격증·직무", zh: "资格证与职业技能" }, icon: "Award" },
+];
+
+/** Where an education company teaches (교육회사 지역). Separate from the China provinces used for suppliers. */
+export const EDU_AREAS: { code: string; name: { ko: string; zh: string } }[] = [
+  { code: "online", name: { ko: "온라인", zh: "线上" } },
+  { code: "seoul", name: { ko: "서울", zh: "首尔" } },
+  { code: "gyeonggi-incheon", name: { ko: "경기·인천", zh: "京畿·仁川" } },
+  { code: "chungcheong", name: { ko: "대전·충청", zh: "大田·忠清" } },
+  { code: "gyeongsang", name: { ko: "부산·대구·경상", zh: "釜山·大邱·庆尚" } },
+  { code: "jeolla", name: { ko: "광주·전라", zh: "光州·全罗" } },
+  { code: "gangwon-jeju", name: { ko: "강원·제주", zh: "江原·济州" } },
+  { code: "china", name: { ko: "중국 현지", zh: "中国当地" } },
 ];
 
 /** Mainland provincial-level divisions + HK/Macau SARs. */
