@@ -22,7 +22,7 @@ export default async function SiteCmsLayout({ children, params }: { children: Re
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold">사이트 편집</h1>
-          <p className="mt-1 text-sm text-ink-muted">홈 화면 문구·버튼·배경·사진과 광고 배너를 바꿉니다. 저장하면 사이트에 바로 반영됩니다. 이 화면과 저장 기능은 관리자만 쓸 수 있습니다.</p>
+          <p className="mt-1 text-sm text-ink-muted">홈 화면 문구·버튼·배경·사진과 광고 배너를 바꿉니다. 저장하면 사이트에 바로 반영됩니다. 이 화면과 저장 기능은 관리자와 직원만 쓸 수 있습니다.</p>
         </div>
         <div className="flex items-center gap-3 text-xs text-ink-subtle">
           {updated && <span>마지막 수정 {formatDate(updated, locale)}</span>}
