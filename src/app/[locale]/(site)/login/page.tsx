@@ -3,6 +3,7 @@ import { AuthShell } from "@/components/AuthShell";
 import { LoginForm } from "@/components/forms/AuthForms";
 import { isDemoMode } from "@/lib/config";
 import { DEMO_ACCOUNTS } from "@/lib/demo/store";
+import { isLiveMode } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -16,6 +17,6 @@ export default async function LoginPage({ params, searchParams }: { params: Prom
   setRequestLocale(locale);
   const { next } = await searchParams;
   const t = await getTranslations("auth");
-  const demo = isDemoMode() ? { admin: DEMO_ACCOUNTS.admin.email, customer: DEMO_ACCOUNTS.customer.email, password: DEMO_ACCOUNTS.admin.password } : null;
+  const demo = isDemoMode() && !isLiveMode() ? { admin: DEMO_ACCOUNTS.admin.email, customer: DEMO_ACCOUNTS.customer.email, password: DEMO_ACCOUNTS.admin.password } : null;
   return <AuthShell title={t("loginTitle")} desc={t("loginDesc")}><LoginForm next={next} demo={demo} /></AuthShell>;
 }

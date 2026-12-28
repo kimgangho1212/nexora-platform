@@ -9,6 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test --trace off",
+    "samples:generate": "tsx --tsconfig scripts/tsconfig.json scripts/generate-samples.tsx",
     "seed:generate": "tsx scripts/generate-seed.ts"
   },
   "dependencies": {

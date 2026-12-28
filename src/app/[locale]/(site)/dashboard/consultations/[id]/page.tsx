@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { customerReply } from "@/app/actions/inbox";
 import { getCurrentUser } from "@/lib/auth";
+import { ownsConsultation } from "@/lib/inbox";
 import { db, save } from "@/lib/demo/store";
 import { fullTime, messagesOf } from "@/lib/inbox";
 import { pageMeta } from "@/lib/seo";
@@ -22,7 +23,7 @@ export default async function MyConsultationThread({ params }: { params: Promise
   if (!user) redirect(`${locale === "ko" ? "" : "/" + locale}/login?next=/dashboard/consultations/${encodeURIComponent(id)}`);
   const c = db().consultations.find((x) => x.id === id);
   // Only the customer's own requests; anything else looks like it does not exist.
-  if (!c || !(c.userId === user.id || c.email === user.email)) notFound();
+  if (!c || !ownsConsultation(user, c)) notFound();
   c.customerReadAt = new Date().toISOString();
   save();
 

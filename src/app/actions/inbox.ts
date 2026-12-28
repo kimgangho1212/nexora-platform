@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canUseInbox, getCurrentUser } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
+import { ownsConsultation } from "@/lib/inbox";
 import { rateLimit } from "@/lib/rate-limit";
 import { CONSULTATION_STATUSES, type ConsultationStatus } from "@/lib/types";
 
@@ -98,7 +99,7 @@ export async function customerReply(fd: FormData) {
   if (!user) redirect(`${locale}/login?next=/dashboard/consultations/${encodeURIComponent(id)}`);
   const c = find(id);
   // Customers can only write to their own requests.
-  if (!c || !(c.userId === user.id || c.email === user.email)) redirect(`${locale}/dashboard`);
+  if (!c || !ownsConsultation(user, c)) redirect(`${locale}/dashboard`);
   const body = String(fd.get("body") ?? "").trim().slice(0, 5000);
   if (body.length >= 2 && (await rateLimit("inquiry-reply", 10, 10 * 60_000))) {
     const now = new Date().toISOString();

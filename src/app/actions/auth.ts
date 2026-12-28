@@ -4,7 +4,7 @@ import { z } from "zod";
 import { randomUUID } from "crypto";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { createSession, destroySession } from "@/lib/auth";
+import { createSession, destroySession, isBlockedDemoAccount } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { rateLimit } from "@/lib/rate-limit";
@@ -25,7 +25,7 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   const email = String(fd.get("email") || "").trim().toLowerCase();
   const password = String(fd.get("password") || "");
   const user = db().users.find((u) => u.email === email);
-  if (!user || !verifyPassword(password, user.passwordHash) || user.suspended) return { ok: false, error: "invalid" };
+  if (!user || !verifyPassword(password, user.passwordHash) || user.suspended || isBlockedDemoAccount(user)) return { ok: false, error: "invalid" };
   await createSession(user.id);
   const locale = await getLocale();
   const next = safeNext(fd.get("next"));

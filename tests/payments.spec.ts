@@ -37,7 +37,7 @@ test.describe.serial("payments (test mode)", () => {
 
     buyerState = await page.context().storageState();
     await page.goto("/pricing");
-    await page.locator('a[href*="plan=BUSINESS"]').click();
+    await page.locator('a[href*="plan=BUSINESS&cycle=monthly"]').click();
     await expect(page).toHaveURL(/\/checkout\?type=subscription&plan=BUSINESS/);
     // 299,000 + VAT 10% — computed on the server
     await expect(page.getByTestId("order-total")).toHaveText("328,900원");
@@ -65,7 +65,7 @@ test.describe.serial("payments (test mode)", () => {
     const { ctx, page } = await asBuyer(browser);
     await page.goto("/consultation?service=company-investigation");
     await expect(page.getByTestId("use-quota")).toBeChecked();
-    await page.getByLabel("상담 내용").fill("구독 이용권으로 기업 기본 조사를 요청합니다.");
+    await page.getByLabel("상세 요청사항").fill("구독 이용권으로 기업 기본 조사를 요청합니다.");
     await page.getByText("개인정보 수집 및 이용에 동의합니다. (필수)").click();
     await page.getByRole("button", { name: "상담 신청하기" }).click();
     await expect(page.getByTestId("quota-used")).toBeVisible();

@@ -38,7 +38,7 @@ export default async function InboxThread({ params, searchParams }: {
   const closed = isClosed(c);
 
   const entries: Entry[] = [
-    { kind: "msg" as const, from: "customer" as const, body: c.message, at: c.createdAt, by: c.name, first: true },
+    { kind: "msg" as const, from: "customer" as const, body: c.message || "(작성한 내용 없음)", at: c.createdAt, by: c.name, first: true },
     ...messagesOf(c).map((m) => ({ kind: "msg" as const, ...m })),
     // The first "received" entry is the request itself; later status changes show as small notes.
     ...c.history.slice(1).map((h) => ({ kind: "status" as const, status: h.status, at: h.at, by: h.by, note: h.note })),
@@ -69,8 +69,8 @@ export default async function InboxThread({ params, searchParams }: {
               </div>
               <p className="mt-0.5 text-sm text-ink-muted">{c.company ? `${c.name} · ` : ""}{service} · <span className="font-mono text-xs">{c.ticket}</span></p>
               <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <a href={`mailto:${c.email}?subject=${encodeURIComponent(`[NEXORA] ${c.ticket} 문의 답변`)}`} className="inline-flex items-center gap-1 text-primary hover:underline"><Mail className="h-3.5 w-3.5" aria-hidden />{c.email}</a>
-                <a href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`} className="inline-flex items-center gap-1 text-primary hover:underline"><Phone className="h-3.5 w-3.5" aria-hidden />{c.phone}</a>
+                {c.email && <a href={`mailto:${c.email}?subject=${encodeURIComponent(`[NEXORA] ${c.ticket} 문의 답변`)}`} className="inline-flex items-center gap-1 text-primary hover:underline"><Mail className="h-3.5 w-3.5" aria-hidden />{c.email}</a>}
+                {c.phone && <a href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`} className="inline-flex items-center gap-1 text-primary hover:underline"><Phone className="h-3.5 w-3.5" aria-hidden />{c.phone}</a>}
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -97,7 +97,7 @@ export default async function InboxThread({ params, searchParams }: {
               {details.map(([k, v]) => <div key={k} className="flex gap-2"><dt className="shrink-0 text-ink-subtle">{k}</dt><dd className="break-all font-medium">{v || "—"}</dd></div>)}
             </dl>
             {c.attachments.length > 0 && (
-              <ul className="mt-2 flex flex-wrap gap-2">{c.attachments.map((a, i) => <li key={i} className="inline-flex items-center gap-1 rounded border border-line bg-white px-2 py-1 text-xs"><Paperclip className="h-3 w-3" aria-hidden />{a.name}</li>)}</ul>
+              <ul className="mt-2 flex flex-wrap gap-2">{c.attachments.map((a, i) => <li key={i} className="inline-flex items-center gap-1 rounded border border-line bg-white px-2 py-1 text-xs"><Paperclip className="h-3 w-3" aria-hidden />{a.file ? <a href={`/api/consultation-files/${c.id}/${i}`} className="text-primary underline">{a.name}</a> : a.name}</li>)}</ul>
             )}
             {viewer && <Link href={`/admin/consultations/${c.id}`} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">내부 메모·담당자·견적은 상세 화면에서 <ExternalLink className="h-3 w-3" aria-hidden /></Link>}
           </details>
@@ -135,7 +135,7 @@ export default async function InboxThread({ params, searchParams }: {
         <div className="border-t border-line bg-surface px-4 py-3 md:px-6">
           {!isMember && (
             <p className="mb-2 rounded-lg border border-gold/40 bg-gold-soft px-3 py-2 text-xs leading-5 text-gold-dark" data-testid="guest-note">
-              비회원 문의예요. 고객이 같은 이메일({c.email})로 가입해야 사이트에서 답장을 볼 수 있어요. 급하면 위의 이메일이나 전화로 직접 연락하세요.
+              비회원 문의예요. {c.email ? <>고객이 같은 이메일({c.email})로 가입해야 사이트에서 답장을 볼 수 있어요. 급하면 위의 이메일이나 전화로 직접 연락하세요.</> : <>이메일을 남기지 않은 고객이라 사이트에서 답장을 볼 수 없어요. 위의 전화번호로 직접 연락하세요.</>}
             </p>
           )}
           <ReplyBox action={staffReply} hidden={hidden} current={c.status}

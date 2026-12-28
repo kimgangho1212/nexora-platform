@@ -9,6 +9,11 @@ export function isDemoMode() {
   return process.env.NEXT_PUBLIC_APP_MODE !== "production" || !isSupabaseConfigured();
 }
 
+/** False means the public demo fallback signs sessions, which must never protect real data. */
+export function hasPrivateSessionSecret() {
+  return (process.env.SESSION_SECRET ?? "").length >= 32;
+}
+
 export function getSessionSecret() {
   const s = process.env.SESSION_SECRET;
   if (s && s.length >= 32) return s;

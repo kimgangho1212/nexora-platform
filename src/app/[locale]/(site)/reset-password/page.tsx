@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthShell } from "@/components/AuthShell";
 import { ResetForm } from "@/components/forms/AuthForms";
 import { isDemoMode } from "@/lib/config";
+import { isLiveMode } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -14,5 +15,5 @@ export default async function ResetPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("auth");
-  return <AuthShell title={t("resetTitle")} desc={t("resetDesc")}><ResetForm demo={isDemoMode()} /></AuthShell>;
+  return <AuthShell title={t("resetTitle")} desc={t("resetDesc")}><ResetForm demo={isDemoMode() && !isLiveMode()} /></AuthShell>;
 }

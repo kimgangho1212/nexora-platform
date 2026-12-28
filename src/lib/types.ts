@@ -165,6 +165,8 @@ export interface User {
   emailVerified: boolean;
   suspended: boolean;
   favorites: string[]; // company slugs
+  /** Sessions made before this moment are no longer valid. */
+  passwordChangedAt?: string | null;
   isDemo: boolean;
   createdAt: string;
 }

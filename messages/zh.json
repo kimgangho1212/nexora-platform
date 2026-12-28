@@ -514,7 +514,8 @@
     "desc": "整理中国业务实务所需的指南和信息。",
     "readMore": "阅读全文",
     "draftNotice": "本内容为草稿。涉及法律、税务、认证的内容请务必经专业人士确认。",
-    "empty": "暂无已发布文章。"
+    "empty": "该主题的文章正在准备中，如有疑问欢迎先咨询我们。",
+    "tradeGuide": "贸易与进口指南"
   },
   "matching": {
     "title": "韩中商务对接",
@@ -677,9 +678,9 @@
     "partialRefund": "部分退款 {amount}"
   },
   "exhibitions": {
-    "title": "中国展会信息",
+    "title": "韩中展会信息",
     "eyebrow": "Trade Shows",
-    "desc": "为企业会员提供中国主要展会的日期、场馆、行业及参展方式。",
+    "desc": "提供韩国与中国各行业展会信息及官网链接。仅对已核实官方日程的展会显示日期。",
     "upcoming": "即将举办",
     "past": "往届展会",
     "allIndustries": "全部行业",
@@ -702,7 +703,14 @@
     "signup": "注册企业会员",
     "consult": "参观·参展支持咨询",
     "back": "展会列表",
-    "count": "共 {count} 个展会"
+    "count": "共 {count} 个展会",
+    "country": "举办国家",
+    "allCountries": "全部",
+    "korea": "韩国",
+    "china": "中国",
+    "month": "举办月份",
+    "searchPlaceholder": "搜索展会名称、城市",
+    "emptyNone": "暂无已登记的展会。我们将从已核实官方日程的展会开始登记。"
   },
   "wholesale": {
     "title": "中国批发商",
@@ -872,5 +880,14 @@
     "qrEyebrow": "NEXORA 现场咨询",
     "qrTitle": "只需留下姓名与联系方式",
     "qrDesc": "负责人确认后将为您介绍合适的服务。"
+  },
+  "samples": {
+    "title": "报告示例",
+    "desc": "通过六种报告示例，提前了解调查与验厂完成后您将收到的资料。",
+    "notice": "均为虚构示例资料，不包含任何真实企业或客户的资料。",
+    "download": "下载PDF",
+    "consult": "咨询此服务",
+    "previewOf": "{name}预览",
+    "pageAlt": "{name}第{page}页"
   }
 }

@@ -105,6 +105,10 @@ function usageOf(c: SiteContent, url: string): string[] {
   c.services.forEach((s) => s.image === url && out.push(`서비스 카드: ${s.title.ko}`));
   Object.entries(c.images).forEach(([k, v]) => v === url && out.push(`사진 교체: ${k}`));
   c.banners.forEach((b) => (b.image === url || b.mobileImage === url) && out.push(`광고 배너: ${b.name}`));
+  const d = db();
+  if (d.about.ceo.photo === url) out.push("대표자 사진");
+  if (d.settings.wechatQr === url) out.push("위챗 QR 코드");
+  d.companies.forEach((x) => (x.photos.includes(url) || x.productPhotos?.includes(url)) && out.push(`기업 사진: ${x.nameKo}`));
   return out;
 }
 

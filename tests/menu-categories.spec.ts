@@ -19,8 +19,7 @@ test("new industries and the trade-show menu are on the site", async ({ page }) 
     await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
   }
   const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link", { name: "전시회 정보" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "도매업체" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "전시회·산업정보" })).toBeVisible();
 });
 
 test("wholesalers have their own page and are left out of the main search", async ({ page }) => {
@@ -70,14 +69,15 @@ test.describe.serial("admin site structure", () => {
   });
 });
 
-test("top menu has the 7 new buttons and a category dropdown", async ({ page }) => {
+test("top menu has the 6 groups with sub-menus", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const name of ["생산공장", "도매업체", "물류/유통업체", "전시회 정보", "중고차", "교육회사", "고객센터"]) {
+  for (const name of ["회사소개", "중국 기업 검색", "비즈니스 서비스", "이용요금", "전시회·산업정보", "고객센터"]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
-  await nav.getByRole("link", { name: "생산공장", exact: true }).hover();
-  const mega = page.getByTestId("mega-factories");
+  await nav.getByRole("link", { name: "중국 기업 검색", exact: true }).hover();
+  const mega = page.getByTestId("mega-companies");
+  for (const name of ["생산공장", "도매업체", "중고차", "교육회사"]) await expect(mega.getByRole("link", { name, exact: true }).first()).toBeVisible();
   await expect(mega.getByRole("link", { name: "의료", exact: true })).toHaveAttribute("href", /\/companies\?category=medical$/);
   await expect(mega.getByRole("link", { name: "성인용품", exact: true })).toBeVisible();
   await expect(mega.getByRole("link", { name: "기타", exact: true })).toHaveCount(0);

@@ -55,7 +55,7 @@ const CAPACITY: L10n = { ko: "월 생산능력 정보는 데모 예시입니다"
 export function buildDemoCompanies(): Company[] {
   const base = Date.UTC(2026, 8, 1);
   return ROWS.map((r, i) => {
-    const [slug, zh, ko, region, city, cat, type, products, oem, odm, moq, unit, ver, featured] = r;
+    const [slug, zh, ko, region, city, cat, type, products, oem, odm, moq, unit, , featured] = r;
     const created = new Date(base + i * 86400000 * 2).toISOString();
     const updated = new Date(base + (i % 7) * 86400000 * 9 + 86400000 * 20).toISOString();
     const en = slug

@@ -147,7 +147,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               ))}
             </ul>
           </div>
-          <div>
+          {posts.length > 0 && <div>
             <h2 className="mb-5 text-xl font-bold">{t("relatedPosts")}</h2>
             <ul className="grid gap-3">
               {posts.map((p) => (
@@ -155,7 +155,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               ))}
               <li><Link href="/insights" className="text-sm font-semibold text-primary">{tc("more")} →</Link></li>
             </ul>
-          </div>
+          </div>}
         </div>
       </section>
 

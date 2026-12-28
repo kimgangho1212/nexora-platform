@@ -1,6 +1,8 @@
 import { db } from "@/lib/demo/store";
 import { SEARCH_KEYWORD_RESEARCH } from "@/lib/demo/reference";
-import { isDemoMode } from "@/lib/config";
+import { Link } from "@/i18n/routing";
+import { ImagePicker } from "@/components/admin/site/ImagePicker";
+import { mediaUrl } from "@/lib/site/media";
 import { savePlan, saveSettings } from "@/app/actions/admin";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -19,15 +21,21 @@ export default async function AdminSettings() {
         <label className="grid gap-1 text-sm"><span className="label mb-0">회사 소개 (한국어)</span><textarea name="introKo" rows={4} defaultValue={s.companyIntro.ko} className="input py-2" /></label>
         <label className="grid gap-1 text-sm"><span className="label mb-0">회사 소개 (中文)</span><textarea name="introZh" rows={4} defaultValue={s.companyIntro.zh} className="input py-2" /></label>
         {f("email", "이메일", s.email)}{f("phone", "전화", s.phone)}{f("ceo", "대표자", s.ceo)}{f("bizRegNo", "사업자등록번호", s.bizRegNo)}{f("mailOrderNo", "통신판매업 신고번호", s.mailOrderNo)}{f("address", "주소", s.address)}
+        <h2 className="mt-4 font-bold md:col-span-2">상담 채널</h2>
+        <p className="-mt-2 text-xs text-ink-subtle md:col-span-2">실제로 응대할 수 있는 연락처만 넣어 주세요. 비워 두면 사이트에 나오지 않습니다.</p>
+        {f("kakaoUrl", "카카오톡 채널 주소", s.kakaoUrl, "https://pf.kakao.com/ 으로 시작하는 주소")}{f("wechatId", "위챗 ID", s.wechatId)}
+        <ImagePicker name="wechatQr" label="위챗 QR 코드 이미지" defaultValue={s.wechatQr} media={db().media.map((m) => ({ url: mediaUrl(m), name: m.originalName, width: m.width, height: m.height }))} />
         <h2 className="mt-4 font-bold md:col-span-2">검색엔진 인증</h2>
         {f("naverVerification", "네이버 서치어드바이저 content 값", s.naverVerification, "<meta name=\"naver-site-verification\" content=\"…\"> 의 content")}
         {f("googleVerification", "구글 서치콘솔 content 값", s.googleVerification, "<meta name=\"google-site-verification\" content=\"…\"> 의 content")}
-        <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" name="demoDataEnabled" defaultChecked={s.demoDataEnabled} className="h-4 w-4" /> 데모 데이터 표시 (운영 시 끄기) {isDemoMode() && <span className="text-xs text-ink-subtle">· 현재 Demo Mode</span>}</label>
+        <h2 className="mt-4 font-bold md:col-span-2">전시회 공개 범위</h2>
+        <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" name="exhibitionsPublic" defaultChecked={s.exhibitionsPublic} className="h-4 w-4" /> 로그인하지 않은 방문자에게도 박람회 정보를 공개합니다 (끄면 승인된 기업회원만 볼 수 있습니다)</label>
         <button className="btn-navy md:col-span-2">저장</button>
       </form>
 
       <section className="card p-6">
         <h2 className="mb-3 font-bold">구독 상품</h2>
+        <p className="mb-3 text-sm text-ink-muted">건별 요금과 구독별 계약 조건은 <Link href="/admin/pricing" className="font-semibold text-primary underline">요금 관리</Link>에서 수정합니다.</p>
         {!owner && <p className="mb-3 text-sm text-gold-dark" data-testid="plans-locked">가격·할인율 수정은 관리자만 할 수 있어요.</p>}
         <div className="grid gap-3">
           {db().plans.map((p) => (

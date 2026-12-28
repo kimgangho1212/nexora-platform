@@ -27,7 +27,7 @@ test.describe.serial("staff inbox: read and reply to customer requests", () => {
     await page.locator("input[name=company]").fill("DEMO 테스트상사");
     await page.locator("input[name=phone]").fill("010-0000-0001");
     await page.locator("input[name=email]").fill(CUSTOMER.email);
-    await page.getByLabel("상담 내용").fill(`${tag} 주방용품 OEM 가능한 공장을 찾고 있습니다.`);
+    await page.getByLabel("상세 요청사항").fill(`${tag} 주방용품 OEM 가능한 공장을 찾고 있습니다.`);
     await page.getByText("개인정보 수집 및 이용에 동의합니다. (필수)").click();
     await page.getByRole("button", { name: "상담 신청하기" }).click();
     await expect(page.getByTestId("ticket")).toContainText("NX-");

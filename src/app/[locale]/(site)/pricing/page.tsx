@@ -36,7 +36,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
         </nav>
       </PageHero>
       <div className="container grid gap-20 py-14">
-        <section id="one-off" className="scroll-mt-32">
+        <section id="one-off" className="min-w-0 scroll-mt-32">
           <SectionHeading title={t("oneOff")} desc={t("oneOffDesc")} />
           <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
             <div className="card overflow-hidden">
@@ -62,7 +62,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           </div>
         </section>
 
-        <section id="monthly" className="scroll-mt-32">
+        <section id="monthly" className="min-w-0 scroll-mt-32">
           <SectionHeading title={t("monthly")} desc={t("monthlyDesc")} />
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
             {list.map((p) => {
@@ -97,7 +97,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           <p className="mt-4 text-sm leading-6 text-ink-muted">{t("extraInvestigation", { price: formatKRW(EXTRA_INVESTIGATION.price, locale) })} {t("extraNote")}</p>
         </section>
 
-        <section id="yearly" className="scroll-mt-32">
+        <section id="yearly" className="min-w-0 scroll-mt-32">
           <SectionHeading title={t("yearlyTitle")} desc={t("yearlyDesc", { months: YEARLY_MONTHS })} />
           <ul className="grid gap-5 md:grid-cols-3">
             {paid.map((p) => (

@@ -31,10 +31,21 @@ test.describe.serial("China trade shows", () => {
     await page.getByTestId("new-exhibition").click();
     const f = page.getByTestId("exhibition-form");
     await f.getByLabel("전시회명 (한국어)").fill(`E2E 전시회 ${uniq}`);
-    await f.getByLabel("시작일").fill("2030-04-15");
+    await f.locator("input[name=startDate]").fill("2030-04-15");
     await f.getByLabel("종료일").fill("2030-04-19");
     await f.getByLabel("도시 (한국어)").fill("광저우");
     await f.getByText("전자제품").click();
+    // A confirmed schedule needs the official site.
+    await f.getByLabel(/확정 일정으로 표시합니다/).check();
+    await f.getByRole("button", { name: "등록" }).click();
+    await expect(f.getByRole("alert")).toContainText("공식 홈페이지");
+    await f.getByLabel("전시회명 (한국어)").fill(`E2E 전시회 ${uniq}`);
+    await f.locator("input[name=startDate]").fill("2030-04-15");
+    await f.getByLabel("종료일").fill("2030-04-19");
+    await f.getByLabel("도시 (한국어)").fill("광저우");
+    await f.getByLabel("공식 홈페이지", { exact: true }).fill("https://example.com");
+    await f.getByLabel(/확정 일정으로 표시합니다/).check();
+    await f.locator('input[name="industries"][value="electronics"]').check({ force: true });
     await f.getByRole("button", { name: "등록" }).click();
     await expect(page).toHaveURL(/\/admin\/exhibitions\?saved=1/);
     await expect(page.getByTestId("admin-exhibition-row").filter({ hasText: `E2E 전시회 ${uniq}` })).toBeVisible();
@@ -49,9 +60,9 @@ test.describe.serial("China trade shows", () => {
     await expect(p2.getByTestId("exhibition-card").filter({ hasText: "캔톤페어" })).toBeVisible();
     await p2.getByTestId("exhibition-card").filter({ hasText: "캔톤페어" }).click();
     await expect(p2.getByTestId("sample-note")).toBeVisible();
-    await expect(p2.getByText("일정 확인 필요")).toBeVisible();
+    await expect(p2.getByText("일정 확인 필요").first()).toBeVisible();
     await p2.goto("/zh/exhibitions");
-    await expect(p2.getByRole("heading", { level: 1 })).toHaveText("中国展会信息");
+    await expect(p2.getByRole("heading", { level: 1 })).toHaveText("韩中展会信息");
     await ctx.close();
 
     // clean up

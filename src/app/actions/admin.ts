@@ -381,7 +381,13 @@ export async function saveSettings(fd: FormData) {
   s.mailOrderNo = str("mailOrderNo");
   s.naverVerification = str("naverVerification", 200);
   s.googleVerification = str("googleVerification", 200);
-  s.demoDataEnabled = fd.get("demoDataEnabled") === "on";
+  // Contact channels show on the site only when filled in.
+  const kakao = str("kakaoUrl", 200);
+  s.kakaoUrl = kakao && /^https:\/\/[^\s<>"']+$/.test(kakao) ? kakao : null;
+  s.wechatId = str("wechatId", 60);
+  const qr = str("wechatQr");
+  s.wechatQr = qr && IMAGE_PATH_RE.test(qr) ? qr : null;
+  s.exhibitionsPublic = fd.get("exhibitionsPublic") === "on";
   done(admin.email, "settings.update", "site_settings");
 }
 
