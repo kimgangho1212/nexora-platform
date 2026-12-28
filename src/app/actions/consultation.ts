@@ -3,6 +3,9 @@
 import { z } from "zod";
 import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
+import { storeAttachments } from "@/lib/consult-files";
+import { notifyNewConsultation } from "@/lib/notify";
 import { getCurrentUser } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { rateLimit } from "@/lib/rate-limit";
@@ -10,9 +13,6 @@ import type { Consultation } from "@/lib/types";
 import { activeSubscription, consumeQuota, remainingQuota } from "@/lib/payments/service";
 
 export type ConsultState = { ok: boolean; ticket?: string; error?: string; fieldErrors?: Record<string, string>; quotaUsed?: boolean };
-
-const ALLOWED = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-const MAX_SIZE = 10 * 1024 * 1024;
 
 const KIND_BY_SERVICE: Record<string, Consultation["kind"]> = {
   "company-investigation": "investigation",
@@ -30,15 +30,18 @@ const EXTRA_KEYS = ["targetCompany", "targetCompanyZh", "link", "purpose", "item
 const Schema = z.object({
   name: z.string().trim().min(1, "required").max(50, "max"),
   company: z.string().trim().max(100).optional(),
-  phone: z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/, "phone"),
-  email: z.string().trim().email("email").max(120),
+  // One of the two is enough; the check is below the object.
+  phone: z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/, "phone").or(z.literal("")).optional().default(""),
+  email: z.string().trim().email("email").max(120).or(z.literal("")).optional().default(""),
   service: z.string().trim().min(1, "required").max(40),
   budget: z.string().trim().max(40).optional(),
   schedule: z.string().trim().max(40).optional(),
-  message: z.string().trim().min(5, "min").max(5000, "max"),
+  message: z.string().trim().max(5000, "max").optional().default(""),
   privacy: z.literal("on", { errorMap: () => ({ message: "agree" }) }),
   company_slug: z.string().max(80).optional(),
-});
+  channel: z.enum(["web", "expo", "qr"]).catch("web"),
+  campaign: z.string().max(40).optional(),
+}).refine((v) => v.phone || v.email, { path: ["phone"], message: "contact" });
 
 export async function submitConsultation(_: ConsultState, fd: FormData): Promise<ConsultState> {
   // Honeypot: bots fill hidden "website" field.
@@ -55,11 +58,6 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
   }
 
   const files = fd.getAll("attachments").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length > 5) return { ok: false, fieldErrors: { attachments: "fileCount" } };
-  for (const f of files) {
-    if (!ALLOWED.includes(f.type)) return { ok: false, fieldErrors: { attachments: "fileType" } };
-    if (f.size > MAX_SIZE) return { ok: false, fieldErrors: { attachments: "fileSize" } };
-  }
 
   const v = parsed.data;
   const details: Record<string, string> = {};
@@ -78,6 +76,8 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
   if (wantsQuota && (!user || v.service !== "company-investigation" || remainingQuota(activeSubscription(user.id)) <= 0)) {
     return { ok: false, error: "noQuota" };
   }
+  const attachments = await storeAttachments(files);
+  if (typeof attachments === "string") return { ok: false, fieldErrors: { attachments } };
   const d = db();
   d.ticketSeq += 1;
   const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -100,13 +100,14 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
     schedule: v.schedule || null,
     message: v.message,
     details,
-    // Demo Mode stores metadata only. Production uploads to a private Supabase Storage bucket.
-    attachments: files.map((f) => ({ name: f.name.slice(0, 200), size: f.size, type: f.type })),
+    attachments,
     relatedCompanySlug: companySlug,
     status: "received",
     assignee: null,
     internalMemo: null,
     history: [{ status: "received", at: now, by: "system" }],
+    channel: v.channel,
+    campaign: v.campaign && d.qrCampaigns.some((q) => q.code === v.campaign) ? v.campaign : null,
     isDemo: false,
     createdAt: now,
     updatedAt: now,
@@ -116,6 +117,8 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
     quotaUsed = consumeQuota(user.id, id, user.email);
     if (quotaUsed) d.consultations[0].details.subscriptionQuota = "used";
   }
+  const ts = await getTranslations({ locale: "ko", namespace: "consult.services" });
+  await notifyNewConsultation(d.consultations.find((c) => c.id === id)!, ts.has(v.service) ? ts(v.service) : v.service);
   audit(user?.email ?? "guest", "consultation.create", ticket);
   save();
   return { ok: true, ticket, quotaUsed };

@@ -1,13 +1,13 @@
 {
   "meta": {
     "siteName": "NEXORA",
-    "defaultTitle": "NEXORA · 中国业务一站式平台",
-    "defaultDescription": "中国企业搜索、企业调查、产品采购、OEM·ODM、贸易代理。韩国企业的中国业务伙伴 NEXORA。"
+    "defaultTitle": "NEXORA（넥소라）| 韩中B2B商务专业代理机构与平台",
+    "defaultDescription": "NEXORA提供中国企业开发、合作方验证、产品采购、OEM·ODM定制、商务沟通及生产管理支持，是韩中B2B专业代理机构与平台。"
   },
   "common": {
     "demoBadge": "DEMO",
     "demoBanner": "当前以演示模式运行。页面中的企业、专家、咨询数据均为测试用虚拟数据。",
-    "unknown": "未确认",
+    "unknown": "待确认",
     "yes": "可以",
     "no": "不可",
     "viewDetail": "查看详情",
@@ -54,12 +54,20 @@
     "admin": "管理后台",
     "experts": "专家",
     "pricing": "价格说明",
-    "exhibitions": "中国展会",
+    "exhibitions": "展会信息",
     "wholesale": "批发商",
     "rates": "服务价目表",
     "megaFactories": "按品类查找中国生产工厂，同时显示是否支持OEM·ODM及认证状态。",
     "megaWholesale": "从小批量拿货到大宗采购，按品类汇集中国批发商。",
-    "viewAll": "查看全部"
+    "viewAll": "查看全部",
+    "megaAbout": "寻找企业，连接交易，管理业务。",
+    "megaCompanies": "按产品与行业查找中国企业，同时显示是否支持OEM·ODM及验证状态。",
+    "megaServices": "从开发、验证、定制、沟通到验货，只委托您需要的业务。",
+    "megaPricing": "可选择单项或订阅，范围较大的业务可获取定制报价。",
+    "megaInfo": "汇集韩中展会日程、行业动态与实务指南。",
+    "megaSupport": "查看常见问题或申请咨询，非会员也可申请。",
+    "byIndustry": "按行业快速进入",
+    "freeConsult": "免费咨询"
   },
   "bottomNav": {
     "home": "首页",
@@ -119,7 +127,7 @@
     },
     "faqTitle": "常见问题",
     "ctaTitle1": "中国业务，不必独自烦恼。",
-    "ctaTitle2": "与 NEXORA 一起开始。",
+    "ctaTitle2": "与NEXORA一起开始吧。",
     "ctaDesc": "初次咨询免费。提交后由专人确认需求并与您联系。",
     "slide2Eyebrow": "Sourcing · OEM · ODM",
     "slide2Title1": "从寻找中国工厂",
@@ -148,7 +156,10 @@
     "contactSub": "从咨询到商务对接，欢迎随时提问。",
     "contactSupport": "客服中心",
     "floatConsult": "申请咨询",
-    "floatTop": "返回顶部"
+    "floatTop": "返回顶部",
+    "audienceTitle": "您需要哪种服务？",
+    "audienceDesc": "选择与贵公司相近的类型，我们将为您推荐合适的服务。",
+    "audienceCta": "查看适合的服务"
   },
   "company": {
     "listTitle": "中国企业搜索",
@@ -171,9 +182,10 @@
     "maxMoq": "起订量不超过",
     "verification": "验证状态",
     "verif": {
-      "verified": "已验证",
-      "pending": "验证中",
-      "unverified": "未验证"
+      "unverified": "未验证",
+      "basic": "基本信息已核实",
+      "detailed": "详细调查完成",
+      "onsite": "实地验厂完成"
     },
     "sort": "排序",
     "sortBy": {
@@ -191,7 +203,7 @@
     "emptyCta": "申请定制企业开发",
     "detail": {
       "overview": "企业概况",
-      "nameZh": "中文企业名称",
+      "nameZh": "中文企业名",
       "intro": "企业介绍",
       "creditCode": "统一社会信用代码",
       "established": "成立日期",
@@ -203,7 +215,7 @@
       "photos": "工厂照片",
       "website": "官网",
       "source": "数据来源",
-      "lastChecked": "最后确认日期",
+      "lastChecked": "最近信息核实日期",
       "registration": "登记信息",
       "production": "生产信息",
       "dataInfo": "数据信息",
@@ -211,12 +223,17 @@
       "requestInvestigation": "申请企业调查",
       "requestAudit": "申请验厂",
       "requestQuote": "询价",
-      "requestContact": "申请代为联络",
+      "requestContact": "代为联络企业",
       "requestEdit": "申请修改信息",
       "report": "举报错误信息",
       "similar": "同行业其他企业",
-      "disclaimer": "所示信息以确认日期为准，可能发生变化。“未确认”项目为NEXORA尚未核实的信息。验证标识不代表对交易结果的担保。",
-      "demoNotice": "该企业为演示用虚拟数据，并非真实企业。"
+      "disclaimer": "所示信息以确认日期为准，可能发生变化。“待确认”项目为NEXORA尚未核实的信息。验证标识不代表对交易结果的担保。",
+      "demoNotice": "该企业为演示用虚拟数据，并非真实企业。",
+      "nameKo": "韩文企业名",
+      "nameEn": "英文企业名",
+      "sample": "打样",
+      "exportExperience": "出口经验",
+      "productPhotos": "产品照片"
     },
     "viewGrid": "卡片视图",
     "viewList": "列表视图",
@@ -233,15 +250,19 @@
     "relatedPosts": "相关指南",
     "apply": "申请此服务咨询",
     "seePricing": "查看全部价格",
-    "breadcrumbServices": "服务"
+    "breadcrumbServices": "服务",
+    "brand": "NEXORA",
+    "indexDesc": "按对华业务的不同阶段选择所需服务。若不确定适合哪项服务，可从企业类型中查找。",
+    "audienceTitle": "您需要哪种服务？",
+    "moreServices": "更多专业服务"
   },
   "pricing": {
-    "title": "价格与订阅说明",
-    "desc": "按需选择单项服务或月度订阅。",
-    "oneOff": "单项服务",
+    "title": "服务费用",
+    "desc": "一次性需求可单项委托，每月重复的业务可选择订阅。",
+    "oneOff": "单项服务费用",
     "from": "起",
     "customQuote": "另行报价",
-    "monthly": "月度订阅",
+    "monthly": "月度订阅服务",
     "perMonth": "/月",
     "free": "0韩元",
     "vatNote": "所示价格不含增值税。",
@@ -253,22 +274,51 @@
     "paymentNotice": "与PG签约前仅以测试支付进行，不会发生实际扣款。",
     "buy": "立即支付",
     "yearly": "按年付款优惠2个月",
-    "ratesLink": "查看含出差·会谈的完整价目表"
+    "ratesLink": "查看含出差·会谈的完整价目表",
+    "brand": "NEXORA",
+    "jump": "费用快速导航",
+    "oneOffDesc": "仅委托所需业务。",
+    "oneOffNote": "标注“起”的金额以基本范围为准，范围扩大时会事先报价，经确认后执行。",
+    "monthlyDesc": "每月使用固定次数的企业基础调查及支持服务。",
+    "apply": "申请",
+    "termsTitle": "各套餐使用条件",
+    "terms": {
+      "quota": "使用次数",
+      "scope": "业务范围",
+      "support": "支持时间",
+      "extra": "另计费用",
+      "overage": "超出业务",
+      "vat": "增值税"
+    },
+    "quotaValue": "企业基础调查每月{n}次",
+    "tbd": "协商后确定",
+    "vatIncluded": "已含",
+    "vatExcluded": "另计（10%）",
+    "extraInvestigation": "超出每月次数的企业基础调查按每次{price}（不含增值税）计费。",
+    "yearlyTitle": "年度订阅服务",
+    "yearlyDesc": "使用12个月，仅支付{months}个月的费用。",
+    "perYear": "/年",
+    "yearlyCompare": "按月订阅12个月为{price}",
+    "subscribeYearly": "申请年度订阅",
+    "customTitle": "定制报价",
+    "customDesc": "文件翻译、中国出差陪同、验厂验货、贸易及进口业务的费用因工作量、地区与日程而异。请留下需求，我们将先告知业务范围与报价。",
+    "customCta": "申请定制报价",
+    "priceListPdf": "价目表PDF"
   },
   "consult": {
     "title": "申请咨询",
     "desc": "非会员也可申请，提交后将获得受理编号。",
-    "name": "姓名",
+    "name": "联系人姓名",
     "company": "公司名称",
     "phone": "联系电话",
     "email": "邮箱",
     "service": "感兴趣的服务",
     "budget": "预计预算",
     "schedule": "期望时间",
-    "message": "咨询内容",
+    "message": "详细需求",
     "messagePlaceholder": "请自由填写所需产品、数量、条件等。",
     "attachments": "附件",
-    "attachHelp": "图片（JPG、PNG、WEBP）或PDF，每个文件10MB以内，最多5个",
+    "attachHelp": "支持图片、PDF、Word、Excel、PowerPoint、HWP。最多5个，合计4MB，仅负责人员可查看。",
     "privacy": "同意收集和使用个人信息。（必选）",
     "privacyDetail": "收集项目：姓名、电话、邮箱、公司名称／目的：咨询回复／保存期限：咨询结束后1年",
     "submit": "提交咨询",
@@ -293,18 +343,22 @@
     },
     "services": {
       "general": "一般咨询",
-      "company-investigation": "中国企业调查",
-      "china-factory": "中国工厂开发",
+      "company-investigation": "中国企业调查与验证",
+      "china-factory": "中国企业及工厂开发",
       "china-sourcing": "中国产品采购",
       "china-oem": "OEM·ODM定制",
-      "china-trade": "贸易·进口代理",
+      "china-trade": "贸易·进口业务支持",
       "factory-inspection": "验厂与验货",
       "subscription": "企业订阅",
       "matching": "商务对接",
       "custom-discovery": "定制企业开发",
       "company-contact": "代为联络企业",
       "info-correction": "申请修改信息",
-      "info-report": "举报错误信息"
+      "info-report": "举报错误信息",
+      "business-communication": "商务沟通代理",
+      "business-trip": "中国出差及会谈支持",
+      "partnership": "合作咨询",
+      "expo": "展会参展企业咨询"
     },
     "extra": {
       "title": "服务补充信息",
@@ -333,7 +387,8 @@
     "useQuota": "使用1次订阅基础调查次数（本月剩余{n}次）",
     "quotaHint": "申请企业调查时将扣除订阅次数。",
     "noQuota": "本月订阅次数已用完，追加调查请单次付费。",
-    "quotaUsed": "已扣除1次订阅次数。"
+    "quotaUsed": "已扣除1次订阅次数。",
+    "contactHelp": "电话与邮箱填写其一即可。"
   },
   "auth": {
     "loginTitle": "登录",
@@ -495,7 +550,9 @@
     "title": "客服中心",
     "desc": "查看常见问题或申请咨询。",
     "contact": "联系方式",
-    "contactEmpty": "联系方式将在管理员设置后显示。"
+    "contactEmpty": "请提交咨询申请，负责人将与您联系。",
+    "notices": "公告",
+    "partnership": "合作咨询"
   },
   "footer": {
     "about": "公司介绍",
@@ -508,12 +565,21 @@
     "bizInfoEmpty": "企业信息将在管理员设置后显示。",
     "services": "服务",
     "resources": "资讯",
-    "rights": "© {year} NEXORA. All rights reserved.",
+    "rights": "© {year} NEXORA GLOBAL AGENCY（넥소라）. All rights reserved.",
     "ceo": "代表",
     "bizRegNo": "营业执照号码",
     "mailOrderNo": "通信销售业申报号",
     "address": "地址",
-    "phone": "电话"
+    "phone": "电话",
+    "bizLine": "韩中B2B商务专业代理机构与平台",
+    "slogan": "寻找企业，连接交易，管理业务。",
+    "samples": "成果样本",
+    "notices": "公告",
+    "brochure": "公司介绍PDF",
+    "priceList": "服务价目表PDF",
+    "expo": "展会参展企业咨询",
+    "wechat": "微信",
+    "kakao": "KakaoTalk咨询"
   },
   "legal": {
     "draftNotice": "本文件为草稿，正式运营前需经法律审核。"
@@ -544,9 +610,10 @@
     "passwordRule": "密码需至少8位，并包含字母和数字。",
     "passwordMismatch": "两次输入的密码不一致。",
     "agree": "需要同意。",
-    "fileType": "不支持的文件格式。",
-    "fileSize": "文件需小于10MB。",
-    "fileCount": "附件最多5个。"
+    "fileType": "仅支持图片、PDF、Word、Excel、PowerPoint和HWP文件。",
+    "fileSize": "附件合计不能超过4MB。",
+    "fileCount": "附件最多5个。",
+    "contact": "请填写电话或邮箱中的一项。"
   },
   "checkout": {
     "title": "支付",
@@ -668,7 +735,7 @@
     "companies": "企业搜索",
     "keywords": "主要产品",
     "statCompanies": "入驻企业",
-    "statVerified": "认证企业",
+    "statVerified": "已核实企业",
     "statRegions": "主要地区",
     "count": "{n}家",
     "preparing": "筹备中",
@@ -706,5 +773,104 @@
     "note": "发送的内容会直接转到负责人收件箱。请勿填写联系方式或支付信息等敏感信息。",
     "waiting": "负责人确认后会在此处回复。",
     "noReplies": "暂无回复。"
+  },
+  "about": {
+    "brand": "NEXORA",
+    "navLabel": "公司介绍",
+    "tabs": {
+      "intro": "NEXORA介绍",
+      "ceo": "负责人介绍",
+      "vision": "事业愿景",
+      "strengths": "公司优势",
+      "network": "合作网络"
+    },
+    "heroTitle": "寻找企业，连接交易，管理业务。",
+    "nameTitle": "由 Nexus 与 Aura 组成的名字",
+    "nameDesc": "NEXORA由意为“连接”的Nexus与意为“独特气质”的Aura组合而成，寓意连接韩中企业，并为这份关系增添信任。",
+    "nexus": {
+      "word": "Nexus",
+      "mean": "连接、枢纽",
+      "desc": "将韩国企业与中国企业、信息与交易连接在一起。"
+    },
+    "aura": {
+      "word": "Aura",
+      "mean": "独特气质",
+      "desc": "以经过核实的事实和透明的流程，建立值得信赖的形象。"
+    },
+    "purpose": "成立目的",
+    "role": "韩中商务代理机构的角色",
+    "more": "了解更多",
+    "brochure": "公司介绍PDF",
+    "values": "核心价值",
+    "career": "主要经历",
+    "expertise": "专业领域",
+    "partnerCta": "合作咨询",
+    "pendingCeo": "负责人介绍正在准备中，将在登记经核实的信息后公开。",
+    "pendingNetwork": "合作网络信息正在准备中，仅公开已确认实际合作的机构。",
+    "desc": {
+      "ceo": "介绍NEXORA负责人的经历与专业领域。",
+      "vision": "NEXORA希望打造的韩中商务环境与坚持的价值。",
+      "strengths": "委托对华业务时选择NEXORA的理由。",
+      "network": "介绍在中国当地共同合作的网络。"
+    }
+  },
+  "notices": {
+    "brand": "NEXORA",
+    "title": "公告",
+    "desc": "发布NEXORA的服务通知与最新消息。",
+    "empty": "暂无公告。",
+    "faqLink": "查看常见问题",
+    "pinned": "置顶",
+    "back": "公告列表"
+  },
+  "industries": {
+    "brand": "NEXORA",
+    "title": "按行业搜索企业",
+    "desc": "选择感兴趣的行业，即可查看该领域的中国企业。",
+    "product": "产品行业",
+    "service": "服务及其他",
+    "count": "已登记企业{n}家",
+    "preparing": "准备中"
+  },
+  "solution": {
+    "recommended": "建议从以下服务开始",
+    "steps": "进行方式",
+    "others": "查看其他类型",
+    "seeSamples": "查看成果样本"
+  },
+  "channels": {
+    "kakao": "通过KakaoTalk咨询",
+    "wechat": "微信号",
+    "wechatQr": "微信二维码"
+  },
+  "expo": {
+    "brand": "NEXORA",
+    "title": "展会参展企业专属咨询",
+    "desc": "面向参加或参观韩中展会的企业的咨询窗口，从会前准备、现场翻译到会后跟进全程支持。",
+    "cta": "申请展会咨询",
+    "brochure": "公司介绍PDF",
+    "priceList": "价目表PDF",
+    "schedule": "查看展会日程",
+    "before": {
+      "title": "参展前",
+      "i1": "确认符合目的的展会与参展方式",
+      "i2": "预先筛选拟会面企业并预约",
+      "i3": "翻译中文公司介绍与提案资料"
+    },
+    "during": {
+      "title": "展会现场",
+      "i1": "展位洽谈翻译",
+      "i2": "记录洽谈内容与条件",
+      "i3": "向各企业索取样品与报价"
+    },
+    "after": {
+      "title": "参展后",
+      "i1": "核实所接触企业的登记信息",
+      "i2": "代理微信与邮件后续联络",
+      "i3": "协助报价对比与交易条件谈判"
+    },
+    "qrEyebrow": "NEXORA 现场咨询",
+    "qrTitle": "只需留下姓名与联系方式",
+    "qrDesc": "负责人确认后将为您介绍合适的服务。"
   }
 }

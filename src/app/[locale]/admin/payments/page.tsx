@@ -3,7 +3,7 @@ import { Link } from "@/i18n/routing";
 import { adminAdjustUsage, adminCancelPending, adminConfirmManual, adminRefund } from "@/app/actions/payment";
 import { db } from "@/lib/demo/store";
 import { getCurrentUser } from "@/lib/auth";
-import { isLivePaymentConfigured } from "@/lib/payments/provider";
+import { getProvider } from "@/lib/payments/provider";
 import { customerPaymentSummaries, refreshSubscription, remainingQuota, revenueSummary } from "@/lib/payments/service";
 import type { PaymentStatus } from "@/lib/types";
 import { formatDate, formatKRW, tr } from "@/lib/utils";
@@ -24,7 +24,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
   const owner = viewer?.role === "admin";
   const r = revenueSummary();
   const subs = d.subscriptions.map((s) => refreshSubscription(s));
-  const live = isLivePaymentConfigured();
+  const live = getProvider().live;
   const customers = customerPaymentSummaries();
   const kpis = !owner ? [
     { label: "결제 대기", value: `${r.pending}건` },

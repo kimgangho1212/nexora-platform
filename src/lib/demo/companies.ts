@@ -1,14 +1,14 @@
-import type { Company, CompanyType, Verification } from "../types";
+import type { Company, CompanyType } from "../types";
 import type { L10n } from "../utils";
 
 /**
  * 30 FICTIONAL demo companies. Names are invented and suffixed with "(DEMO)".
  * Registration details (credit code, capital, legal rep, website) are left null
- * on purpose so the UI shows "미확인" — we never fabricate real-looking records.
+ * on purpose so the UI shows "확인 필요" — we never fabricate real-looking records.
  */
 type Row = [
   string, string, string, string, L10n, string, CompanyType, [string, string][],
-  boolean | null, boolean | null, number | null, L10n | null, Verification, boolean,
+  boolean | null, boolean | null, number | null, L10n | null, string, boolean,
 ];
 
 const pcs: L10n = { ko: "개", zh: "件" };
@@ -82,7 +82,8 @@ export function buildDemoCompanies(): Company[] {
       moq,
       moqUnit: unit,
       exportable: type === "wholesale" ? null : true,
-      verification: ver,
+      // Fictional companies can never carry a verification mark, whatever the row says.
+      verification: "unverified",
       featured,
       isPublic: true,
       isDemo: true,
@@ -96,9 +97,9 @@ export function buildDemoCompanies(): Company[] {
       photos: [],
       source: "DEMO 데이터 (가상)",
       collectedAt: created,
-      verifiedAt: ver === "verified" ? updated : null,
-      verifiedBy: ver === "verified" ? "DEMO 관리자" : null,
-      lastCheckedAt: updated,
+      verifiedAt: null,
+      verifiedBy: null,
+      lastCheckedAt: null,
       createdAt: created,
       updatedAt: updated,
     };

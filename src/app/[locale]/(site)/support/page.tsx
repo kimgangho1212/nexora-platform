@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
+import { ContactChannels } from "@/components/ContactChannels";
 import { FaqList } from "@/components/Faq";
 import { faqs, settings } from "@/lib/repo";
 import { JsonLd, pageMeta } from "@/lib/seo";
@@ -26,10 +27,12 @@ export default async function SupportPage({ params }: { params: Promise<{ locale
         <FaqList items={items} />
         <aside className="card h-fit p-6">
           <h2 className="mb-3 font-bold">{t("contact")}</h2>
-          {s.email || s.phone ? (
-            <ul className="grid gap-1 text-[15px]">{s.email && <li>{s.email}</li>}{s.phone && <li>{s.phone}</li>}</ul>
+          {s.email || s.phone || s.kakaoUrl || s.wechatId ? (
+            <ContactChannels />
           ) : <p className="text-sm text-ink-muted">{t("contactEmpty")}</p>}
           <Link href="/consultation" className="btn-navy mt-5 w-full">{tc("freeConsult")}</Link>
+          <Link href="/notices" className="btn-outline mt-2 w-full">{t("notices")}</Link>
+          <Link href="/consultation?service=partnership" className="btn-outline mt-2 w-full">{t("partnership")}</Link>
         </aside>
       </div>
     </div>

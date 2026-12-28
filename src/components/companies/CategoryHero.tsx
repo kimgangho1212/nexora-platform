@@ -20,7 +20,7 @@ export async function CategoryHero({ cat, section, basePath, companies }: { cat:
     ? EDU_FIELDS.slice(0, 6).map((f) => ({ label: tr(f.name, locale), href: `${basePath}?category=${cat.slug}&field=${f.code}` }))
     : tr(cat.keywords, locale).split(/[,，]/).map((k) => k.trim()).filter(Boolean)
         .map((k) => ({ label: k, href: `${basePath}?category=${cat.slug}&q=${encodeURIComponent(k)}` }));
-  const verified = companies.filter((c) => c.verification === "verified").length;
+  const verified = companies.filter((c) => c.verification !== "unverified").length;
   const regionCount = new Map<string, number>();
   for (const c of companies) regionCount.set(c.regionCode, (regionCount.get(c.regionCode) ?? 0) + 1);
   const topRegions = [...regionCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2)

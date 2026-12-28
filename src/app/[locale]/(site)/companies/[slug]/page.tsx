@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMeta({
     locale,
     path: `/companies/${slug}`,
-    title: `${name} | NEXORA`,
+    title: `${name} | ${locale === "zh" ? "NEXORA" : "넥소라 NEXORA"}`,
     description: tr(c.intro, locale).slice(0, 150),
     noindex: c.isDemo, // demo records must never be indexed
   });
@@ -93,7 +93,9 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
           )}
           <div className="mt-6 flex flex-wrap gap-2">
             <FavoriteButton slug={c.slug} initial={!!user?.favorites.includes(c.slug)} />
-            <Link href={`/consultation?service=company-investigation&company=${c.slug}`} className="btn-navy">{tc("consult")}</Link>
+            <Link href={`/consultation?service=company-investigation&company=${c.slug}`} className="btn-navy">{td("requestInvestigation")}</Link>
+            <Link href={`/consultation?service=china-sourcing&company=${c.slug}`} className="btn-outline">{td("requestQuote")}</Link>
+            <Link href={`/consultation?service=company-contact&company=${c.slug}`} className="btn-outline">{td("requestContact")}</Link>
           </div>
         </div>
       </div>
@@ -107,7 +109,9 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
           <section className="card p-6">
             <h2 className="mb-2 text-lg font-bold">{td("registration")}</h2>
             {rows([
+              [td("nameKo"), c.nameKo],
               [td("nameZh"), c.nameZh],
+              [td("nameEn"), val(c.nameEn)],
               [td("creditCode"), val(c.creditCode)],
               [td("established"), val(formatDate(c.establishedAt, locale))],
               [td("capital"), val(c.registeredCapital)],
@@ -120,14 +124,17 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
             <h2 className="mb-2 text-lg font-bold">{td("production")}</h2>
             {rows([
               [t("industry"), tr(cat?.name, locale)],
+              [t("companyType"), t(`type.${c.type}`)],
               [t("mainProducts"), c.products.length ? c.products.map((p) => tr(p, locale)).join(", ") : val(null)],
               [td("capacity"), val(c.capacity ? tr(c.capacity, locale) : null)],
               // Logistics and education companies don't make products: skip the manufacturing rows.
               ...(isService ? [] : [
                 [td("moq"), c.moq !== null ? `${c.moq.toLocaleString()} ${c.moqUnit ? tr(c.moqUnit, locale) : ""}` : val(null)],
+                [td("sample"), yn(c.sampleAvailable ?? null)],
                 ["OEM", yn(c.oem)],
                 ["ODM", yn(c.odm)],
                 [t("exportable"), yn(c.exportable)],
+                [td("exportExperience"), val(c.exportExperience ? tr(c.exportExperience, locale) : null)],
               ] as [string, React.ReactNode][]),
               ...(c.categorySlug === "education" ? [
                 [tp("eduField"), val(tr(EDU_FIELDS.find((f) => f.code === c.eduField)?.name, locale) || null)],
@@ -135,12 +142,23 @@ export default async function CompanyDetail({ params }: { params: Promise<{ loca
               ] as [string, React.ReactNode][] : []),
               [td("certifications"), c.certifications.length ? c.certifications.join(", ") : val(null)],
             ])}
-            <h3 className="mb-3 mt-6 text-sm font-semibold text-ink-subtle">{td("photos")}</h3>
-            {c.photos.length ? (
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">{/* photos rendered via next/image when registered */}</div>
-            ) : (
-              <div className="flex h-28 items-center justify-center gap-2 rounded-lg border border-dashed border-line text-sm text-ink-subtle"><ImageOff className="h-4 w-4" aria-hidden />{U}</div>
-            )}
+            {([[td("photos"), c.photos], [td("productPhotos"), c.productPhotos ?? []]] as const).map(([label, list]) => (
+              <div key={label}>
+                <h3 className="mb-3 mt-6 text-sm font-semibold text-ink-subtle">{label}</h3>
+                {list.length ? (
+                  <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                    {list.map((src, i) => (
+                      <li key={src}><a href={src} target="_blank" rel="noopener" className="block overflow-hidden rounded-lg border border-line">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt={`${name} ${label} ${i + 1}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      </a></li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="flex h-28 items-center justify-center gap-2 rounded-lg border border-dashed border-line text-sm text-ink-subtle"><ImageOff className="h-4 w-4" aria-hidden />{U}</div>
+                )}
+              </div>
+            ))}
           </section>
           <section className="card p-6">
             <h2 className="mb-2 text-lg font-bold">{td("dataInfo")}</h2>

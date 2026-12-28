@@ -3,16 +3,17 @@ import { db } from "@/lib/demo/store";
 import { REGIONS } from "@/lib/demo/reference";
 import { categoryBySlug } from "@/lib/repo";
 import { deleteCompanies, deleteCompany, updateCompanyFlags } from "@/app/actions/admin";
+import type { CompanyVerification } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { BulkDeleteBar, BulkSelectProvider, RowCheckbox, SelectAllCheckbox } from "@/components/admin/BulkSelect";
 
-const VER = { verified: "검증 완료", pending: "검증 진행 중", unverified: "미검증" } as const;
+const VER: Record<CompanyVerification, string> = { unverified: "미검증", basic: "기본 정보 확인", detailed: "상세 조사 완료", onsite: "현장 실사 완료" };
 
-export default async function AdminCompanies({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string }> }) {
+export default async function AdminCompanies({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; kind?: string; ver?: string }> }) {
   const { locale } = await params;
-  const { q = "" } = await searchParams;
+  const { q = "", kind = "", ver = "" } = await searchParams;
   const needle = q.toLowerCase();
-  const list = db().companies.filter((c) => !needle || [c.nameKo, c.nameZh, c.nameEn, c.creditCode ?? ""].join(" ").toLowerCase().includes(needle));
+  const list = db().companies.filter((c) => (!kind || c.isDemo === (kind === "demo")) && (!ver || c.verification === ver)).filter((c) => !needle || [c.nameKo, c.nameZh, c.nameEn, c.creditCode ?? ""].join(" ").toLowerCase().includes(needle));
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -23,7 +24,7 @@ export default async function AdminCompanies({ params, searchParams }: { params:
           <a href="/api/admin/companies/export" download className="btn-outline btn-sm">CSV 내보내기</a>
         </div>
       </div>
-      <form role="search" className="flex gap-2"><input name="q" defaultValue={q} placeholder="기업명(한/중/영), 신용코드" className="input max-w-sm" /><button className="btn-navy btn-sm">검색</button></form>
+      <form role="search" className="flex flex-wrap gap-2"><input name="q" defaultValue={q} placeholder="기업명(한/중/영), 신용코드" className="input max-w-sm" /><select name="kind" defaultValue={kind} aria-label="데이터 구분" className="input w-auto"><option value="">전체 데이터</option><option value="real">실제 기업</option><option value="demo">데모 기업</option></select><select name="ver" defaultValue={ver} aria-label="검증 상태" className="input w-auto"><option value="">전체 검증 상태</option>{Object.entries(VER).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><button className="btn-navy btn-sm">검색</button></form>
       <BulkSelectProvider ids={list.map((c) => c.id)}>
       <BulkDeleteBar action={deleteCompanies} />
       <div className="card overflow-x-auto">
@@ -37,11 +38,11 @@ export default async function AdminCompanies({ params, searchParams }: { params:
                 <td className="px-4 py-3">{REGIONS.find((r) => r.code === c.regionCode)?.name.ko}<br /><span className="text-xs text-ink-subtle">{categoryBySlug(c.categorySlug)?.name.ko}</span></td>
                 <td className="px-4 py-3 text-xs">{c.source}<br /><span className="text-ink-subtle">{formatDate(c.collectedAt, locale)} · 검증 {formatDate(c.verifiedAt, locale) ?? "—"} {c.verifiedBy ?? ""}</span></td>
                 <td className="px-4 py-3">
-                  <form action={updateCompanyFlags} className="flex gap-1">
+                  {c.isDemo ? <span className="text-xs text-ink-subtle" title="가상 기업은 검증 상태를 바꿀 수 없습니다">미검증 (데모 고정)</span> : <form action={updateCompanyFlags} className="flex gap-1">
                     <input type="hidden" name="id" value={c.id} /><input type="hidden" name="op" value="verify" />
                     <select name="verification" defaultValue={c.verification} className="input min-h-[36px] w-auto py-0 text-xs">{Object.entries(VER).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
                     <button className="btn-outline btn-sm min-h-[36px] px-2 text-xs">변경</button>
-                  </form>
+                  </form>}
                 </td>
                 <td className="px-4 py-3"><form action={updateCompanyFlags}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="op" value="feature" /><button className={`btn-sm btn min-h-[32px] whitespace-nowrap border text-xs ${c.featured ? "border-gold bg-gold-soft text-gold-dark" : "border-line"}`} aria-pressed={c.featured}>{c.featured ? "추천 중" : "추천"}</button></form></td>
                 <td className="px-4 py-3"><form action={updateCompanyFlags}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="op" value="publish" /><button className="btn-sm btn min-h-[32px] border border-line text-xs">{c.isPublic ? "공개" : "비공개"}</button></form></td>

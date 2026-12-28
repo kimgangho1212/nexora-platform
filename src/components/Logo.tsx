@@ -46,12 +46,14 @@ type LogoProps = {
   layout?: "horizontal" | "stacked";
   /** Size the logo by height, e.g. "h-10". */
   className?: string;
+  /** Korean brand name shown beside the logo. */
+  name?: string;
 };
 
-export function Logo({ light = false, layout = "horizontal", className }: LogoProps) {
+export function Logo({ light = false, layout = "horizontal", className, name }: LogoProps) {
   const svg = cn("block w-auto", light ? "text-white" : "text-black", className ?? "h-10");
   return (
-    <Link href="/" aria-label="NEXORA home" className="inline-flex shrink-0 items-center">
+    <Link href="/" aria-label={name ? `NEXORA ${name} home` : "NEXORA home"} className="inline-flex shrink-0 items-center">
       {layout === "stacked" ? (
         <svg viewBox="186 281 652 463" fillRule="evenodd" aria-hidden className={svg}>
           <Symbol />
@@ -63,6 +65,7 @@ export function Logo({ light = false, layout = "horizontal", className }: LogoPr
           <g transform="translate(106 -692) scale(1.25)"><Wordmark light={light} /></g>
         </svg>
       )}
+      {name && <span lang="ko" className={cn("ml-2.5 border-l pl-2.5 text-[15px] font-extrabold leading-none tracking-tight sm:text-[18px]", light ? "border-white/20 text-white" : "border-line text-navy")}>{name}</span>}
     </Link>
   );
 }

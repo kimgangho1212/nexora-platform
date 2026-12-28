@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Plane } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { RATE_GROUPS } from "@/lib/rates";
+import { liveRateGroups } from "@/lib/rates-live";
 import { pageMeta } from "@/lib/seo";
 import { formatKRW, tr } from "@/lib/utils";
 
@@ -15,6 +15,8 @@ export default async function RatesPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("rates");
+  const tp = await getTranslations("pricing");
+  const groups = liveRateGroups();
   return (
     <div className="bg-surface pb-20">
       <div className="bg-navy-900 text-white">
@@ -23,7 +25,7 @@ export default async function RatesPage({ params }: { params: Promise<{ locale: 
           <h1 className="text-[30px] font-extrabold text-white md:text-[40px]">{t("title")}</h1>
           <p className="mt-3 max-w-2xl text-white/70">{t("desc")}</p>
           <nav aria-label={t("jump")} className="mt-7 flex flex-wrap gap-2">
-            {RATE_GROUPS.map((g) => (
+            {groups.map((g) => (
               <a key={g.id} href={`#${g.id}`} className="rounded-full border border-white/25 px-4 py-1.5 text-sm text-white/85 hover:border-gold hover:text-gold">{tr(g.title, locale)}</a>
             ))}
           </nav>
@@ -31,7 +33,7 @@ export default async function RatesPage({ params }: { params: Promise<{ locale: 
       </div>
 
       <div className="container grid gap-12 py-14">
-        {RATE_GROUPS.map((g) => (
+        {groups.map((g) => (
           <section key={g.id} id={g.id} className="min-w-0 scroll-mt-24" data-testid={`rate-group-${g.id}`}>
             <h2 className="text-2xl font-extrabold text-navy">{tr(g.title, locale)}</h2>
             <p className="mt-2 text-ink-muted">{tr(g.lead, locale)}</p>
@@ -57,8 +59,8 @@ export default async function RatesPage({ params }: { params: Promise<{ locale: 
                         )}
                       </th>
                       <td className="whitespace-nowrap px-3 py-4 text-right align-top md:px-5">
-                        <span className="font-bold text-navy">{formatKRW(it.price, locale)}</span>
-                        <span className="text-sm text-ink-subtle"> {t("from")}</span>
+                        <span className={it.price == null ? "font-bold text-gold-dark" : "font-bold text-navy"}>{it.price == null ? tp("customQuote") : formatKRW(it.price, locale)}</span>
+                        {it.price != null && it.from !== false && <span className="text-sm text-ink-subtle"> {t("from")}</span>}
                         <span className="block text-sm text-ink-subtle">{tr(it.unit, locale)}</span>
                       </td>
                       <td className="py-4 pl-1 pr-3 text-right align-top md:px-5">

@@ -1,13 +1,13 @@
 {
   "meta": {
-    "siteName": "NEXORA",
-    "defaultTitle": "NEXORA · 중국 비즈니스의 모든 것",
-    "defaultDescription": "중국 기업 검색, 기업 조사, 제품 소싱, OEM·ODM, 무역 대행까지. 한국 기업의 중국 비즈니스 파트너 NEXORA."
+    "siteName": "넥소라 NEXORA",
+    "defaultTitle": "넥소라 NEXORA | 한·중 B2B 비즈니스 전문 에이전시 & 플랫폼",
+    "defaultDescription": "넥소라는 중국 기업 발굴, 거래처 검증, 제품 소싱, OEM·ODM 제작, 비즈니스 커뮤니케이션과 생산관리를 지원하는 한·중 B2B 전문 에이전시이자 플랫폼입니다."
   },
   "common": {
     "demoBadge": "DEMO",
     "demoBanner": "현재 Demo Mode로 실행 중입니다. 표시되는 기업·전문가·상담 데이터는 모두 테스트용 가상 데이터입니다.",
-    "unknown": "미확인",
+    "unknown": "확인 필요",
     "yes": "가능",
     "no": "불가",
     "viewDetail": "상세보기",
@@ -54,12 +54,20 @@
     "admin": "관리자",
     "experts": "전문가",
     "pricing": "가격 안내",
-    "exhibitions": "중국 전시회",
+    "exhibitions": "전시회·박람회",
     "wholesale": "도매업체",
     "rates": "서비스 단가표",
     "megaFactories": "품목별 중국 제조 공장을 찾아보세요. OEM·ODM 가능 여부와 인증 상태를 함께 보여드립니다.",
     "megaWholesale": "소량 사입부터 대량 구매까지, 품목별 중국 도매업체를 모았습니다.",
-    "viewAll": "전체 보기"
+    "viewAll": "전체 보기",
+    "megaAbout": "기업을 찾고, 거래를 연결하고, 비즈니스를 관리합니다.",
+    "megaCompanies": "품목과 업종별로 중국 기업을 찾아보세요. OEM·ODM 가능 여부와 검증 상태를 함께 보여드립니다.",
+    "megaServices": "발굴부터 검증, 제작, 소통, 검품까지 필요한 업무만 골라 맡기세요.",
+    "megaPricing": "건별 이용과 구독 중에서 고르고, 범위가 큰 업무는 맞춤 견적을 받으세요.",
+    "megaInfo": "한국과 중국의 박람회 일정, 산업 동향과 실무 가이드를 모았습니다.",
+    "megaSupport": "궁금한 점을 확인하거나 상담을 신청하세요. 비회원도 신청할 수 있습니다.",
+    "byIndustry": "산업별 바로가기",
+    "freeConsult": "무료 상담 신청"
   },
   "bottomNav": {
     "home": "홈",
@@ -119,7 +127,7 @@
     },
     "faqTitle": "자주 묻는 질문",
     "ctaTitle1": "중국 비즈니스, 혼자 고민하지 마세요.",
-    "ctaTitle2": "NEXORA와 함께 시작하세요.",
+    "ctaTitle2": "넥소라와 함께 시작하세요.",
     "ctaDesc": "초기 상담은 무료입니다. 접수 후 담당자가 요구사항을 확인해 연락드립니다.",
     "slide2Eyebrow": "Sourcing · OEM · ODM",
     "slide2Title1": "중국 공장 발굴부터",
@@ -148,7 +156,10 @@
     "contactSub": "문의부터 비즈니스 매칭까지, 무엇이든 물어보세요.",
     "contactSupport": "고객센터",
     "floatConsult": "상담 신청",
-    "floatTop": "맨 위로"
+    "floatTop": "맨 위로",
+    "audienceTitle": "어떤 서비스가 필요하신가요?",
+    "audienceDesc": "우리 회사와 가까운 유형을 고르면 알맞은 서비스를 안내해 드립니다.",
+    "audienceCta": "맞는 서비스 보기"
   },
   "company": {
     "listTitle": "중국 기업 검색",
@@ -171,9 +182,10 @@
     "maxMoq": "MOQ 이하",
     "verification": "검증 상태",
     "verif": {
-      "verified": "검증 완료",
-      "pending": "검증 진행 중",
-      "unverified": "미검증"
+      "unverified": "미검증",
+      "basic": "기본 정보 확인",
+      "detailed": "상세 조사 완료",
+      "onsite": "현장 실사 완료"
     },
     "sort": "정렬",
     "sortBy": {
@@ -191,9 +203,9 @@
     "emptyCta": "맞춤 기업 발굴 신청",
     "detail": {
       "overview": "기업 개요",
-      "nameZh": "중국어 원문 기업명",
+      "nameZh": "중국어 기업명",
       "intro": "기업 소개",
-      "creditCode": "통일사회신용코드",
+      "creditCode": "사업자 등록번호 (통일사회신용코드)",
       "established": "설립일",
       "capital": "등록자본금",
       "legalRep": "법정대표인",
@@ -203,20 +215,25 @@
       "photos": "공장 사진",
       "website": "홈페이지",
       "source": "데이터 출처",
-      "lastChecked": "마지막 확인 날짜",
+      "lastChecked": "최근 정보 확인 날짜",
       "registration": "등록 정보",
       "production": "생산 정보",
       "dataInfo": "데이터 정보",
       "actions": "이 기업에 대해",
-      "requestInvestigation": "기업 조사 신청",
+      "requestInvestigation": "기업 조사 요청",
       "requestAudit": "공장 실사 신청",
-      "requestQuote": "견적 요청",
-      "requestContact": "기업 연락 대행 신청",
+      "requestQuote": "견적 문의",
+      "requestContact": "기업 연락 대행",
       "requestEdit": "정보 수정 요청",
       "report": "잘못된 정보 신고",
       "similar": "같은 업종의 다른 기업",
-      "disclaimer": "표시된 정보는 확인일 기준이며 변경될 수 있습니다. '미확인' 항목은 NEXORA가 확인하지 않은 정보입니다. 검증 표시는 거래 결과를 보증하지 않습니다.",
-      "demoNotice": "이 기업은 화면 기능 확인용 가상 데이터입니다. 실제 기업이 아닙니다."
+      "disclaimer": "표시된 정보는 확인일 기준이며 변경될 수 있습니다. '확인 필요' 항목은 NEXORA가 확인하지 않은 정보입니다. 검증 표시는 거래 결과를 보증하지 않습니다.",
+      "demoNotice": "이 기업은 화면 기능 확인용 가상 데이터입니다. 실제 기업이 아닙니다.",
+      "nameKo": "한국어 기업명",
+      "nameEn": "영문 기업명",
+      "sample": "샘플 제작",
+      "exportExperience": "수출 경험",
+      "productPhotos": "제품 사진"
     },
     "viewGrid": "카드형 보기",
     "viewList": "목록형 보기",
@@ -233,15 +250,19 @@
     "relatedPosts": "관련 가이드",
     "apply": "이 서비스 상담 신청",
     "seePricing": "전체 가격 보기",
-    "breadcrumbServices": "서비스"
+    "breadcrumbServices": "서비스",
+    "brand": "넥소라 NEXORA",
+    "indexDesc": "중국 거래의 단계마다 필요한 업무를 골라 맡기세요. 어떤 서비스가 맞는지 모르겠다면 기업 유형에서 찾아보세요.",
+    "audienceTitle": "어떤 서비스가 필요하신가요?",
+    "moreServices": "세부 전문 서비스"
   },
   "pricing": {
-    "title": "가격 및 구독 안내",
-    "desc": "건별 서비스와 월간 구독 중 필요에 맞게 선택하세요.",
-    "oneOff": "건별 서비스",
+    "title": "이용요금 안내",
+    "desc": "한 번만 필요한 업무는 건별로, 매달 반복되는 업무는 구독으로 이용하세요.",
+    "oneOff": "건별 이용요금",
     "from": "부터",
     "customQuote": "별도 견적",
-    "monthly": "월간 구독",
+    "monthly": "월간 구독 서비스",
     "perMonth": "/월",
     "free": "0원",
     "vatNote": "표시 가격은 부가세 별도입니다.",
@@ -253,22 +274,51 @@
     "paymentNotice": "PG사 계약 전에는 테스트 결제로만 진행되며, 실제 결제가 이루어지지 않습니다.",
     "buy": "결제하기",
     "yearly": "연간 결제 시 2개월 할인",
-    "ratesLink": "출장·미팅 포함 전체 단가표 보기"
+    "ratesLink": "출장·미팅 포함 전체 단가표 보기",
+    "brand": "넥소라 NEXORA",
+    "jump": "요금 바로가기",
+    "oneOffDesc": "필요한 업무만 골라 맡기는 방식입니다.",
+    "oneOffNote": "‘부터’로 표시된 금액은 기본 범위 기준이며, 범위가 넓어지면 사전에 견적을 드리고 승인 후 진행합니다.",
+    "monthlyDesc": "매달 정해진 횟수의 기본 기업 조사와 지원 업무를 이용합니다.",
+    "apply": "신청하기",
+    "termsTitle": "요금제별 이용 조건",
+    "terms": {
+      "quota": "이용 횟수",
+      "scope": "업무 범위",
+      "support": "지원 시간",
+      "extra": "별도 비용",
+      "overage": "초과 업무",
+      "vat": "부가세"
+    },
+    "quotaValue": "기본 기업 조사 월 {n}건",
+    "tbd": "협의 후 확정",
+    "vatIncluded": "포함",
+    "vatExcluded": "별도 (10%)",
+    "extraInvestigation": "월 이용 횟수를 넘긴 기본 기업 조사는 건당 {price}(부가세 별도)입니다.",
+    "yearlyTitle": "연간 구독 서비스",
+    "yearlyDesc": "12개월을 이용하고 {months}개월분만 결제합니다.",
+    "perYear": "/년",
+    "yearlyCompare": "월간으로 12개월 이용하면 {price}",
+    "subscribeYearly": "연간 구독 신청",
+    "customTitle": "맞춤형 견적",
+    "customDesc": "문서 번역, 중국 출장 동행, 공장 실사와 검품, 무역·수입 업무는 분량과 지역, 일정에 따라 비용이 달라집니다. 필요한 내용을 남겨 주시면 업무 범위와 견적을 먼저 안내해 드립니다.",
+    "customCta": "맞춤 견적 요청하기",
+    "priceListPdf": "단가표 PDF"
   },
   "consult": {
     "title": "상담 신청",
     "desc": "비회원도 신청할 수 있습니다. 접수 후 접수번호가 발급됩니다.",
-    "name": "이름",
+    "name": "담당자 이름",
     "company": "회사명",
     "phone": "연락처",
     "email": "이메일",
     "service": "관심 서비스",
     "budget": "예상 예산",
     "schedule": "희망 일정",
-    "message": "상담 내용",
+    "message": "상세 요청사항",
     "messagePlaceholder": "필요한 제품, 수량, 조건 등을 자유롭게 적어주세요.",
     "attachments": "첨부파일",
-    "attachHelp": "이미지(JPG, PNG, WEBP) 또는 PDF, 파일당 10MB, 최대 5개",
+    "attachHelp": "이미지, PDF, Word, Excel, PowerPoint, 한글 문서. 최대 5개, 합계 4MB. 담당자만 열어볼 수 있습니다.",
     "privacy": "개인정보 수집 및 이용에 동의합니다. (필수)",
     "privacyDetail": "수집 항목: 이름, 연락처, 이메일, 회사명 / 목적: 상담 응대 / 보유 기간: 상담 종료 후 1년",
     "submit": "상담 신청하기",
@@ -293,18 +343,22 @@
     },
     "services": {
       "general": "일반 상담",
-      "company-investigation": "중국 기업 조사",
-      "china-factory": "중국 공장 발굴",
+      "company-investigation": "중국 기업 조사 및 검증",
+      "china-factory": "중국 기업 및 공장 발굴",
       "china-sourcing": "중국 제품 소싱",
       "china-oem": "OEM·ODM 제작",
-      "china-trade": "무역·수입 대행",
-      "factory-inspection": "공장 실사 및 검수",
+      "china-trade": "무역·수입 업무 지원",
+      "factory-inspection": "공장 실사 및 검품",
       "subscription": "기업 구독",
       "matching": "비즈니스 매칭",
       "custom-discovery": "맞춤 기업 발굴",
       "company-contact": "기업 연락 대행",
       "info-correction": "정보 수정 요청",
-      "info-report": "잘못된 정보 신고"
+      "info-report": "잘못된 정보 신고",
+      "business-communication": "비즈니스 커뮤니케이션 대행",
+      "business-trip": "중국 출장 및 미팅 지원",
+      "partnership": "제휴 문의",
+      "expo": "박람회 참가기업 상담"
     },
     "extra": {
       "title": "서비스별 추가 정보",
@@ -333,7 +387,8 @@
     "useQuota": "구독 기본 조사 이용권 1회 사용 (이번 달 남은 횟수 {n}회)",
     "quotaHint": "기업 조사 신청 시 구독 이용 횟수가 차감됩니다.",
     "noQuota": "이번 달 구독 이용 횟수를 모두 사용했습니다. 추가 조사는 건당 결제로 이용하세요.",
-    "quotaUsed": "구독 이용권 1회가 차감되었습니다."
+    "quotaUsed": "구독 이용권 1회가 차감되었습니다.",
+    "contactHelp": "연락처와 이메일 중 하나만 적어도 됩니다."
   },
   "auth": {
     "loginTitle": "로그인",
@@ -495,7 +550,9 @@
     "title": "고객센터",
     "desc": "자주 묻는 질문을 확인하거나 상담을 신청하세요.",
     "contact": "문의 채널",
-    "contactEmpty": "연락처 정보는 관리자 설정에서 등록 후 표시됩니다."
+    "contactEmpty": "상담 신청을 남겨 주시면 담당자가 연락드립니다.",
+    "notices": "공지사항",
+    "partnership": "제휴 문의"
   },
   "footer": {
     "about": "회사소개",
@@ -508,12 +565,21 @@
     "bizInfoEmpty": "사업자 정보는 관리자 설정에서 등록 후 표시됩니다.",
     "services": "서비스",
     "resources": "정보",
-    "rights": "© {year} NEXORA. All rights reserved.",
+    "rights": "© {year} NEXORA GLOBAL AGENCY (넥소라). All rights reserved.",
     "ceo": "대표",
     "bizRegNo": "사업자등록번호",
     "mailOrderNo": "통신판매업 신고번호",
     "address": "주소",
-    "phone": "전화"
+    "phone": "전화",
+    "bizLine": "한·중 B2B 비즈니스 전문 에이전시 & 플랫폼",
+    "slogan": "기업을 찾고, 거래를 연결하고, 비즈니스를 관리합니다.",
+    "samples": "결과물 샘플",
+    "notices": "공지사항",
+    "brochure": "회사소개서 PDF",
+    "priceList": "서비스 단가표 PDF",
+    "expo": "박람회 참가기업 상담",
+    "wechat": "위챗",
+    "kakao": "카카오톡 상담"
   },
   "legal": {
     "draftNotice": "본 문서는 초안이며, 실제 운영 전 법률 검토가 필요합니다."
@@ -544,9 +610,10 @@
     "passwordRule": "비밀번호는 8자 이상, 영문과 숫자를 포함해야 합니다.",
     "passwordMismatch": "비밀번호가 일치하지 않습니다.",
     "agree": "동의가 필요합니다.",
-    "fileType": "허용되지 않는 파일 형식입니다.",
-    "fileSize": "파일은 10MB 이하만 가능합니다.",
-    "fileCount": "첨부파일은 최대 5개까지 가능합니다."
+    "fileType": "이미지, PDF, Word, Excel, PowerPoint, 한글 문서만 올릴 수 있습니다.",
+    "fileSize": "첨부파일은 모두 합쳐 4MB까지 올릴 수 있습니다.",
+    "fileCount": "첨부파일은 최대 5개까지 가능합니다.",
+    "contact": "연락처나 이메일 중 하나를 입력해 주세요."
   },
   "checkout": {
     "title": "결제하기",
@@ -668,7 +735,7 @@
     "companies": "기업 검색",
     "keywords": "주요 품목",
     "statCompanies": "등록 업체",
-    "statVerified": "인증 업체",
+    "statVerified": "정보 확인 기업",
     "statRegions": "주요 지역",
     "count": "{n}곳",
     "preparing": "준비 중",
@@ -706,5 +773,104 @@
     "note": "보낸 내용은 담당자 문의함으로 바로 전달됩니다. 연락처나 결제 정보 같은 민감한 정보는 쓰지 마세요.",
     "waiting": "담당자가 확인 후 이곳에 답장을 남겨요.",
     "noReplies": "아직 답장이 없어요."
+  },
+  "about": {
+    "brand": "넥소라 NEXORA",
+    "navLabel": "회사소개",
+    "tabs": {
+      "intro": "NEXORA 소개",
+      "ceo": "대표자 소개",
+      "vision": "사업 비전",
+      "strengths": "회사 경쟁력",
+      "network": "협력 네트워크"
+    },
+    "heroTitle": "기업을 찾고, 거래를 연결하고, 비즈니스를 관리합니다.",
+    "nameTitle": "Nexus와 Aura, 두 단어로 만든 이름",
+    "nameDesc": "NEXORA(넥소라)는 연결을 뜻하는 Nexus와 고유한 분위기를 뜻하는 Aura를 합친 이름입니다. 한국과 중국의 기업을 잇고, 그 관계에 신뢰를 더하겠다는 뜻을 담았습니다.",
+    "nexus": {
+      "word": "Nexus",
+      "mean": "연결, 중심점",
+      "desc": "한국 기업과 중국 기업, 정보와 거래를 하나로 잇습니다."
+    },
+    "aura": {
+      "word": "Aura",
+      "mean": "고유한 분위기",
+      "desc": "확인된 사실과 투명한 과정으로 믿을 수 있는 인상을 만듭니다."
+    },
+    "purpose": "설립 목적",
+    "role": "한·중 비즈니스 에이전시의 역할",
+    "more": "더 알아보기",
+    "brochure": "회사소개서 PDF",
+    "values": "핵심 가치",
+    "career": "주요 경력",
+    "expertise": "전문 분야",
+    "partnerCta": "제휴 문의하기",
+    "pendingCeo": "대표자 소개를 준비하고 있습니다. 확인된 정보만 등록한 뒤 공개합니다.",
+    "pendingNetwork": "협력 네트워크 정보를 준비하고 있습니다. 실제 협력이 확인된 곳만 공개합니다.",
+    "desc": {
+      "ceo": "넥소라를 이끄는 사람의 경력과 전문 분야를 소개합니다.",
+      "vision": "넥소라가 만들고 싶은 한·중 비즈니스 환경과 지키는 가치입니다.",
+      "strengths": "중국 거래를 맡길 때 넥소라를 선택하는 이유입니다.",
+      "network": "중국 현지에서 함께 일하는 협력 네트워크를 소개합니다."
+    }
+  },
+  "notices": {
+    "brand": "넥소라 NEXORA",
+    "title": "공지사항",
+    "desc": "넥소라의 서비스 안내와 새 소식을 알려드립니다.",
+    "empty": "등록된 공지사항이 없습니다.",
+    "faqLink": "자주 묻는 질문 보기",
+    "pinned": "고정",
+    "back": "공지사항 목록"
+  },
+  "industries": {
+    "brand": "넥소라 NEXORA",
+    "title": "산업별 기업 검색",
+    "desc": "관심 산업을 고르면 그 분야의 중국 기업을 볼 수 있습니다.",
+    "product": "제품 산업",
+    "service": "서비스와 기타",
+    "count": "등록 기업 {n}곳",
+    "preparing": "등록 준비 중"
+  },
+  "solution": {
+    "recommended": "이 서비스부터 시작해 보세요",
+    "steps": "이렇게 진행합니다",
+    "others": "다른 유형 보기",
+    "seeSamples": "결과물 샘플 보기"
+  },
+  "channels": {
+    "kakao": "카카오톡으로 상담하기",
+    "wechat": "위챗 ID",
+    "wechatQr": "위챗 QR 코드"
+  },
+  "expo": {
+    "brand": "넥소라 NEXORA",
+    "title": "박람회 참가기업 전용 상담",
+    "desc": "한국과 중국의 박람회에 참가하거나 참관하는 기업을 위한 상담 창구입니다. 참가 전 준비부터 현장 통역, 참가 후 연락까지 지원합니다.",
+    "cta": "박람회 상담 신청",
+    "brochure": "회사소개서 PDF",
+    "priceList": "서비스 단가표 PDF",
+    "schedule": "박람회 일정 보기",
+    "before": {
+      "title": "참가 전",
+      "i1": "목적에 맞는 박람회와 참가 방법 확인",
+      "i2": "만날 업체 사전 선별과 약속 잡기",
+      "i3": "중국어 회사 소개와 제안 자료 번역"
+    },
+    "during": {
+      "title": "박람회 현장",
+      "i1": "부스 상담 통역",
+      "i2": "상담 내용과 조건 기록",
+      "i3": "업체별 샘플과 견적 요청"
+    },
+    "after": {
+      "title": "참가 후",
+      "i1": "만난 업체의 등록 정보 확인",
+      "i2": "위챗과 이메일 후속 연락 대행",
+      "i3": "견적 비교와 거래 조건 협의 지원"
+    },
+    "qrEyebrow": "넥소라 NEXORA 현장 상담",
+    "qrTitle": "이름과 연락처만 남겨 주세요",
+    "qrDesc": "담당자가 확인하고 필요한 서비스를 안내해 드립니다."
   }
 }

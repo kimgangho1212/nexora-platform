@@ -6,9 +6,10 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
 import { audit, db, save } from "@/lib/demo/store";
 import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
-import { CONSULTATION_STATUSES, type Company, type ConsultationStatus, type Exhibition } from "@/lib/types";
+import { COMPANY_VERIFICATIONS, CONSULTATION_STATUSES, DEAL_STAGES, type Company, type CompanyVerification, type DealStage, type ConsultationStatus, type Exhibition } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { slugify } from "@/lib/utils";
+import { IMAGE_PATH_RE } from "@/lib/site/validate";
 import { removeLogo, saveLogo } from "@/lib/company-logo";
 
 /** Every admin action re-checks the role server-side. Client-provided roles are never trusted. */
@@ -48,6 +49,14 @@ export async function updateConsultation(fd: FormData) {
   }
   c.assignee = assignee || null;
   c.internalMemo = memo || null;
+  const stage = String(fd.get("dealStage") ?? "") as DealStage;
+  if (DEAL_STAGES.includes(stage)) {
+    const contractDate = String(fd.get("contractDate") ?? "").trim();
+    const next = { stage, contractDate: /^\d{4}-\d{2}-\d{2}$/.test(contractDate) ? contractDate : null, note: String(fd.get("dealNote") ?? "").trim().slice(0, 1000) || null };
+    if (stage !== "none" || c.deal) {
+      if (next.stage !== c.deal?.stage || next.contractDate !== c.deal?.contractDate || next.note !== c.deal?.note) c.deal = { ...next, updatedAt: now, updatedBy: admin.name };
+    }
+  }
   c.updatedAt = now;
   done(admin.email, "consultation.update", c.ticket);
 }
@@ -72,6 +81,14 @@ export async function updateMember(fd: FormData) {
 }
 
 // ───────── Companies ─────────
+const photoList = z.string().optional().default("[]").transform((v, ctx) => {
+  try {
+    const list = JSON.parse(v || "[]");
+    if (Array.isArray(list) && list.length <= 12 && list.every((x) => typeof x === "string" && IMAGE_PATH_RE.test(x))) return list as string[];
+  } catch { /* fall through */ }
+  ctx.addIssue({ code: "custom", message: "사진 경로를 확인하세요" });
+  return z.NEVER;
+});
 const CompanySchema = z.object({
   nameKo: z.string().trim().min(1).max(120),
   nameZh: z.string().trim().min(1).max(120),
@@ -93,11 +110,34 @@ const CompanySchema = z.object({
   establishedAt: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).optional().default(""),
   registeredCapital: z.string().trim().max(100).optional().default(""),
   legalRepresentative: z.string().trim().max(100).optional().default(""),
+  sampleAvailable: z.enum(["", "true", "false"]).optional().default(""),
+  cityKo: z.string().trim().max(80).optional().default(""),
+  cityZh: z.string().trim().max(80).optional().default(""),
+  moqUnitKo: z.string().trim().max(20).optional().default(""),
+  moqUnitZh: z.string().trim().max(20).optional().default(""),
+  capacityKo: z.string().trim().max(300).optional().default(""),
+  capacityZh: z.string().trim().max(300).optional().default(""),
+  exportKo: z.string().trim().max(300).optional().default(""),
+  exportZh: z.string().trim().max(300).optional().default(""),
+  certifications: z.string().trim().max(300).optional().default(""),
+  lastCheckedAt: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).refine((v) => !v || v <= new Date(Date.now() + 86400000).toISOString().slice(0, 10), "미래 날짜는 넣을 수 없습니다").optional().default(""),
+  photos: photoList,
+  productPhotos: photoList,
   eduField: z.string().refine((v) => v === "" || EDU_FIELDS.some((f) => f.code === v), "eduField").optional().default(""),
   eduArea: z.string().refine((v) => v === "" || EDU_AREAS.some((a) => a.code === v), "eduArea").optional().default(""),
 });
 
 const tri = (v: string) => (v === "" ? null : v === "true");
+const pair = (ko: string, zh: string) => (ko || zh ? { ko: ko || zh, zh: zh || ko } : null);
+/** Fields shared by create and edit. Empty means "not checked" and is shown as 확인 필요. */
+function extraFields(v: z.infer<typeof CompanySchema>) {
+  return {
+    sampleAvailable: tri(v.sampleAvailable), city: pair(v.cityKo, v.cityZh), moqUnit: pair(v.moqUnitKo, v.moqUnitZh),
+    capacity: pair(v.capacityKo, v.capacityZh), exportExperience: pair(v.exportKo, v.exportZh),
+    certifications: v.certifications.split(/[,，、]/).map((s) => s.trim()).filter(Boolean).slice(0, 20),
+    lastCheckedAt: v.lastCheckedAt || null, photos: v.photos, productPhotos: v.productPhotos,
+  };
+}
 
 const LOGO_ERRORS = { tooLarge: "로고 파일은 2MB 이하만 올릴 수 있습니다.", type: "로고는 PNG, JPG, WEBP 이미지만 올릴 수 있습니다." } as const;
 
@@ -118,15 +158,15 @@ function buildCompany(v: z.infer<typeof CompanySchema>): Company {
   while (db().companies.some((c) => c.slug === slug)) slug = `${base}-${n++}`;
   const products = v.products.split(/[,，、]/).map((s) => s.trim()).filter(Boolean).map((p) => ({ ko: p, zh: p }));
   return {
-    id: randomUUID(), slug, nameKo: v.nameKo, nameZh: v.nameZh, nameEn: v.nameEn, regionCode: v.regionCode, city: null,
+    id: randomUUID(), slug, nameKo: v.nameKo, nameZh: v.nameZh, nameEn: v.nameEn, regionCode: v.regionCode,
     categorySlug: v.categorySlug, type: v.type, products, eduField: v.eduField || null, eduArea: v.eduArea || null,
     intro: v.introKo || v.introZh ? { ko: v.introKo || v.introZh, zh: v.introZh || v.introKo } : null,
-    oem: tri(v.oem), odm: tri(v.odm), moq: v.moq ? Number(v.moq) : null, moqUnit: null, exportable: tri(v.exportable),
+    oem: tri(v.oem), odm: tri(v.odm), moq: v.moq ? Number(v.moq) : null, exportable: tri(v.exportable),
     verification: "unverified", featured: false, isPublic: v.isPublic === "true", isDemo: false,
     creditCode: v.creditCode || null, establishedAt: v.establishedAt || null, registeredCapital: v.registeredCapital || null,
-    legalRepresentative: v.legalRepresentative || null, capacity: null,
-    certifications: [], website: v.website || null, photos: [], source: v.source, collectedAt: now, verifiedAt: null, verifiedBy: null,
-    lastCheckedAt: null, createdAt: now, updatedAt: now,
+    legalRepresentative: v.legalRepresentative || null,
+    website: v.website || null, source: v.source, collectedAt: now, verifiedAt: null, verifiedBy: null,
+    ...extraFields(v), createdAt: now, updatedAt: now,
   };
 }
 
@@ -181,6 +221,7 @@ export async function updateCompany(_: { ok: boolean; error?: string; slug?: str
     oem: tri(v.oem), odm: tri(v.odm), exportable: tri(v.exportable), moq: v.moq ? Number(v.moq) : null,
     creditCode: v.creditCode || null, website: v.website || null, source: v.source, isPublic: v.isPublic === "true",
     establishedAt: v.establishedAt || null, registeredCapital: v.registeredCapital || null, legalRepresentative: v.legalRepresentative || null,
+    ...extraFields(v),
     updatedAt: new Date().toISOString(),
   });
   done(admin.email, "company.update", c.slug);
@@ -197,12 +238,15 @@ export async function updateCompanyFlags(fd: FormData) {
   if (op === "feature") c.featured = !c.featured;
   if (op === "publish") c.isPublic = !c.isPublic;
   if (op === "verify") {
-    const v = String(fd.get("verification"));
-    if (v === "verified" || v === "pending" || v === "unverified") {
+    // Fictional companies can never carry a verification mark.
+    if (c.isDemo) return;
+    const v = String(fd.get("verification")) as CompanyVerification;
+    if (COMPANY_VERIFICATIONS.includes(v)) {
+      const checked = v !== "unverified";
       c.verification = v;
-      c.verifiedAt = v === "verified" ? now : null;
-      c.verifiedBy = v === "verified" ? admin.name : null;
-      c.lastCheckedAt = now;
+      c.verifiedAt = checked ? now : null;
+      c.verifiedBy = checked ? admin.name : null;
+      if (checked) c.lastCheckedAt = now;
     }
   }
   c.updatedAt = now;
@@ -252,7 +296,8 @@ export async function importCompanies(rows: ImportRow[]): Promise<{ results: Imp
     const parsed = CompanySchema.safeParse({
       nameKo: r.nameKo || r.nameZh, nameZh: r.nameZh, nameEn: r.nameEn ?? "", regionCode, categorySlug,
       type: typeMap[r.type ?? ""] ?? r.type ?? "manufacturer", products: r.products ?? "", introKo: r.introKo ?? "", introZh: r.introZh ?? "",
-      oem: yn(r.oem), odm: yn(r.odm), exportable: yn(r.exportable), moq: (r.moq ?? "").replace(/[^\d]/g, ""),
+      oem: yn(r.oem), odm: yn(r.odm), exportable: yn(r.exportable), moq: (r.moq ?? "").replace(/[^\d]/g, ""), sampleAvailable: yn(r.sampleAvailable),
+      capacityKo: (r.capacity ?? "").slice(0, 300), exportKo: (r.exportExperience ?? "").slice(0, 300), certifications: (r.certifications ?? "").slice(0, 300),
       creditCode: r.creditCode ?? "", website: r.website ?? "", source: r.source || "CSV upload", isPublic: r.isPublic === "false" ? "false" : "true",
     });
     if (!parsed.success) {
@@ -299,10 +344,12 @@ export async function savePost(fd: FormData) {
     slug, category, title: { ko: titleKo, zh: titleZh },
     excerpt: { ko: (bodyKo[0] ?? "").slice(0, 90), zh: (bodyZh[0] ?? bodyKo[0] ?? "").slice(0, 60) },
     body: { ko: bodyKo, zh: bodyZh.length ? bodyZh : bodyKo }, updatedAt: now,
+    // Once an admin writes the text it is real content, not a placeholder.
+    isDemo: false,
   };
   if (existing) Object.assign(existing, data);
   // New posts always start as draft; publishing is a separate, explicit step.
-  else db().posts.unshift({ ...data, status: "draft", publishedAt: null, isDemo: false });
+  else db().posts.unshift({ ...data, status: "draft", publishedAt: null });
   done(admin.email, existing ? "post.update" : "post.create", slug);
 }
 
@@ -356,6 +403,8 @@ export async function savePlan(fd: FormData) {
 const date = z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).optional().default("");
 const ExhibitionSchema = z.object({
   id: z.string().max(80).optional().default(""),
+  country: z.enum(["KR", "CN"]),
+  scheduleConfirmed: z.literal("on").optional(),
   nameKo: z.string().trim().min(2).max(160),
   nameZh: z.string().trim().max(160).optional().default(""),
   startDate: date,
@@ -381,9 +430,11 @@ export async function saveExhibition(_: { ok: boolean; error?: string }, fd: For
   if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${String(i.path[0])}: ${i.message}`).join(", ") };
   const v = parsed.data;
   if (v.startDate && v.endDate && v.endDate < v.startDate) return { ok: false, error: "endDate: 종료일이 시작일보다 빠릅니다." };
+  if (v.scheduleConfirmed && (!v.startDate || !v.website)) return { ok: false, error: "일정을 확정으로 표시하려면 시작일과 공식 홈페이지 주소가 필요합니다." };
   const industries = fd.getAll("industries").map(String).filter((s) => db().categories.some((c) => c.slug === s));
   const now = new Date().toISOString();
   const fields = {
+    country: v.country, scheduleStatus: v.scheduleConfirmed ? "confirmed" as const : "unconfirmed" as const,
     name: l10n(v.nameKo, v.nameZh)!, startDate: v.startDate || null, endDate: v.endDate || v.startDate || null,
     scheduleNote: l10n(v.noteKo, v.noteZh), city: l10n(v.cityKo, v.cityZh)!, venue: l10n(v.venueKo, v.venueZh),
     industries, organizer: v.organizer || null, website: v.website || null, guide: l10n(v.guideKo, v.guideZh),
@@ -392,7 +443,8 @@ export async function saveExhibition(_: { ok: boolean; error?: string }, fd: For
   const existing = v.id ? db().exhibitions.find((e) => e.id === v.id) : undefined;
   if (v.id && !existing) return { ok: false, error: "not found" };
   if (existing) {
-    Object.assign(existing, fields);
+    // A sample an admin confirmed against the official site becomes a real entry.
+    Object.assign(existing, fields, v.scheduleConfirmed ? { isDemo: false } : {});
     done(admin.email, "exhibition.update", existing.id);
   } else {
     const e: Exhibition = { id: randomUUID(), ...fields, isDemo: false, createdAt: now };
@@ -466,7 +518,8 @@ export async function deleteCategory(fd: FormData) {
 
 // ───────── Site structure: top menu buttons ─────────
 /** Only site-internal paths, so a menu button can never point visitors to another site. */
-const HREF_OK = /^\/[a-z0-9\-/?=&_.%]*$/i;
+const HREF_OK = /^\/[a-z0-9\-/?=&_.%]*(#[a-z0-9\-_]+)?$/i;
+const NAV_REF = /\s*\|\s*/;
 
 export async function saveNavItem(fd: FormData) {
   const admin = await requireAdmin();
@@ -479,7 +532,15 @@ export async function saveNavItem(fd: FormData) {
   const id = String(fd.get("id") || "");
   const items = db().navItems;
   const existing = items.find((n) => n.id === id);
-  if (existing) Object.assign(existing, { label, href, order, hidden, dropdown });
+  // Sub-menu: one "한국어 | 中文 | /address" per line. Lines with a wrong address are skipped.
+  const children = !fd.has("children") ? existing?.children : String(fd.get("children")).split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 15).flatMap((l, i) => {
+    const parts = l.split(NAV_REF);
+    const to = (parts.at(-1) ?? "").slice(0, 200);
+    if (parts.length < 2 || !parts[0] || !HREF_OK.test(to) || to.startsWith("//")) return [];
+    const ko = parts[0].slice(0, 30);
+    return [{ id: existing?.children?.find((c) => c.href === to && c.label.ko === ko)?.id ?? `${id || "nav"}-${i}-${randomUUID().slice(0, 6)}`, label: { ko, zh: (parts.length > 2 ? parts[1] : "").slice(0, 30) || ko }, href: to }];
+  });
+  if (existing) Object.assign(existing, { label, href, order, hidden, dropdown, children });
   else items.push({ id: randomUUID(), label, href, order: order || Math.max(0, ...items.map((n) => n.order)) + 1, hidden, dropdown });
   done(admin.email, existing ? "nav.update" : "nav.create", href);
   revalidatePath("/[locale]", "layout");
@@ -497,8 +558,8 @@ export async function deleteNavItem(fd: FormData) {
 
 export async function resetNavItems() {
   const admin = await requireAdmin();
-  const { DEFAULT_NAV } = await import("@/components/layout/nav");
-  db().navItems = DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } }));
+  const { cloneNav } = await import("@/components/layout/nav");
+  db().navItems = cloneNav();
   done(admin.email, "nav.reset", "default");
   revalidatePath("/[locale]", "layout");
 }

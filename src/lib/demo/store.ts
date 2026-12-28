@@ -2,15 +2,16 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import type { AuditLog, Category, NavItem, Company, Consultation, Exhibition, Faq, Payment, Plan, Post, SiteSettings, Subscription, User, Expert } from "../types";
+import type { AboutContent, AdminNotification, AuditLog, Category, NavItem, Company, CompanyVerification, Consultation, Exhibition, Faq, Notice, Payment, Plan, Post, QrCampaign, ServicePrice, SiteSettings, Subscription, User, Expert } from "../types";
 import { buildDemoCompanies } from "./companies";
-import { FAQS, PLANS, buildExperts, buildPosts } from "./content";
+import { DEFAULT_SERVICE_PRICES, FAQS, PLANS, buildExperts, buildPosts } from "./content";
+import { DEFAULT_ABOUT } from "./about";
 import { buildExhibitions } from "./exhibitions";
 import { hashPassword } from "../password";
 import type { MediaItem, SiteContent } from "../site/types";
 import { defaultSiteContent, normalizeSiteContent } from "../site/defaults";
 import { CATEGORIES } from "./reference";
-import { DEFAULT_NAV } from "@/components/layout/nav";
+import { cloneNav } from "@/components/layout/nav";
 
 /**
  * Demo Mode data store.
@@ -42,12 +43,22 @@ export interface DemoDB {
   removedCategories: string[];
   /** Bumped when the default top menu changes shape, so older stores pick up the new menu once. */
   navVersion?: number;
+  servicePrices: ServicePrice[];
+  about: AboutContent;
+  notices: Notice[];
+  qrCampaigns: QrCampaign[];
+  notifications: AdminNotification[];
 }
 
-/** 2 = 생산공장 / 도매업체 / 물류·유통업체 / 전시회 정보 / 중고차 / 교육회사 / 고객센터 (2026-12-12). */
-export const NAV_VERSION = 2;
+/** 3 = 회사소개 / 중국 기업 검색 / 비즈니스 서비스 / 이용요금 / 전시회·산업정보 / 고객센터, each with a sub-menu (2026-12-28). */
+export const NAV_VERSION = 3;
 
 const DB_VERSION = 1;
+const OLD_COMPANY_INTRO_KO = "NEXORA는 한국 기업의 중국 비즈니스를 돕는 B2B 플랫폼입니다. 중국 기업 검색, 기업 조사, 제품 소싱, OEM·ODM, 무역 대행을 한 곳에서 지원합니다.";
+const COMPANY_INTRO = {
+  ko: "넥소라(NEXORA)는 한·중 B2B 비즈니스 전문 에이전시 & 플랫폼입니다. 기업을 찾고, 거래를 연결하고, 비즈니스를 관리합니다.",
+  zh: "NEXORA（넥소라）是韩中B2B商务专业代理机构与平台。寻找企业，连接交易，管理业务。",
+};
 // On Vercel only /tmp is writable, and it is wiped when the server instance restarts.
 const FILE = process.env.VERCEL
   ? path.join("/tmp", "nexora-demo", "db.json")
@@ -68,6 +79,20 @@ function seedCategories(): Category[] {
 
 function demoStaff(now: string): User {
   return { id: "demo-user-staff", email: DEMO_ACCOUNTS.staff.email, passwordHash: hashPassword(DEMO_ACCOUNTS.staff.password), name: "DEMO 직원", phone: "010-0000-0003", country: "KR", role: "staff", companyName: "NEXORA", industry: null, bizRegNo: null, approval: "approved", emailVerified: true, suspended: false, favorites: [], isDemo: true, createdAt: now };
+}
+
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+/** Company verification used to be verified / pending / unverified. Fictional companies never carry a mark. */
+function upgradeCompany(c: Company) {
+  const old: Record<string, CompanyVerification> = { verified: "basic", pending: "unverified" };
+  c.verification = old[c.verification as string] ?? c.verification;
+  if (c.isDemo) {
+    c.verification = "unverified";
+    c.verifiedAt = null;
+    c.verifiedBy = null;
+    c.lastCheckedAt = null;
+  }
 }
 
 function seed(): DemoDB {
@@ -93,13 +118,13 @@ function seed(): DemoDB {
     consultations,
     posts: buildPosts(),
     exhibitions: buildExhibitions(),
-    faqs: FAQS,
-    plans: PLANS,
+    faqs: clone(FAQS),
+    plans: clone(PLANS),
     audit: [],
     settings: {
       companyIntro: {
-        ko: "NEXORA는 한국 기업의 중국 비즈니스를 돕는 B2B 플랫폼입니다. 중국 기업 검색, 기업 조사, 제품 소싱, OEM·ODM, 무역 대행을 한 곳에서 지원합니다.",
-        zh: "NEXORA是帮助韩国企业开展中国业务的B2B平台，一站式提供中国企业搜索、企业调查、产品采购、OEM·ODM及贸易代理服务。",
+        ko: COMPANY_INTRO.ko,
+        zh: COMPANY_INTRO.zh,
       },
       email: null,
       phone: null,
@@ -110,6 +135,11 @@ function seed(): DemoDB {
       naverVerification: process.env.NAVER_SITE_VERIFICATION || null,
       googleVerification: process.env.GOOGLE_SITE_VERIFICATION || null,
       demoDataEnabled: true,
+      operationMode: "demo",
+      exhibitionsPublic: false,
+      kakaoUrl: null,
+      wechatId: null,
+      wechatQr: null,
     },
     ticketSeq: 0,
     payments: [],
@@ -118,9 +148,14 @@ function seed(): DemoDB {
     siteContent: defaultSiteContent(),
     media: [],
     categories: seedCategories(),
-    navItems: DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } })),
+    navItems: cloneNav(),
     removedCategories: [],
     navVersion: NAV_VERSION,
+    servicePrices: clone(DEFAULT_SERVICE_PRICES),
+    about: clone(DEFAULT_ABOUT),
+    notices: [],
+    qrCampaigns: [],
+    notifications: [],
   };
 }
 
@@ -151,8 +186,27 @@ function load(): DemoDB {
           if (!x.keywords && c.keywords) x.keywords = { ...c.keywords };
         }
         if (!parsed.navItems || (parsed.navVersion ?? 1) < NAV_VERSION) {
-          parsed.navItems = DEFAULT_NAV.map((n) => ({ ...n, label: { ...n.label } }));
+          parsed.navItems = cloneNav();
           parsed.navVersion = NAV_VERSION;
+        }
+        // 2026-12-28: price list, company introduction, notices, QR codes, notifications and operation mode.
+        parsed.servicePrices ??= clone(DEFAULT_SERVICE_PRICES);
+        parsed.about = { ...clone(DEFAULT_ABOUT), ...parsed.about };
+        parsed.notices ??= [];
+        parsed.qrCampaigns ??= [];
+        parsed.notifications ??= [];
+        parsed.settings = { ...parsed.settings, operationMode: parsed.settings.operationMode ?? "demo", exhibitionsPublic: parsed.settings.exhibitionsPublic ?? false, kakaoUrl: parsed.settings.kakaoUrl ?? null, wechatId: parsed.settings.wechatId ?? null, wechatQr: parsed.settings.wechatQr ?? null };
+        if (parsed.settings.companyIntro.ko === OLD_COMPANY_INTRO_KO) parsed.settings.companyIntro = { ...COMPANY_INTRO };
+        parsed.companies.forEach(upgradeCompany);
+        for (const e of parsed.exhibitions) {
+          e.country ??= "CN";
+          // Older entries were saved without a check of the official dates.
+          e.scheduleStatus ??= "unconfirmed";
+        }
+        // Default FAQ answers that explained the old verification marks, unless an admin rewrote them.
+        for (const f of FAQS) {
+          const x = parsed.faqs.find((y) => y.id === f.id);
+          if (x && (x.q.ko.includes("'검증 완료' 표시는") || (x.id === "f3" && x.a.ko.includes("'미확인'으로")))) { x.q = { ...f.q }; x.a = { ...f.a }; }
         }
         // The demo staff account arrived with the customer inbox (2026-12-12).
         if (!parsed.users.some((u) => u.id === "demo-user-staff")) parsed.users.push(demoStaff(new Date().toISOString()));

@@ -7,7 +7,8 @@ import { Link } from "@/i18n/routing";
 import { submitConsultation, type ConsultState } from "@/app/actions/consultation";
 import { Field } from "./Field";
 
-const SERVICE_KEYS = ["general", "company-investigation", "china-factory", "china-sourcing", "china-oem", "china-trade", "factory-inspection", "subscription", "matching", "custom-discovery", "company-contact", "info-correction", "info-report"] as const;
+const SERVICE_KEYS = ["general", "china-factory", "china-sourcing", "china-oem", "company-investigation", "business-communication", "china-trade", "factory-inspection", "business-trip", "subscription", "expo", "partnership", "matching", "custom-discovery", "company-contact", "info-correction", "info-report"] as const;
+const MAX_TOTAL = 4 * 1024 * 1024;
 const INVESTIGATION = ["targetCompany", "targetCompanyZh", "link", "purpose", "items", "dueDate"];
 const SOURCING = ["productName", "productLink", "quantity", "targetPrice", "certification", "importCountry"];
 const OEM = ["productName", "spec", "quantity", "targetPrice", "logo", "packaging", "sample", "mold", "certification"];
@@ -21,13 +22,14 @@ function extraFor(service: string) {
   return [];
 }
 
-export function ConsultationForm({ defaults, quota = null }: { quota?: number | null; defaults: { service: string; companySlug?: string; companyName?: string; plan?: string; q?: string; name?: string; email?: string; phone?: string; company?: string } }) {
+export function ConsultationForm({ defaults, quota = null, channel = "web", campaign, compact = false }: { quota?: number | null; channel?: "web" | "expo" | "qr"; campaign?: string; /** Short form for QR visitors: no service-specific extras. */ compact?: boolean; defaults: { service: string; companySlug?: string; companyName?: string; plan?: string; q?: string; name?: string; email?: string; phone?: string; company?: string } }) {
   const t = useTranslations("consult");
   const tc = useTranslations("common");
   const tv = useTranslations("validation");
   const [state, action, pending] = useActionState<ConsultState, FormData>(submitConsultation, { ok: false });
   const [service, setService] = useState(SERVICE_KEYS.includes(defaults.service as never) ? defaults.service : "general");
-  const fe = state.fieldErrors ?? {};
+  const [fileError, setFileError] = useState<string | null>(null);
+  const fe: Record<string, string> = { ...state.fieldErrors, ...(fileError ? { attachments: fileError } : {}) };
 
   if (state.ok && state.ticket) {
     return (
@@ -43,7 +45,7 @@ export function ConsultationForm({ defaults, quota = null }: { quota?: number | 
     );
   }
 
-  const extras = extraFor(service);
+  const extras = compact ? [] : extraFor(service);
   const err = (k: string) => (fe[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {});
 
   return (
@@ -54,6 +56,8 @@ export function ConsultationForm({ defaults, quota = null }: { quota?: number | 
         <p className="rounded-lg bg-navy-50 px-4 py-3 text-sm text-navy">{t("relatedCompany")}: <strong>{defaults.companyName}</strong></p>
       )}
       <input type="hidden" name="company_slug" value={defaults.companySlug ?? ""} />
+      <input type="hidden" name="channel" value={channel} />
+      {campaign && <input type="hidden" name="campaign" value={campaign} />}
       {defaults.plan && <input type="hidden" name="x_plan" value={defaults.plan} />}
       {/* honeypot */}
       <div aria-hidden className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
@@ -61,11 +65,11 @@ export function ConsultationForm({ defaults, quota = null }: { quota?: number | 
       <div className="grid gap-5 md:grid-cols-2">
         <Field id="name" label={t("name")} required error={fe.name}><input id="name" name="name" className="input" autoComplete="name" defaultValue={defaults.name} required {...err("name")} /></Field>
         <Field id="company" label={t("company")}><input id="company" name="company" className="input" autoComplete="organization" defaultValue={defaults.company} /></Field>
-        <Field id="phone" label={t("phone")} required error={fe.phone}><input id="phone" name="phone" type="tel" className="input" autoComplete="tel" defaultValue={defaults.phone} required {...err("phone")} /></Field>
-        <Field id="email" label={t("email")} required error={fe.email}><input id="email" name="email" type="email" className="input" autoComplete="email" defaultValue={defaults.email} required {...err("email")} /></Field>
+        <Field id="phone" label={t("phone")} help={t("contactHelp")} error={fe.phone}><input id="phone" name="phone" type="tel" className="input" autoComplete="tel" defaultValue={defaults.phone} {...err("phone")} /></Field>
+        <Field id="email" label={t("email")} error={fe.email}><input id="email" name="email" type="email" className="input" autoComplete="email" defaultValue={defaults.email} {...err("email")} /></Field>
       </div>
       <div className="grid gap-5 md:grid-cols-3">
-        <Field id="service" label={t("service")} required error={fe.service}>
+        <Field id="service" label={t("service")} error={fe.service}>
           <select id="service" name="service" className="input" value={service} onChange={(e) => setService(e.target.value)}>
             {SERVICE_KEYS.map((k) => <option key={k} value={k}>{t(`services.${k}`)}</option>)}
           </select>
@@ -98,11 +102,11 @@ export function ConsultationForm({ defaults, quota = null }: { quota?: number | 
         </fieldset>
       )}
 
-      <Field id="message" label={t("message")} required error={fe.message}>
-        <textarea id="message" name="message" rows={6} className="input py-3" placeholder={t("messagePlaceholder")} required {...err("message")} />
+      <Field id="message" label={t("message")} error={fe.message}>
+        <textarea id="message" name="message" rows={compact ? 4 : 6} className="input py-3" placeholder={t("messagePlaceholder")} defaultValue={extras.includes("productName") ? undefined : defaults.q} {...err("message")} />
       </Field>
       <Field id="attachments" label={t("attachments")} help={t("attachHelp")} error={fe.attachments}>
-        <input id="attachments" name="attachments" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="block w-full text-sm file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-navy-50 file:px-4 file:font-semibold file:text-navy" />
+        <input id="attachments" name="attachments" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.pptx,.hwp,.hwpx" onChange={(e) => { const f = [...(e.target.files ?? [])]; setFileError(f.length > 5 ? "fileCount" : f.reduce((n, x) => n + x.size, 0) > MAX_TOTAL ? "fileSize" : null); }} className="block w-full text-sm file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-navy-50 file:px-4 file:font-semibold file:text-navy" />
       </Field>
       {quota != null && service === "company-investigation" && (
         <label className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary-soft px-4 py-3 text-[15px]">
@@ -117,7 +121,7 @@ export function ConsultationForm({ defaults, quota = null }: { quota?: number | 
         </label>
         {fe.privacy && <p id="privacy-error" role="alert" className="field-error">{tv("agree")}</p>}
       </div>
-      <button type="submit" disabled={pending} className="btn-navy min-h-[52px] text-base">{pending ? tc("submitting") : t("submit")}</button>
+      <button type="submit" disabled={pending || !!fileError} className="btn-navy min-h-[52px] text-base">{pending ? tc("submitting") : t("submit")}</button>
     </form>
   );
 }

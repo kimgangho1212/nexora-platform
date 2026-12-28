@@ -20,10 +20,11 @@ export function pageMeta(opts: { locale: string; path: string; title: string; de
       title,
       description,
       url: localizedUrl(locale, path),
-      siteName: "NEXORA",
+      siteName: locale === "zh" ? "NEXORA" : "넥소라 NEXORA",
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "NEXORA GLOBAL AGENCY" }],
       locale: locale === "zh" ? "zh_CN" : "ko_KR",
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
     robots: noindex ? { index: false, follow: false } : undefined,
   };
 }

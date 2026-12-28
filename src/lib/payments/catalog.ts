@@ -1,5 +1,5 @@
 import "server-only";
-import { ONE_OFF_PRICES } from "../demo/content";
+import { servicePrice } from "../repo";
 import type { BillingCycle, PaymentKind, Plan } from "../types";
 import type { L10n } from "../utils";
 
@@ -39,8 +39,8 @@ export function priceOneOff(key: string, hasActiveSubscription: boolean): Priced
     if (!hasActiveSubscription) return null;
     return { kind: "one_off", itemKey: key, orderName: EXTRA_INVESTIGATION.name, cycle: null, ...withVat(EXTRA_INVESTIGATION.price, false) };
   }
-  const item = ONE_OFF_PRICES.find((o) => o.key === key);
-  if (!item || item.price == null) return null; // custom-quote items go through consultation
+  const item = servicePrice(key);
+  if (!item || item.price == null || !item.buyable) return null; // custom-quote items go through consultation
   return { kind: "one_off", itemKey: key, orderName: item.name, cycle: null, ...withVat(item.price, false) };
 }
 
