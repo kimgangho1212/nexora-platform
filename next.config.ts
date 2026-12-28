@@ -7,9 +7,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Admin image uploads go through Server Actions (the app checks for 4 MB; this leaves room for the form fields).
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
-  // PDF documents: rendered on the server with the fonts in assets/fonts.
+  // PDF documents: our fonts, plus the standard fonts pdfkit loads by a name the build cannot trace.
   serverExternalPackages: ["@react-pdf/renderer"],
-  outputFileTracingIncludes: { "/api/docs/[doc]": ["./assets/fonts/*.ttf"] },
+  outputFileTracingIncludes: { "/api/docs/[doc]": ["./assets/fonts/*.ttf", "./node_modules/pdfkit/js/**/*"] },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
