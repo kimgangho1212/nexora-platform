@@ -11,7 +11,7 @@ import { pageMeta } from "@/lib/seo";
 import { formatDate, formatKRW, tr } from "@/lib/utils";
 import { activeSubscription, remainingQuota, usedThisPeriod } from "@/lib/payments/service";
 import { EXTRA_INVESTIGATION } from "@/lib/payments/catalog";
-import { unreadStaffMessagesForCustomer } from "@/lib/inbox";
+import { ownsConsultation, unreadStaffMessagesForCustomer } from "@/lib/inbox";
 import { cancelMyPendingPayment, cancelSubscription, resumeSubscription } from "@/app/actions/payment";
 import { logoutAction } from "@/app/actions/auth";
 
@@ -33,7 +33,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   const tn = await getTranslations("nav");
   const ti = await getTranslations("inquiry");
   // Customers only ever see their own records (by account id, or by the verified email they signed up with).
-  const mine = db().consultations.filter((c) => c.userId === user.id || c.email === user.email);
+  const mine = db().consultations.filter((c) => ownsConsultation(user, c));
   const sub = activeSubscription(user.id);
   const payments = db().payments.filter((p) => p.userId === user.id);
   const pendingPays = payments.filter((p) => p.status === "pending");

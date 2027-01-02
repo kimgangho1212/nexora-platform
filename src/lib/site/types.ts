@@ -42,11 +42,12 @@ export interface Background {
   overlay: number;
 }
 
-export const SECTION_KEYS = ["services", "industries", "featured", "process", "plans", "news", "faq", "contact"] as const;
+export const SECTION_KEYS = ["services", "audience", "industries", "featured", "process", "plans", "news", "faq", "contact"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
 export const SECTION_LABELS: Record<SectionKey, string> = {
   services: "핵심 서비스",
+  audience: "어떤 서비스가 필요하신가요?",
   industries: "산업 분야",
   featured: "추천 기업",
   process: "진행 절차",
@@ -123,6 +124,8 @@ export interface SiteContent {
   images: Record<string, string>;
   banners: AdBanner[];
   updatedAt: string | null;
+  /** Bumped when the default home content changes, so untouched defaults are refreshed once. */
+  contentVersion?: number;
 }
 
 export interface MediaItem {

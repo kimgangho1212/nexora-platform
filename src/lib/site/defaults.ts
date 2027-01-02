@@ -13,6 +13,35 @@ export const IMAGE_SLOTS: { key: string; group: string; label: string; src: stri
   ...["port-aerial", "auto-factory", "container-ship", "engineer", "plant"].map((s) => ({ key: `news-${s}`, group: "뉴스 카드", label: s, src: `/home/photos/news-${s}.webp` })),
 ];
 
+/** 2 = new first banner and the 8 core services (2026-12-28). */
+const CONTENT_VERSION = 2;
+/** Titles of the version 1 default cards. A card that still has its old title was never edited. */
+const V1_CARDS: Record<string, string> = {
+  "svc-china-factory": "중국 공장 발굴", "svc-china-sourcing": "중국 제품 소싱", "svc-china-oem": "OEM·ODM 제작", "svc-company-investigation": "중국 기업 조사",
+  "svc-china-trade": "중국 무역 대행", "svc-pricing": "기업 구독 서비스", "svc-factory-inspection": "공장 실사 및 검수", "svc-matching": "기업 및 전문가 매칭",
+};
+
+/** Moves content saved with the version 1 defaults to the new ones. Anything an admin edited stays as it is. */
+function upgradeContent(c: SiteContent, d: SiteContent): SiteContent {
+  if ((c.contentVersion ?? 1) >= CONTENT_VERSION) return c;
+  const slides = c.hero.slides.map((s) => {
+    const fresh = d.hero.slides.find((x) => x.id === s.id);
+    return s.id === "slide-1" && s.title1.ko === "중국 비즈니스의 모든 것," && s.title2.ko === "**NEXORA**에서 시작하세요." && fresh
+      ? { ...fresh, enabled: s.enabled, bgImage: s.bgImage } : s;
+  });
+  const untouched = (s: { id: string; title: L10n }) => V1_CARDS[s.id] === s.title.ko;
+  const replaces: Record<string, string> = { "svc-pricing": "svc-subscription-service", "svc-matching": "svc-business-communication" };
+  let services = c.services.map((s) => {
+    const fresh = untouched(s) && d.services.find((x) => x.id === (replaces[s.id] ?? s.id));
+    return fresh ? { ...fresh, enabled: s.enabled, image: s.image } : s;
+  });
+  // Every card is one of the new defaults: use the default order too.
+  if (services.length === d.services.length && services.every((s) => d.services.some((x) => x.id === s.id && x.title.ko === s.title.ko))) {
+    services = d.services.map((x) => services.find((s) => s.id === x.id)!);
+  }
+  return { ...c, hero: { ...c.hero, slides }, services, contentVersion: CONTENT_VERSION };
+}
+
 export function defaultSiteContent(): SiteContent {
   const sections = Object.fromEntries(
     SECTION_KEYS.map((k) => [k, { visible: true, bgColor: null, bgImage: null, overlay: 60 } satisfies SectionSettings]),
@@ -30,10 +59,10 @@ export function defaultSiteContent(): SiteContent {
           id: "slide-1",
           enabled: true,
           eyebrow: P("Your Business Partner in China", "Your Business Partner in China"),
-          title1: P("중국 비즈니스의 모든 것,", "中国业务的一切，"),
-          title2: P("**NEXORA**에서 시작하세요.", "从 **NEXORA** 开始。"),
-          desc: P("중국 기업 발굴부터 제품 소싱, OEM·ODM 생산, 기업 조사 및 무역 업무까지 한 곳에서 해결하세요.", "从开发中国企业到产品采购、OEM·ODM生产、企业调查及贸易业务，一站式解决。"),
-          buttons: [btn("s1-b1", P("중국 기업 찾기", "寻找中国企业"), "/companies", "gold"), btn("s1-b2", P("무료 상담 신청", "免费咨询"), "/consultation", "ghost")],
+          title1: P("귀사의 중국 비즈니스,", "您的中国业务，"),
+          title2: P("**넥소라**가 함께합니다.", "**NEXORA** 与您同行。"),
+          desc: P("중국 기업 발굴부터 거래처 검증, 제품 소싱, OEM·ODM 제작, 비즈니스 커뮤니케이션 및 생산관리까지 지원합니다.", "从开发中国企业到合作方验证、产品采购、OEM·ODM定制、商务沟通及生产管理，全程为您提供支持。"),
+          buttons: [btn("s1-b1", P("무료 상담 신청", "免费咨询"), "/consultation", "gold"), btn("s1-b2", P("중국 기업 찾기", "寻找中国企业"), "/companies", "ghost"), btn("s1-b3", P("서비스 알아보기", "了解服务"), "/services", "ghost")],
           bgImage: null,
         },
         {
@@ -74,6 +103,7 @@ export function defaultSiteContent(): SiteContent {
     images: {},
     banners: [],
     updatedAt: null,
+    contentVersion: CONTENT_VERSION,
   };
 }
 
@@ -81,9 +111,10 @@ export function defaultSiteContent(): SiteContent {
 export function normalizeSiteContent(c: Partial<SiteContent> | undefined): SiteContent {
   const d = defaultSiteContent();
   if (!c) return d;
-  return {
+  return upgradeContent({
     ...d,
     ...c,
+    contentVersion: c.contentVersion ?? 1,
     theme: { ...d.theme, ...c.theme },
     hero: { ...d.hero, ...c.hero },
     sections: Object.fromEntries(SECTION_KEYS.map((k) => [k, { ...d.sections[k], ...c.sections?.[k] }])) as SiteContent["sections"],
@@ -91,5 +122,5 @@ export function normalizeSiteContent(c: Partial<SiteContent> | undefined): SiteC
     services: (c.services ?? d.services).map((s) => ({ ...s, art: s.art ?? d.services.find((x) => x.id === s.id)?.art ?? null, image: s.image && !s.image.startsWith("/home/photos/service-") ? s.image : null })),
     images: { ...c.images },
     banners: c.banners ?? [],
-  };
+  }, d);
 }

@@ -8,6 +8,7 @@ import { NewsCarousel } from "@/components/home/NewsCarousel";
 import { FloatingActions } from "@/components/home/FloatingActions";
 import { POST_CATEGORIES } from "@/lib/demo/content";
 import { Icon } from "@/components/Icon";
+import { AUDIENCES } from "@/lib/audience";
 import { CompanyCard } from "@/components/CompanyCard";
 import { FaqList } from "@/components/Faq";
 import { categories, categoryBySlug, faqs, featuredCompanies, plans, publishedPosts, siteContent, slotImage } from "@/lib/repo";
@@ -166,6 +167,30 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+      )}
+
+      {/* AUDIENCE: customer type → fitting services */}
+      {sec.audience.visible && (
+      <section className="section relative isolate bg-navy text-white" style={sectionBgStyle(sec.audience)} data-section="audience">
+        <SectionBackground bg={sec.audience} tone="dark" />
+        <div className="container">
+          <HomeHeading en="FOR YOU" title={t("audienceTitle")} desc={t("audienceDesc")} light />
+          <ul className="grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            {AUDIENCES.map((a) => (
+              <li key={a.slug} className="bg-navy">
+                <Link href={`/solutions/${a.slug}`} data-testid="audience-card" className="group flex h-full items-start gap-5 p-7 transition-colors hover:bg-white/[0.04]">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-gold/40 text-gold transition-colors group-hover:bg-gold group-hover:text-navy-900"><Icon name={a.icon} className="h-5 w-5 [stroke-width:1.5]" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-keep text-[17px] font-bold leading-snug text-white">{tr(a.title, locale)}</span>
+                    <span className="mt-2 block break-keep text-sm leading-6 text-white/60">{tr(a.desc, locale)}</span>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">{t("audienceCta")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       )}

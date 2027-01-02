@@ -3,13 +3,19 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AlertCircle, ArrowRight, Check, Info } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { Icon } from "@/components/Icon";
+import { ServicePriceList } from "@/components/PriceText";
 import { FaqList } from "@/components/Faq";
 import { SectionHeading } from "@/components/SectionHeading";
 import { getService, SERVICES, SERVICE_SLUGS } from "@/lib/services";
-import { db } from "@/lib/demo/store";
+import { publishedPosts } from "@/lib/repo";
 import { breadcrumbLd, JsonLd, localizedUrl, pageMeta } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 import { tr } from "@/lib/utils";
+
+const CONSULT_SERVICE: Record<string, string> = {
+  "china-odm": "china-oem", "china-mold": "china-oem", oem: "china-oem", odm: "china-oem",
+  "import-agency": "china-trade", "trading-company": "china-trade", "subscription-service": "subscription",
+};
 
 export const dynamicParams = false;
 
@@ -32,13 +38,14 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
   const t = await getTranslations("service");
   const tc = await getTranslations("common");
   const related = s.related.map((r) => SERVICES.find((x) => x.slug === r)).filter(Boolean) as typeof SERVICES;
-  const posts = db().posts.filter((p) => s.relatedPosts.includes(p.slug) && p.status === "published");
-  const consultHref = `/consultation?service=${s.slug}`;
+  const posts = publishedPosts().filter((p) => s.relatedPosts.includes(p.slug));
+  // Detail pages without their own form entry use the closest consultation type.
+  const consultHref = `/consultation?service=${CONSULT_SERVICE[s.slug] ?? s.slug}`;
 
   return (
     <>
       <JsonLd data={breadcrumbLd(locale, [{ name: tc("home"), path: "/" }, { name: t("breadcrumbServices"), path: "/services" }, { name: tr(s.cardTitle, locale), path: `/${s.slug}` }])} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Service", name: tr(s.cardTitle, locale), description: tr(s.metaDesc, locale), provider: { "@type": "Organization", name: "NEXORA" }, areaServed: ["KR", "CN"], url: localizedUrl(locale, `/${s.slug}`) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Service", name: tr(s.cardTitle, locale), description: tr(s.metaDesc, locale), provider: { "@type": "Organization", name: "NEXORA", alternateName: "넥소라" }, areaServed: ["KR", "CN"], url: localizedUrl(locale, `/${s.slug}`) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: tr(f.q, locale), acceptedAnswer: { "@type": "Answer", text: tr(f.a, locale) } })) }} />
 
       <section className="bg-navy-900 text-white">
@@ -47,8 +54,8 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
             <Link href="/" className="hover:text-white">{tc("home")}</Link> / <Link href="/services" className="hover:text-white">{t("breadcrumbServices")}</Link> / <span className="text-white/80">{tr(s.cardTitle, locale)}</span>
           </nav>
           <div className="flex items-start gap-5">
-            <span className="hidden h-14 w-14 shrink-0 place-items-center rounded-xl bg-gold text-navy-900 md:grid"><Icon name={s.icon} className="h-7 w-7" /></span>
-            <div>
+            <span className="hidden h-14 w-14 shrink-0 place-items-center rounded-xl bg-gold text-navy-900 md:grid lg:hidden"><Icon name={s.icon} className="h-7 w-7" /></span>
+            <div className="min-w-0 flex-1">
               <h1 className="max-w-3xl text-[28px] font-extrabold leading-tight text-white md:text-[42px]">{tr(s.h1, locale)}</h1>
               <p className="mt-5 max-w-3xl text-[16.5px] leading-8 text-white/75">{tr(s.lead, locale)}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -56,6 +63,13 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
                 <Link href="/pricing" className="btn-ghost-light px-7">{t("seePricing")}</Link>
               </div>
             </div>
+            {s.art && (
+              <span aria-hidden className="relative hidden h-72 w-72 shrink-0 lg:block">
+                <span className="svc-glow absolute inset-6 rounded-full bg-gold/20 blur-3xl" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/home/3d/${s.art}.webp`} alt="" width={640} height={640} className="svc-float relative h-full w-full object-contain" />
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -109,7 +123,8 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
         <div className="container flex flex-col justify-between gap-6 py-12 md:flex-row md:items-center">
           <div>
             <p className="eyebrow text-gold">{t("pricing")}</p>
-            <p className="mt-3 text-lg font-bold text-white md:text-xl">{tr(s.pricing, locale)}</p>
+            <ServicePriceList keys={s.priceKeys} />
+            <p className={s.priceKeys.length ? "mt-3 text-sm text-white/65" : "mt-3 text-lg font-bold text-white"}>{tr(s.priceNote, locale)}</p>
           </div>
           <Link href="/pricing" className="btn-ghost-light shrink-0">{t("seePricing")}</Link>
         </div>
@@ -132,7 +147,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               ))}
             </ul>
           </div>
-          <div>
+          {posts.length > 0 && <div>
             <h2 className="mb-5 text-xl font-bold">{t("relatedPosts")}</h2>
             <ul className="grid gap-3">
               {posts.map((p) => (
@@ -140,7 +155,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               ))}
               <li><Link href="/insights" className="text-sm font-semibold text-primary">{tc("more")} →</Link></li>
             </ul>
-          </div>
+          </div>}
         </div>
       </section>
 

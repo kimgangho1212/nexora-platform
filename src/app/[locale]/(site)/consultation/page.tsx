@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ContactChannels } from "@/components/ContactChannels";
 import { ConsultationForm } from "@/components/forms/ConsultationForm";
 import { getCompany } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
@@ -11,7 +12,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "consult" });
-  return pageMeta({ locale, path: "/consultation", title: `${t("title")} | NEXORA`, description: t("desc") });
+  return pageMeta({ locale, path: "/consultation", title: `${t("title")} | ${locale === "zh" ? "NEXORA" : "넥소라 NEXORA"}`, description: t("desc") });
 }
 
 export default async function ConsultationPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
@@ -25,6 +26,7 @@ export default async function ConsultationPage({ params, searchParams }: { param
     <div className="bg-surface pb-20">
       <div className="bg-navy-900 text-white"><div className="container max-w-3xl py-12"><p className="eyebrow mb-3 text-gold">Consultation</p><h1 className="text-[30px] font-extrabold text-white">{t("title")}</h1><p className="mt-2 text-white/70">{t("desc")}</p></div></div>
       <div className="container max-w-3xl py-10">
+        <ContactChannels className="card mb-6 px-6 py-4 sm:grid-cols-2" />
         <ConsultationForm
           quota={user && activeSubscription(user.id) ? remainingQuota(activeSubscription(user.id)) : null}
           defaults={{

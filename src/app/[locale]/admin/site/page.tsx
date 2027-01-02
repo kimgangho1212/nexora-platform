@@ -53,7 +53,7 @@ export default function AdminSiteHero() {
               <L10nField name="title1" label="제목 첫째 줄" value={s.title1} max={80} />
               <L10nField name="title2" label="제목 둘째 줄" value={s.title2} max={80} help="**강조**" />
               <L10nField name="desc" label="설명" value={s.desc} max={300} textarea />
-              <div className="grid gap-2"><span className="label mb-0">버튼</span><ButtonListEditor initial={s.buttons} max={3} testId="slide-buttons" /></div>
+              <div className="grid gap-2"><span className="label mb-0">버튼</span><ButtonListEditor initial={s.buttons} max={4} testId="slide-buttons" /></div>
               <ImagePicker name="bgImage" label="이 슬라이드 전용 배경 이미지 (선택)" defaultValue={s.bgImage} media={media} help="넣으면 이 슬라이드가 보일 때 히어로 배경 위에 나타납니다." />
               <div className="flex flex-wrap items-center gap-4">
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="enabled" defaultChecked={s.enabled} />사이트에 보이기</label>

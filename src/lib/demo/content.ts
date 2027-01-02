@@ -1,14 +1,14 @@
-import type { Expert, Faq, Plan, Post } from "../types";
+import type { Expert, Faq, Plan, Post, ServicePrice } from "../types";
 
 export const FAQS: Faq[] = [
   { id: "f1", group: "general", order: 1, q: { ko: "중국 거래처를 어떻게 찾나요?", zh: "如何寻找中国合作伙伴？" }, a: { ko: "기업 검색에서 업종·지역·품목으로 직접 찾아보실 수 있고, 원하는 조건을 상담으로 남겨주시면 NEXORA가 후보 기업을 조사해 비교 자료로 정리해 드립니다.", zh: "您可以在企业搜索中按行业、地区、产品直接查找；也可以通过咨询留下需求，NEXORA将调查候选企业并整理成对比资料。" } },
   { id: "f2", group: "oem", order: 2, q: { ko: "소량 OEM 생산도 가능한가요?", zh: "可以小批量OEM生产吗？" }, a: { ko: "품목과 공정에 따라 다릅니다. 금형이 필요 없는 품목은 수백 개 단위도 협의되는 경우가 있으며, 요청 수량에 맞는 제조업체를 우선 찾아 MOQ 협의를 지원합니다.", zh: "取决于产品和工艺。无需开模的产品有时可协商数百件起订，我们会优先寻找适合您数量的工厂并协助协商起订量。" } },
-  { id: "f3", group: "verification", order: 3, q: { ko: "중국 기업의 신뢰도는 어떻게 확인하나요?", zh: "如何确认中国企业的可信度？" }, a: { ko: "공개된 등록 정보 확인, 서류 대조, 필요 시 현지 공장 실사로 확인합니다. NEXORA는 확인한 항목과 확인일, 출처를 함께 표시하고, 확인하지 않은 정보는 '미확인'으로 표시합니다.", zh: "通过核对公开登记信息、比对资料，必要时进行实地验厂。NEXORA会同时标注已确认项目、确认日期和来源，未确认的信息标为“未确认”。" } },
+  { id: "f3", group: "verification", order: 3, q: { ko: "중국 기업의 신뢰도는 어떻게 확인하나요?", zh: "如何确认中国企业的可信度？" }, a: { ko: "공개된 등록 정보 확인, 서류 대조, 필요 시 현지 공장 실사로 확인합니다. NEXORA는 확인한 항목과 확인일, 출처를 함께 표시하고, 확인하지 않은 정보는 '확인 필요'로 표시합니다.", zh: "通过核对公开登记信息、比对资料，必要时进行实地验厂。NEXORA会同时标注已确认项目、确认日期和来源，未确认的信息标为“待确认”。" } },
   { id: "f4", group: "pricing", order: 4, q: { ko: "제품 소싱 비용은 얼마인가요?", zh: "产品采购服务费用是多少？" }, a: { ko: "공급업체 발굴은 199,000원부터, 3~5곳 비교는 299,000원부터 시작합니다. 샘플비·물류비 등 실비는 사전 견적과 승인 후 별도로 청구됩니다.", zh: "供应商开发199,000韩元起，3~5家对比299,000韩元起。样品费、物流费等实际费用需事先报价并经您确认后另行收取。" } },
   { id: "f5", group: "trade", order: 5, q: { ko: "중국 수입 및 통관 업무도 지원하나요?", zh: "是否支持中国进口及清关业务？" }, a: { ko: "구매·수입 대행과 업체 연락은 직접 지원하며, 통관·관세 업무처럼 자격이 필요한 업무는 자격을 갖춘 관세사 등 외부 전문업체와 연계해 드립니다.", zh: "采购、进口代理及企业联络由我们直接支持；报关、关税等需资质的业务，将对接具备资质的报关行等外部专业机构。" } },
   { id: "f6", group: "general", order: 6, q: { ko: "상담은 무료인가요?", zh: "咨询是免费的吗？" }, a: { ko: "초기 상담은 무료입니다. 요구사항을 확인한 뒤 업무 범위와 견적을 안내드리고, 승인하신 경우에만 유료 업무가 시작됩니다.", zh: "初次咨询免费。确认需求后我们会说明工作范围和报价，只有在您确认后才开始付费服务。" } },
   { id: "f7", group: "general", order: 7, q: { ko: "비회원도 상담을 신청할 수 있나요?", zh: "非会员可以申请咨询吗？" }, a: { ko: "네. 비회원도 상담 신청이 가능하며 접수번호가 발급됩니다. 진행 상황을 마이페이지에서 보시려면 같은 이메일로 회원가입해 주세요.", zh: "可以。非会员也能申请咨询并获得受理编号。若想在个人中心查看进度，请使用相同邮箱注册。" } },
-  { id: "f8", group: "verification", order: 8, q: { ko: "'검증 완료' 표시는 무엇을 의미하나요?", zh: "“已验证”标识代表什么？" }, a: { ko: "NEXORA 담당자가 기업 등록 정보 등 지정 항목을 확인한 기업에만 표시합니다. 확인 범위와 확인일은 기업 상세 페이지에서 볼 수 있습니다. 거래 결과를 보증하는 표시는 아닙니다.", zh: "仅对NEXORA工作人员已核实企业登记信息等指定项目的企业显示。核实范围与日期可在企业详情页查看。该标识不代表对交易结果的担保。" } },
+  { id: "f8", group: "verification", order: 8, q: { ko: "기업의 '검증 상태'는 무엇을 의미하나요?", zh: "企业的“验证状态”代表什么？" }, a: { ko: "미검증, 기본 정보 확인, 상세 조사 완료, 현장 실사 완료의 네 단계로 표시합니다. NEXORA 담당자가 실제로 확인한 단계까지만 표시하며, 확인일은 기업 상세 페이지에서 볼 수 있습니다. 거래 결과를 보증하는 표시는 아닙니다.", zh: "分为未验证、基本信息已核实、详细调查完成、实地验厂完成四个阶段，仅显示NEXORA工作人员实际核实到的阶段，核实日期可在企业详情页查看。该标识不代表对交易结果的担保。" } },
   { id: "f9", group: "oem", order: 9, q: { ko: "OEM과 ODM은 어떻게 다른가요?", zh: "OEM和ODM有什么区别？" }, a: { ko: "OEM은 고객이 제공한 설계·사양대로 생산하는 방식이고, ODM은 제조업체가 보유한 설계나 개발 역량을 활용해 고객 브랜드로 생산하는 방식입니다.", zh: "OEM是按客户提供的设计和规格生产；ODM是利用工厂已有设计或研发能力，以客户品牌生产。" } },
   { id: "f10", group: "pricing", order: 10, q: { ko: "구독 서비스는 언제든 해지할 수 있나요?", zh: "订阅服务可以随时取消吗？" }, a: { ko: "마이페이지에서 언제든 해지 신청이 가능하며, 해지 시 다음 결제일부터 청구되지 않습니다. 세부 기준은 환불정책을 확인해 주세요.", zh: "可随时在个人中心申请取消，取消后自下一个扣费日起不再收费。具体标准请查看退款政策。" } },
   { id: "f11", group: "pricing", order: 11, q: { ko: "구독에 포함되지 않는 비용은 무엇인가요?", zh: "订阅不包含哪些费用？" }, a: { ko: "공장 방문비, 샘플비, 물류비, 외부 조사 기관 비용 등 실비는 구독에 포함되지 않으며 사전 견적과 고객 승인 후 청구됩니다.", zh: "验厂差旅费、样品费、物流费、外部调查机构费用等实际费用不含在订阅内，需事先报价并经您确认后收取。" } },
@@ -32,16 +32,21 @@ export const PLANS: Plan[] = [
     { ko: "중국 업체 연락 지원", zh: "中国企业联络支持" }, { ko: "월간 업무 보고서", zh: "月度工作报告" } ] },
 ];
 
-export const ONE_OFF_PRICES = [
-  { key: "basic_investigation", name: { ko: "기업 기본 정보 조사", zh: "企业基础信息调查" }, price: 49000 },
-  { key: "detail_investigation", name: { ko: "기업 상세 조사", zh: "企业详细调查" }, price: 149000 },
-  { key: "supplier_discovery", name: { ko: "공급업체 발굴", zh: "供应商开发" }, price: 199000 },
-  { key: "supplier_compare", name: { ko: "공급업체 3~5곳 비교", zh: "3~5家供应商对比" }, price: 299000 },
-  { key: "oem_discovery", name: { ko: "OEM·ODM 제조업체 발굴", zh: "OEM·ODM工厂开发" }, price: 399000 },
-  { key: "market_report", name: { ko: "중국 시장조사 보고서", zh: "中国市场调研报告" }, price: 499000 },
-  { key: "factory_audit", name: { ko: "공장 실사", zh: "验厂" }, price: null },
-  { key: "trade_agency", name: { ko: "무역 대행", zh: "贸易代理" }, price: null },
-] as const;
+/** Default price list. The live one is stored and edited by the owner at /admin/pricing. */
+export const DEFAULT_SERVICE_PRICES: ServicePrice[] = [
+  { key: "basic_investigation", name: { ko: "기업 기본 정보 조사", zh: "企业基础信息调查" }, price: 49000, from: true, note: null, service: "company-investigation", buyable: true, order: 10 },
+  { key: "detail_investigation", name: { ko: "기업 상세 조사", zh: "企业详细调查" }, price: 149000, from: true, note: null, service: "company-investigation", buyable: true, order: 20 },
+  { key: "supplier_discovery", name: { ko: "공급업체 발굴", zh: "供应商开发" }, price: 199000, from: true, note: null, service: "china-sourcing", buyable: true, order: 30 },
+  { key: "supplier_compare", name: { ko: "공급업체 3~5곳 비교", zh: "3~5家供应商对比" }, price: 299000, from: true, note: null, service: "china-sourcing", buyable: true, order: 40 },
+  { key: "oem_discovery", name: { ko: "OEM·ODM 제조업체 발굴", zh: "OEM·ODM工厂开发" }, price: 399000, from: true, note: null, service: "china-oem", buyable: true, order: 50 },
+  { key: "market_report", name: { ko: "중국 시장조사 보고서", zh: "中国市场调研报告" }, price: 499000, from: true, note: null, service: "general", buyable: true, order: 60 },
+  { key: "half_day_interpreting", name: { ko: "반일 수행통역", zh: "半天陪同翻译" }, price: 250000, from: false, note: null, service: "business-communication", buyable: false, order: 70 },
+  { key: "full_day_interpreting", name: { ko: "전일 수행통역", zh: "全天陪同翻译" }, price: 400000, from: false, note: null, service: "business-communication", buyable: false, order: 80 },
+  { key: "doc_translation", name: { ko: "계약서 및 기업 문서 번역", zh: "合同及企业文件翻译" }, price: null, from: true, note: null, service: "business-communication", buyable: false, order: 90 },
+  { key: "trip_escort", name: { ko: "중국 출장 동행", zh: "中国出差陪同" }, price: null, from: true, note: null, service: "business-trip", buyable: false, order: 100 },
+  { key: "factory_audit", name: { ko: "공장 실사 및 검품", zh: "验厂与验货" }, price: null, from: true, note: null, service: "factory-inspection", buyable: false, order: 110 },
+  { key: "trade_agency", name: { ko: "무역·수입 업무 지원", zh: "贸易及进口支持" }, price: null, from: true, note: null, service: "china-trade", buyable: false, order: 120 },
+];
 
 const POST_SEED: [string, string, string, string, Post["status"]][] = [
   ["how-to-find-china-factory", "sourcing", "중국 공장 찾는 방법", "如何寻找中国工厂", "published"],
@@ -117,7 +122,8 @@ export function buildPosts(): Post[] {
       status,
       publishedAt: status === "published" ? d : null,
       updatedAt: d,
-      isDemo: true,
+      // Articles without a written body are placeholders: hidden once the site runs in live mode.
+      isDemo: !BODIES[slug],
     };
   });
 }

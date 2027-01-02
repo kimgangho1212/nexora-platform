@@ -53,10 +53,10 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 ### ✅ Phase 1 — 구현 완료 (Demo Mode에서 실제 동작)
 
 - **다국어**: 한국어(기본) / 中文, `messages/ko.json`·`zh.json` 분리, URL(`/zh/...`)·쿠키로 언어 유지, hreflang
-- **메인 홈**: 헤더(9개 메뉴), 히어로 검색(유형 선택·추천 검색어), 핵심 서비스 8개, 산업 16개, 추천 기업(관리자 지정, 검증 상태 구분), 진행 절차 6단계, 구독 상품, 비즈니스 정보, FAQ, 하단 CTA, 푸터(관리자 입력 정보만 표시)
+- **메인 홈**: 헤더(6개 메뉴와 하위 메뉴), 히어로 검색(유형 선택·추천 검색어), 핵심 서비스 8개, 산업 16개, 추천 기업(관리자 지정, 검증 상태 구분), 진행 절차 6단계, 구독 상품, 비즈니스 정보, FAQ, 하단 CTA, 푸터(관리자 입력 정보만 표시)
 - **모바일**: 하단 고정 메뉴(홈·기업검색·서비스·상담·마이페이지), 햄버거 메뉴
 - **기업 검색 `/companies`**: 한/중/영 기업명·제품·업종·지역 검색(디바운스), 성/시(33개)·산업·유형·OEM/ODM·수출·MOQ·검증 필터, 관련도/최근 등록/최근 업데이트 정렬, 페이지네이션, 결과 없음 → 맞춤 기업 발굴 신청
-- **기업 상세 `/companies/[slug]`**: 등록·생산·데이터 정보, 없는 정보는 "미확인", 출처·확인일·검증 상태, 관심 저장, 조사/실사/견적/연락 대행/수정 요청/신고
+- **기업 상세 `/companies/[slug]`**: 등록·생산·데이터 정보, 없는 정보는 "확인 필요", 출처·확인일·검증 상태, 관심 저장, 조사/실사/견적/연락 대행/수정 요청/신고
 - **서비스·SEO 랜딩 12개**: `/china-factory` `/china-oem` `/china-odm` `/china-sourcing` `/china-trade` `/china-mold` `/company-investigation` `/import-agency` `/trading-company` `/oem` `/odm` `/factory-inspection` — 페이지별 고유 Title/Description/Canonical/OG/H1, 문제·해결·범위·절차·가격·FAQ·CTA·관련 서비스·관련 글, Service/FAQPage/Breadcrumb 구조화 데이터
 - **가격 `/pricing`**: 건별 가격, FREE/STARTER/BUSINESS/ENTERPRISE, 포함/별도 비용 구분
 - **상담 `/consultation`**: 비회원 가능, 서비스별 추가 항목(조사·소싱·OEM·무역 신청서), 첨부 형식·크기·개수 검증, 허니팟 + 요청 횟수 제한, 접수번호 발급, UTM 유입 경로 저장
@@ -91,6 +91,17 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 
 **저장 위치:** Demo Mode는 `.demo-data/db.json` + `.demo-data/media/` (Vercel에서는 `/tmp`, 재시작 시 초기화). 운영용 테이블·Storage 버킷은 `20261205000004_site_cms.sql`.
 
+### 🧭 2026-12 개편
+
+- **메뉴·소개:** 메뉴 6개 묶음, 고객 유형별 안내 `/solutions/*`, 비즈니스 커뮤니케이션 대행, 회사소개 하위 페이지, 공지사항, 산업별 검색 `/industries`.
+- **기업 검증 4단계:** 미검증 / 기본 정보 확인 / 상세 조사 완료 / 현장 실사 완료. 가상 기업은 서버에서 항상 `미검증`으로 고정합니다.
+- **요금:** `/admin/pricing` 한 곳에서 수정하면 이용요금, 단가표, 결제, PDF에 함께 반영됩니다. 비어 있는 계약 조건은 "협의 후 확정"으로 표시됩니다.
+- **PDF:** 회사소개서와 단가표는 `/api/docs/[brochure|price-list]?lang=`에서 현재 내용으로 만듭니다. 샘플 보고서는 `npm run samples:generate`로 다시 만듭니다(poppler-utils 필요). 글꼴은 `scripts/build_pdf_fonts.py`.
+- **상담:** 이름과 연락처(또는 이메일)만 필수. 첨부는 내용까지 검사하고 비공개 폴더에 저장하며 관리자·직원·본인만 내려받습니다. 새 상담은 `/admin/notifications`에 표시되고, `ADMIN_NOTIFY_WEBHOOK`(https, Slack 형식)을 넣으면 접수번호와 서비스 이름만 외부로 보냅니다.
+- **박람회:** `/expo`, QR 상담 `/qr/[code]`, `/admin/qr`. 공식 홈페이지로 확인했다고 표시한 행사만 날짜가 나옵니다.
+- **운영 모드 `/admin/mode`:** 관리자(owner)만 바꿉니다. 비밀번호 변경과 `SESSION_SECRET`(32자 이상)이 있어야 켜집니다. 켜면 데모 자료와 데모 계정이 막히고, 확인된 실제 기업만 보입니다.
+- **Supabase:** `20261228000005_site_improvement.sql`.
+
 ### 🟡 다음 단계 (Phase 2·3, 구조만 준비됨)
 
 | 항목 | 현재 상태 | 필요한 것 |
@@ -100,7 +111,7 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 | 견적서·고객 승인·프로젝트·공급업체 비교 | DB 테이블 준비 | Phase 2 화면 |
 | 실제 카드 결제 | 테스트 결제로 동작, 토스페이먼츠 연동 코드 준비 (실결제 미검증) | PG 계약, `TOSS_SECRET_KEY`·`NEXT_PUBLIC_TOSS_CLIENT_KEY`, 판매자 사업자 정보 |
 | 구독 자동 결제(정기결제) | 만료 전 연장 결제 방식 | PG 정기결제(빌링키) 계약 |
-| 첨부파일 실제 저장·보고서 다운로드 | Demo는 메타데이터만 저장 | Supabase Storage 비공개 버킷 + Signed URL |
+| 첨부파일 영구 저장·보고서 다운로드 | 서버의 비공개 폴더에 저장 (Vercel에서는 재시작 시 사라짐) | Supabase Storage 비공개 버킷 + Signed URL |
 | 매칭 게시판·제안·메시지, 전문가 등록 | 목록·상담 연결만 | Phase 3 |
 | Excel(.xlsx) 업로드 | CSV만 지원 | 필요 시 SheetJS 추가 |
 | GA4·네이버 전환 추적 | 미설치 | 정식 ID + 추적 동의 배너 |

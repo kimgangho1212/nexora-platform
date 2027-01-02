@@ -56,6 +56,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             "@context": "https://schema.org",
             "@type": "Organization",
             name: "NEXORA",
+            alternateName: ["넥소라", "NEXORA GLOBAL AGENCY"],
             url: SITE_URL,
             slogan: "Your Business Partner in China",
             ...(settings().email ? { email: settings().email } : {}),

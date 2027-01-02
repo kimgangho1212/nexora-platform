@@ -14,7 +14,7 @@ export async function CustomerPanel({ c, locale }: { c: Consultation; locale: st
   const d = db();
   const tp = await getTranslations("payment");
   const user = d.users.find((u) => u.id === c.userId) ?? d.users.find((u) => u.email === c.email);
-  const others = d.consultations.filter((x) => x.id !== c.id && ((user && x.userId === user.id) || x.email === c.email));
+  const others = d.consultations.filter((x) => x.id !== c.id && ((user && x.userId === user.id) || (!!c.email && x.email === c.email)));
   if (!user) {
     return (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 text-sm" data-testid="customer-panel">

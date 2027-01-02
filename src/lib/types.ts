@@ -2,7 +2,11 @@ import type { L10n } from "./utils";
 
 export type Role = "individual" | "kr_company" | "cn_company" | "expert" | "staff" | "admin";
 export type ApprovalStatus = "none" | "pending" | "approved" | "rejected";
+/** Expert qualification check. Companies use CompanyVerification below. */
 export type Verification = "verified" | "pending" | "unverified";
+/** 미검증 / 기본 정보 확인 / 상세 조사 완료 / 현장 실사 완료. */
+export const COMPANY_VERIFICATIONS = ["unverified", "basic", "detailed", "onsite"] as const;
+export type CompanyVerification = (typeof COMPANY_VERIFICATIONS)[number];
 export type CompanyType = "manufacturer" | "trading" | "wholesale";
 
 /**
@@ -11,7 +15,8 @@ export type CompanyType = "manufacturer" | "trading" | "wholesale";
  */
 export interface Category { slug: string; name: L10n; icon: string; order?: number; hidden?: boolean; group?: "product" | "service"; desc?: L10n; keywords?: L10n }
 /** Top navigation button, managed in admin. href must be a site path. */
-export interface NavItem { id: string; label: L10n; href: string; order: number; hidden: boolean; /** Show the product categories as a dropdown under this button. */ dropdown?: boolean }
+export interface NavItem { id: string; label: L10n; href: string; order: number; hidden: boolean; /** Show the product categories as a dropdown under this button. */ dropdown?: boolean; /** Sub-menu links shown under this button. */ children?: NavChild[] }
+export interface NavChild { id: string; label: L10n; href: string }
 export interface Region { code: string; name: L10n }
 
 export interface Company {
@@ -34,7 +39,11 @@ export interface Company {
   moq: number | null;
   moqUnit: L10n | null;
   exportable: boolean | null;
-  verification: Verification;
+  /** Whether the company makes samples. null = not checked. */
+  sampleAvailable?: boolean | null;
+  /** Export markets and experience, as confirmed. */
+  exportExperience?: L10n | null;
+  verification: CompanyVerification;
   featured: boolean;
   isPublic: boolean;
   isDemo: boolean;
@@ -45,7 +54,9 @@ export interface Company {
   capacity: L10n | null;
   certifications: string[];
   website: string | null;
+  /** Factory photos (/api/media/…). */
   photos: string[];
+  productPhotos?: string[];
   /** Uploaded company logo (/api/company-logo/…). Empty = a generated monogram thumbnail is shown. */
   logo?: string | null;
   source: string;
@@ -85,6 +96,14 @@ export const CONSULTATION_STATUSES: ConsultationStatus[] = [
 
 export interface StatusHistory { status: ConsultationStatus; at: string; by: string; note?: string }
 
+/** Sales progress of a consultation: quote, negotiation, contract. Amounts live in payments, not here. */
+export const DEAL_STAGES = ["none", "quote_preparing", "quote_sent", "negotiating", "contract_review", "contracted", "lost"] as const;
+export type DealStage = (typeof DEAL_STAGES)[number];
+export interface Deal { stage: DealStage; contractDate: string | null; note: string | null; updatedAt: string; updatedBy: string }
+
+/** `file` is the private storage name. Requests made before files were stored have none. */
+export interface Attachment { name: string; size: number; type: string; file?: string }
+
 /** One message in a consultation's conversation. The customer's first request is Consultation.message, not an entry here. */
 export interface ConsultationMessage {
   id: string;
@@ -108,7 +127,7 @@ export interface Consultation {
   schedule: string | null;
   message: string;
   details: Record<string, string>;
-  attachments: { name: string; size: number; type: string }[];
+  attachments: Attachment[];
   relatedCompanySlug: string | null;
   status: ConsultationStatus;
   assignee: string | null;
@@ -121,6 +140,11 @@ export interface Consultation {
   /** When the customer last opened the conversation on My Page. */
   customerReadAt?: string | null;
   starred?: boolean;
+  deal?: Deal;
+  /** Which page the request came from: the website, the trade-fair page, or a QR code. */
+  channel?: "web" | "expo" | "qr";
+  /** QR campaign code, when the visitor scanned one. */
+  campaign?: string | null;
   isDemo: boolean;
   createdAt: string;
   updatedAt: string;
@@ -141,13 +165,18 @@ export interface User {
   emailVerified: boolean;
   suspended: boolean;
   favorites: string[]; // company slugs
+  /** Sessions made before this moment are no longer valid. */
+  passwordChangedAt?: string | null;
   isDemo: boolean;
   createdAt: string;
 }
 
-/** China trade show listing. Shown to approved company members only. */
+/** Korean or Chinese trade show listing. */
 export interface Exhibition {
   id: string;
+  country: "KR" | "CN";
+  /** Dates are only shown as a confirmed schedule when an admin checked the official announcement. */
+  scheduleStatus: "confirmed" | "unconfirmed";
   name: L10n;
   startDate: string | null; // YYYY-MM-DD; null when the official dates are not confirmed yet
   endDate: string | null;
@@ -176,6 +205,23 @@ export interface Post {
   isDemo: boolean;
 }
 
+export interface Notice {
+  id: string;
+  title: L10n;
+  body: L10n;
+  pinned: boolean;
+  published: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A QR code printed for a fair, a business card or a leaflet. Opens /qr/<code>. */
+export interface QrCampaign { id: string; code: string; name: string; createdAt: string; scans: number }
+
+/** In-app notice for admins and staff. Never contains the customer's contact details. */
+export interface AdminNotification { id: string; kind: "consultation"; title: string; href: string; at: string; readBy: string[] }
+
 export interface Faq { id: string; q: L10n; a: L10n; group: string; order: number }
 
 export interface Plan {
@@ -186,6 +232,48 @@ export interface Plan {
   isPublic: boolean;
   discountRate: number;
   vatIncluded: boolean;
+  /** Contract terms. An empty one is shown as "to be agreed", never guessed. */
+  terms?: PlanTerms;
+}
+export const PLAN_TERM_KEYS = ["scope", "support", "extra", "overage"] as const;
+export type PlanTermKey = (typeof PLAN_TERM_KEYS)[number];
+export type PlanTerms = Record<PlanTermKey, L10n | null>;
+
+/** Per-request price list. The single source for /pricing, /rates, checkout and the price list PDF. */
+export interface ServicePrice {
+  key: string;
+  name: L10n;
+  /** KRW, VAT excluded. null = quoted case by case. */
+  price: number | null;
+  /** true = "from" price, false = fixed price. */
+  from: boolean;
+  note: L10n | null;
+  /** Consultation service preset. */
+  service: string;
+  /** Can be ordered through checkout. */
+  buyable: boolean;
+  order: number;
+}
+
+export interface CeoProfile {
+  name: L10n | null;
+  title: L10n | null;
+  /** Greeting or message. */
+  message: L10n | null;
+  /** One line per career entry. Only facts the owner entered. */
+  career: { ko: string[]; zh: string[] };
+  expertise: { ko: string[]; zh: string[] };
+  photo: string | null;
+}
+export interface AboutContent {
+  purpose: L10n;
+  role: L10n;
+  vision: L10n;
+  values: { title: L10n; desc: L10n }[];
+  strengths: { title: L10n; desc: L10n }[];
+  ceo: CeoProfile;
+  /** Cooperation network. Empty until the owner registers real partners. */
+  network: { id: string; region: L10n; role: L10n; desc: L10n | null }[];
 }
 
 export interface AuditLog { id: string; actor: string; action: string; target: string; at: string }
@@ -201,6 +289,14 @@ export interface SiteSettings {
   naverVerification: string | null;
   googleVerification: string | null;
   demoDataEnabled: boolean;
+  /** demo = test site with sample data. live = only verified, real data is shown. Owner only. */
+  operationMode: "demo" | "live";
+  /** Off by default: trade shows are for approved company members. */
+  exhibitionsPublic: boolean;
+  /** Contact channels. Buttons appear on the site only when a value is registered. */
+  kakaoUrl: string | null;
+  wechatId: string | null;
+  wechatQr: string | null;
 }
 
 // ───────── Payments (Phase 2) ─────────

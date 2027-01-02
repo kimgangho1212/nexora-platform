@@ -3,14 +3,16 @@ import type { L10n } from "./utils";
 /**
  * Public rate card shown at /rates. Prices are "from" amounts in KRW, VAT excluded.
  * This list is informational: items are ordered through a consultation, not checkout.
- * Checkout prices live in ONE_OFF_PRICES (src/lib/demo/content.ts) and are unchanged.
+ * An item whose key is also in the stored price list (/admin/pricing) always shows that price instead of the one here.
  */
 export interface RateItem {
   key: string;
   name: L10n;
   desc: L10n;
-  /** Starting price in KRW (VAT excluded). */
-  price: number;
+  /** Starting price in KRW (VAT excluded). null = quoted case by case. */
+  price: number | null;
+  /** false = fixed price. Default: a "from" price. */
+  from?: boolean;
   unit: L10n;
   /** Consultation service preset for the CTA link. */
   service: string;
@@ -45,9 +47,9 @@ export const RATE_GROUPS: RateGroup[] = [
     title: { ko: "실사·출장", zh: "验厂·出差" },
     lead: { ko: "현지 파트너가 직접 가서 확인하거나, 고객의 중국 출장을 함께 준비하고 동행합니다.", zh: "由当地合作伙伴实地核实，或协助客户筹备并陪同中国出差。" },
     items: [
-      { key: "factory_audit", name: { ko: "공장 현장 실사", zh: "工厂实地验厂" }, desc: { ko: "현지 파트너 방문, 사진·영상·체크리스트 보고서", zh: "当地伙伴到访，提供照片、视频及检查清单报告" }, price: 500000, unit: { ko: "1곳", zh: "每家" }, service: "factory-inspection", travelExtra: true },
+      { key: "factory_audit", name: { ko: "공장 현장 실사", zh: "工厂实地验厂" }, desc: { ko: "현지 파트너 방문, 사진·영상·체크리스트 보고서", zh: "当地伙伴到访，提供照片、视频及检查清单报告" }, price: null, unit: { ko: "1곳", zh: "每家" }, service: "factory-inspection", travelExtra: true },
       { key: "trip_planning", name: { ko: "중국 출장 일정 기획", zh: "中国出差行程规划" }, desc: { ko: "방문할 공장·전시회 선정, 동선과 미팅 일정 정리", zh: "筛选拟访工厂与展会，整理路线与会谈日程" }, price: 300000, unit: PER_CASE, service: "general" },
-      { key: "trip_escort", name: { ko: "중국 출장 동행 통역", zh: "中国出差陪同翻译" }, desc: { ko: "공장 방문·상담 통역, 현지 이동과 일정 조율", zh: "工厂参观与商谈翻译，当地出行与日程协调" }, price: 500000, unit: { ko: "1일", zh: "每天" }, service: "general", travelExtra: true },
+      { key: "trip_escort", name: { ko: "중국 출장 동행 통역", zh: "中国出差陪同翻译" }, desc: { ko: "공장 방문·상담 통역, 현지 이동과 일정 조율", zh: "工厂参观与商谈翻译，当地出行与日程协调" }, price: null, unit: { ko: "1일", zh: "每天" }, service: "general", travelExtra: true },
       { key: "exhibition_escort", name: { ko: "중국 전시회 동행", zh: "中国展会陪同" }, desc: { ko: "캔톤페어 등 전시회 부스 상담 통역과 업체 정리", zh: "广交会等展会摊位洽谈翻译及供应商整理" }, price: 500000, unit: { ko: "1일", zh: "每天" }, service: "general", travelExtra: true },
     ],
   },
@@ -57,7 +59,9 @@ export const RATE_GROUPS: RateGroup[] = [
     lead: { ko: "중국 거래처와의 미팅을 준비하고 통역합니다. 미팅 후 회의록을 한국어로 정리해 드립니다.", zh: "协助准备并翻译与合作方的会谈，会后提供中韩文会议纪要。" },
     items: [
       { key: "video_meeting", name: { ko: "화상 미팅 통역", zh: "视频会议翻译" }, desc: { ko: "위챗·줌 미팅 통역, 회의록 포함", zh: "微信·Zoom会议翻译，含会议纪要" }, price: 100000, unit: { ko: "1시간", zh: "每小时" }, service: "general" },
-      { key: "korea_meeting", name: { ko: "국내 대면 미팅 통역·동행", zh: "韩国当面会谈翻译陪同" }, desc: { ko: "한국에 방문한 중국 거래처와의 미팅 통역", zh: "为来韩中国客户的会谈提供翻译" }, price: 300000, unit: { ko: "반일(4시간)", zh: "半天（4小时）" }, service: "general" },
+      { key: "half_day_interpreting", name: { ko: "반일 수행통역", zh: "半天陪同翻译" }, desc: { ko: "중국 거래처와의 미팅 통역과 동행", zh: "与中国合作方会谈的翻译与陪同" }, price: 250000, from: false, unit: { ko: "반일", zh: "半天" }, service: "business-communication" },
+      { key: "full_day_interpreting", name: { ko: "전일 수행통역", zh: "全天陪同翻译" }, desc: { ko: "하루 일정의 미팅·현장 통역과 동행", zh: "全天会谈与现场翻译及陪同" }, price: 400000, from: false, unit: { ko: "전일", zh: "全天" }, service: "business-communication" },
+      { key: "doc_translation", name: { ko: "계약서 및 기업 문서 번역", zh: "合同及企业文件翻译" }, desc: { ko: "계약서, 제안서, 회사 소개 자료 번역", zh: "合同、提案书、公司介绍资料翻译" }, price: null, unit: PER_CASE, service: "business-communication" },
       { key: "china_meeting", name: { ko: "중국 현지 미팅 대행", zh: "中国当地会谈代办" }, desc: { ko: "고객 대신 현지 파트너가 참석해 협의하고 회의록 전달", zh: "由当地伙伴代表客户出席洽谈并提供会议纪要" }, price: 300000, unit: { ko: "1회", zh: "每次" }, service: "general", travelExtra: true },
       { key: "meeting_prep", name: { ko: "미팅 준비 패키지", zh: "会谈准备套餐" }, desc: { ko: "상대 기업 사전 조사, 질문 목록, 중국어 제안서", zh: "对方企业事先调查、问题清单、中文提案书" }, price: 200000, unit: PER_CASE, service: "general" },
     ],

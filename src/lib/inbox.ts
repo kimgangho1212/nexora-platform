@@ -1,3 +1,4 @@
+import { isLiveMode } from "./repo";
 import type { Consultation, ConsultationMessage } from "./types";
 
 export type InboxFilter = "all" | "unread" | "needs_reply" | "replied" | "closed" | "starred";
@@ -82,4 +83,12 @@ export function fullTime(iso: string, locale = "ko") {
   return new Date(iso).toLocaleString(locale === "zh" ? "zh-CN" : "ko-KR", {
     year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul",
   });
+}
+
+/**
+ * Whether a customer may see a consultation. A guest request is matched by email only in demo mode:
+ * sign-up does not verify email yet, so in live mode anyone could claim someone else's address.
+ */
+export function ownsConsultation(user: { id: string; email: string }, c: Consultation) {
+  return c.userId === user.id || (!isLiveMode() && !!c.email && c.email === user.email);
 }

@@ -38,6 +38,10 @@ export function toCSV(rows: (string | number | null | undefined)[][]): string {
 export const IMPORT_FIELDS = [
   { key: "nameKo", label: "한국어 기업명", aliases: ["nameko", "기업명", "한국어기업명", "회사명"] },
   { key: "nameZh", label: "중국어 기업명 *", aliases: ["namezh", "중국어기업명", "企业名称", "公司名称"] },
+  { key: "sampleAvailable", label: "샘플 제작 (Y/N)", aliases: ["sampleavailable", "샘플", "샘플제작", "打样"] },
+  { key: "capacity", label: "생산 능력", aliases: ["capacity", "생산능력", "产能"] },
+  { key: "exportExperience", label: "수출 경험", aliases: ["exportexperience", "수출경험", "出口经验"] },
+  { key: "certifications", label: "보유 인증", aliases: ["certifications", "인증", "보유인증", "认证"] },
   { key: "nameEn", label: "영문 기업명", aliases: ["nameen", "영문기업명", "english name"] },
   { key: "creditCode", label: "통일사회신용코드", aliases: ["creditcode", "신용코드", "统一社会信用代码"] },
   { key: "region", label: "지역(성/시) *", aliases: ["region", "지역", "省份", "地区"] },

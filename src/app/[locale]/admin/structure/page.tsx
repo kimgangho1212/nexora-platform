@@ -56,6 +56,12 @@ export default async function AdminSitePage({ params }: { params: Promise<{ loca
                   <input type="checkbox" name="hidden" defaultChecked={n.hidden} />{n.hidden ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
                 </label>
                 <button type="submit" className="btn-navy btn-sm">저장</button>
+                <details className="order-last md:col-span-full">
+                  <summary className="cursor-pointer px-1 text-xs font-semibold text-gold-dark">하위 메뉴 {n.children?.length ?? 0}개 수정</summary>
+                  <label className="mt-2 grid gap-1 text-xs text-ink-muted">한 줄에 하나씩 &ldquo;한국어 이름 | 중국어 이름 | /주소&rdquo; 순서로 적어 주세요.
+                    <textarea name="children" rows={Math.max(3, (n.children?.length ?? 0) + 1)} defaultValue={n.children?.map((c) => `${c.label.ko} | ${c.label.zh} | ${c.href}`).join("\n")} className="input py-2 font-mono text-xs" data-testid={`nav-children-${n.id}`} />
+                  </label>
+                </details>
               </form>
               <form action={deleteNavItem}>
                 <input type="hidden" name="id" value={n.id} />

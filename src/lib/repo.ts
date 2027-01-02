@@ -1,7 +1,7 @@
 import "server-only";
 import type { BannerPlacement } from "@/lib/site/types";
 import { db } from "./demo/store";
-import type { Category, Company, CompanyType, Exhibition, NavItem, User, Verification } from "./types";
+import type { Category, Company, CompanyType, Exhibition, NavItem, Notice, ServicePrice, User, CompanyVerification } from "./types";
 import { REGIONS } from "./demo/reference";
 
 const byOrder = <T extends { order?: number }>(a: T, b: T) => (a.order ?? 0) - (b.order ?? 0);
@@ -36,16 +36,31 @@ export interface CompanyQuery {
   odm?: boolean;
   exportable?: boolean;
   maxMoq?: number;
-  verification?: Verification | "";
+  verification?: CompanyVerification | "";
   sort?: "relevance" | "newest" | "updated";
   page?: number;
   pageSize?: number;
 }
 
-function visibleCompanies(): Company[] {
-  const d = db();
-  return d.companies.filter((c) => c.isPublic && (d.settings.demoDataEnabled || !c.isDemo));
+/** The owner switched the site to real operation at /admin/mode. */
+export function isLiveMode() {
+  return db().settings.operationMode === "live";
 }
+/** Sample data is never shown in live mode, whatever the demo switch says. */
+export function showDemoData() {
+  return !isLiveMode() && db().settings.demoDataEnabled;
+}
+
+/** Live mode shows only real companies whose registration was checked. */
+export function isCompanyVisible(c: Company) {
+  if (!c.isPublic) return false;
+  if (isLiveMode()) return !c.isDemo && c.verification !== "unverified";
+  return db().settings.demoDataEnabled || !c.isDemo;
+}
+function visibleCompanies(): Company[] {
+  return db().companies.filter(isCompanyVisible);
+}
+const VERIFICATION_RANK: Record<CompanyVerification, number> = { unverified: 0, basic: 1, detailed: 2, onsite: 3 };
 
 function score(c: Company, q: string, type: CompanyQuery["type"]) {
   const needle = q.toLowerCase();
@@ -94,7 +109,7 @@ export function searchCompanies(query: CompanyQuery) {
   scored.sort((a, b) => {
     if (sort === "newest") return b.c.createdAt.localeCompare(a.c.createdAt);
     if (sort === "updated") return b.c.updatedAt.localeCompare(a.c.updatedAt);
-    return b.s - a.s || Number(b.c.verification === "verified") - Number(a.c.verification === "verified") || b.c.updatedAt.localeCompare(a.c.updatedAt);
+    return b.s - a.s || VERIFICATION_RANK[b.c.verification] - VERIFICATION_RANK[a.c.verification] || b.c.updatedAt.localeCompare(a.c.updatedAt);
   });
   const total = scored.length;
   const items = scored.slice((page - 1) * pageSize, page * pageSize).map((x) => x.c);
@@ -114,15 +129,15 @@ export function similarCompanies(c: Company) {
 }
 
 export function publishedPosts() {
-  return db().posts.filter((p) => p.status === "published").sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+  return db().posts.filter((p) => p.status === "published" && !(isLiveMode() && p.isDemo)).sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
 }
 
 export function getPost(slug: string) {
-  return db().posts.find((p) => p.slug === slug && p.status === "published") ?? null;
+  return publishedPosts().find((p) => p.slug === slug) ?? null;
 }
 
 export function publicExperts() {
-  return db().experts.filter((e) => e.approved && (db().settings.demoDataEnabled || !e.isDemo));
+  return db().experts.filter((e) => e.approved && (showDemoData() || !e.isDemo));
 }
 
 export function faqs() {
@@ -142,6 +157,7 @@ export type ExhibitionAccess = "ok" | "login" | "notCompany" | "pending";
 
 /** Approved Korean/Chinese company members and admins can read trade show info. */
 export function exhibitionAccess(user: User | null): ExhibitionAccess {
+  if (db().settings.exhibitionsPublic) return "ok";
   if (!user) return "login";
   if (user.role === "admin" || user.role === "staff") return "ok";
   if (user.role !== "kr_company" && user.role !== "cn_company") return "notCompany";
@@ -149,10 +165,16 @@ export function exhibitionAccess(user: User | null): ExhibitionAccess {
 }
 
 /** Upcoming first (by start date), then entries without confirmed dates, then past ones. */
-export function listExhibitions(opts: { industry?: string; past?: boolean } = {}): Exhibition[] {
+export function listExhibitions(opts: { industry?: string; past?: boolean; country?: "KR" | "CN"; q?: string; month?: string } = {}): Exhibition[] {
   const d = db();
   const today = new Date().toISOString().slice(0, 10);
-  const list = d.exhibitions.filter((e) => e.isPublic && (d.settings.demoDataEnabled || !e.isDemo) && (!opts.industry || e.industries.includes(opts.industry)));
+  const q = opts.q?.trim().toLowerCase();
+  const hay = (e: Exhibition) => [e.name.ko, e.name.zh, e.city.ko, e.city.zh, e.venue?.ko, e.venue?.zh, e.organizer, ...e.industries.flatMap((s) => [categoryBySlug(s)?.name.ko, categoryBySlug(s)?.name.zh])].join(" ").toLowerCase();
+  // The month filter only matches fairs with confirmed dates.
+  const inMonth = (e: Exhibition) => !!e.startDate && e.scheduleStatus === "confirmed" && e.startDate.slice(0, 7) <= opts.month! && (e.endDate ?? e.startDate).slice(0, 7) >= opts.month!;
+  const list = d.exhibitions.filter((e) => e.isPublic && (showDemoData() || !e.isDemo)
+    && (!opts.industry || e.industries.includes(opts.industry)) && (!opts.country || e.country === opts.country)
+    && (!q || hay(e).includes(q)) && (!opts.month || inMonth(e)));
   const isPast = (e: Exhibition) => !!(e.endDate ?? e.startDate) && (e.endDate ?? e.startDate)! < today;
   return list
     .filter((e) => (opts.past ? isPast(e) : !isPast(e)))
@@ -161,7 +183,21 @@ export function listExhibitions(opts: { industry?: string; past?: boolean } = {}
 
 export function getExhibition(id: string) {
   const e = db().exhibitions.find((x) => x.id === id);
-  return e && e.isPublic ? e : null;
+  return e && e.isPublic && (showDemoData() || !e.isDemo) ? e : null;
+}
+
+// ───────── Price list, notices, company introduction ─────────
+export function servicePrices(): ServicePrice[] {
+  return [...db().servicePrices].sort(byOrder);
+}
+export function servicePrice(key: string) {
+  return db().servicePrices.find((p) => p.key === key);
+}
+export function about() {
+  return db().about;
+}
+export function publishedNotices(): Notice[] {
+  return db().notices.filter((n) => n.published).sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
 }
 
 // ───────── Site content (admin CMS) ─────────

@@ -1,5 +1,6 @@
 "use client";
 
+import { COMPANY_VERIFICATIONS } from "@/lib/types";
 import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -119,7 +120,7 @@ export function SearchControls({ regions, categories, companyTypes = ["manufactu
             <label htmlFor="f-ver" className="label">{t("verification")}</label>
             <select id="f-ver" className="input" value={sp.get("verification") ?? ""} onChange={(e) => update({ verification: e.target.value })}>
               <option value="">{tc("all")}</option>
-              {(["verified", "pending", "unverified"] as const).map((v) => <option key={v} value={v}>{t(`verif.${v}`)}</option>)}
+              {COMPANY_VERIFICATIONS.map((v) => <option key={v} value={v}>{t(`verif.${v}`)}</option>)}
             </select>
           </div>
           <button type="button" className="btn-outline btn-sm" onClick={() => { setQ(""); const c = sp.get("category"); start(() => router.replace(isService && c ? `${pathname}?category=${c}` : pathname)); }}>{t("resetFilters")}</button>

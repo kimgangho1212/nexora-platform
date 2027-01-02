@@ -6,7 +6,8 @@ import type { Exhibition } from "@/lib/types";
 import { formatDate, tr } from "@/lib/utils";
 
 export function scheduleText(e: Exhibition, locale: string, tbd: string) {
-  if (!e.startDate) return tbd;
+  // Dates nobody checked against the official announcement are never shown as a schedule.
+  if (!e.startDate || e.scheduleStatus !== "confirmed") return tbd;
   const a = formatDate(e.startDate, locale);
   const b = e.endDate && e.endDate !== e.startDate ? formatDate(e.endDate, locale) : null;
   return b ? `${a} ~ ${b}` : a!;

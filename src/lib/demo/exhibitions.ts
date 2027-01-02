@@ -7,7 +7,7 @@ import type { Exhibition } from "../types";
  */
 export function buildExhibitions(): Exhibition[] {
   const now = new Date().toISOString();
-  const base = { startDate: null, endDate: null, isPublic: true, isDemo: true, createdAt: now, updatedAt: now };
+  const base = { country: "CN" as const, scheduleStatus: "unconfirmed" as const, startDate: null, endDate: null, isPublic: true, isDemo: true, createdAt: now, updatedAt: now };
   return [
     {
       ...base,

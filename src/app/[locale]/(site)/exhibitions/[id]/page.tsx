@@ -54,7 +54,7 @@ export default async function ExhibitionDetail({ params }: { params: Promise<{ l
         </div>
         <aside className="card h-fit p-6">
           <p className="text-sm leading-6 text-ink-muted">{t("desc")}</p>
-          <Link href={`/consultation?service=china-trade&q=${encodeURIComponent(tr(e.name, locale))}`} className="btn-gold mt-4 w-full">{t("consult")}</Link>
+          <Link href={`/consultation?service=expo&q=${encodeURIComponent(tr(e.name, locale))}`} className="btn-gold mt-4 w-full">{t("consult")}</Link>
         </aside>
       </div>
     </div>

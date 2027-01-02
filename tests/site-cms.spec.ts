@@ -149,6 +149,6 @@ test.describe.serial("Admin site editor (CMS)", () => {
     await page.goto("/");
     await expect(page.locator('style[data-testid="theme-override"]')).toHaveCount(0);
     await expect(page.locator('[data-section="faq"]')).toHaveCount(1);
-    await expect(page.getByTestId("home-hero").getByText("NEXORA").first()).toBeVisible();
+    await expect(page.getByTestId("home-hero").getByText("넥소라").first()).toBeVisible();
   });
 });

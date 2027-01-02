@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { HBar } from "@/components/admin/Charts";
 import { db } from "@/lib/demo/store";
-import { isDemoMode } from "@/lib/config";
+import { isLiveMode } from "@/lib/repo";
 import { formatDate, formatKRW } from "@/lib/utils";
 import { revenueSummary } from "@/lib/payments/service";
 import { getCurrentUser } from "@/lib/auth";
@@ -47,7 +47,7 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-extrabold">대시보드</h1><p className="text-sm text-ink-muted">{isDemoMode() ? "Demo Mode: 데모 데이터와 실제 입력 데이터를 구분해 집계합니다." : "운영 모드"}</p></div>
+        <div><h1 className="text-2xl font-extrabold">대시보드</h1><p className="text-sm text-ink-muted">{isLiveMode() ? "운영 모드" : "데모 모드: 데모 데이터와 실제 입력 데이터를 구분해 집계합니다."}</p></div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (

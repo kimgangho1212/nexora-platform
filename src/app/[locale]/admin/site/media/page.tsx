@@ -8,7 +8,8 @@ import { formatDate } from "@/lib/utils";
 export default async function AdminSiteMedia({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const list = db().media;
-  const json = JSON.stringify(siteContent());
+  const d = db();
+  const json = JSON.stringify([siteContent(), d.about.ceo.photo, d.settings.wechatQr, d.companies.map((c) => [c.photos, c.productPhotos])]);
   return (
     <div className="grid gap-5">
       <MediaUploader />

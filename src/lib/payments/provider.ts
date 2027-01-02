@@ -1,4 +1,5 @@
 import "server-only";
+import { db } from "../demo/store";
 import type { Payment, PaymentProviderId } from "../types";
 
 /**
@@ -91,8 +92,9 @@ export function isLivePaymentConfigured() {
   return process.env.PAYMENT_PROVIDER === "toss" && Boolean(process.env.TOSS_SECRET_KEY && process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY);
 }
 
+/** Real payments need both a configured PG and the site switched to live mode. Otherwise every order is a test order. */
 export function getProvider(): PaymentProvider {
-  return isLivePaymentConfigured() ? tossProvider : testProvider;
+  return isLivePaymentConfigured() && db().settings.operationMode === "live" ? tossProvider : testProvider;
 }
 
 export function providerById(id: PaymentProviderId): PaymentProvider | null {

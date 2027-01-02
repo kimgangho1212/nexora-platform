@@ -15,15 +15,15 @@ async function login(page: Page, email: string, password: string) {
 test.describe.serial("NEXORA core scenarios", () => {
   test("1-2. guest searches companies and opens a detail page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("중국 비즈니스의 모든 것");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("귀사의 중국 비즈니스");
     await page.getByLabel("기업명, 제품명, 업종, 지역을 검색하세요.").fill("전자");
     await page.getByRole("search").getByRole("button").click();
     await expect(page).toHaveURL(/\/companies\?q=/);
     await expect(page.getByTestId("result-count")).not.toContainText(" 0건");
     await page.getByRole("link", { name: "상세보기" }).first().click();
     await expect(page).toHaveURL(/\/companies\/demo-/);
-    await expect(page.getByText("통일사회신용코드")).toBeVisible();
-    await expect(page.getByText("미확인").first()).toBeVisible();
+    await expect(page.getByText("통일사회신용코드").first()).toBeVisible();
+    await expect(page.getByText("확인 필요").first()).toBeVisible();
     await expect(page.getByText("DEMO").first()).toBeVisible();
   });
 
@@ -58,9 +58,9 @@ test.describe.serial("NEXORA core scenarios", () => {
   test("5. customer requests a company investigation and gets a ticket", async ({ page }) => {
     await login(page, USER.email, USER.password);
     await page.goto("/companies/demo-xinda-electronics");
-    await page.getByRole("link", { name: "기업 조사 신청" }).click();
+    await page.getByRole("link", { name: "기업 조사 요청" }).first().click();
     await expect(page.getByLabel("관심 서비스")).toHaveValue("company-investigation");
-    await page.getByLabel("상담 내용").fill("E2E 테스트: 이 기업의 등록 정보와 위험요소 조사를 원합니다.");
+    await page.getByLabel("상세 요청사항").fill("E2E 테스트: 이 기업의 등록 정보와 위험요소 조사를 원합니다.");
     await page.getByText("개인정보 수집 및 이용에 동의합니다. (필수)").click();
     await page.getByRole("button", { name: "상담 신청하기" }).click();
     await expect(page.getByTestId("ticket")).toContainText("NX-");
@@ -188,9 +188,9 @@ test.describe.serial("NEXORA core scenarios", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("中国企业搜索");
     await page.goto("/");
     await expect(page).toHaveURL(/\/zh/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("中国业务的一切");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("您的中国业务");
     await page.getByRole("button", { name: "한국어" }).first().click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("중국 비즈니스의 모든 것");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("귀사의 중국 비즈니스");
   });
 
   test("SEO landing pages have unique titles, canonical and hreflang", async ({ page }) => {
@@ -228,7 +228,7 @@ test("desktop 1280px: no horizontal overflow on key pages", async ({ page }) => 
 test("home hero slider and news carousel work", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByTestId("home-hero");
-  await expect(hero.getByRole("heading", { level: 1 })).toContainText("NEXORA");
+  await expect(hero.getByRole("heading", { level: 1 })).toContainText("넥소라가 함께합니다");
   await expect(hero.getByText("01", { exact: true })).toBeVisible();
   await page.getByTestId("hero-pause").click();
   await page.getByTestId("hero-next").click();

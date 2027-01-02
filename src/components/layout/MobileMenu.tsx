@@ -11,10 +11,10 @@ import { Icon } from "@/components/Icon";
 import { cn } from "@/lib/utils";
 import { categoryHref, useActiveMenu, type MenuCategory, type MenuItem } from "./MainNav";
 
-export function MobileMenu({ items, cats, allLabel, loggedIn, isAdmin }: { items: MenuItem[]; cats: MenuCategory[]; allLabel: string; loggedIn: boolean; isAdmin: boolean }) {
+export function MobileMenu({ items, cats, allLabel, industryLabel, loggedIn, isAdmin }: { items: MenuItem[]; cats: MenuCategory[]; allLabel: string; industryLabel: string; loggedIn: boolean; isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const active = useActiveMenu(items);
+  const { id: active, child: activeChild } = useActiveMenu(items);
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const pathname = usePathname();
@@ -53,23 +53,37 @@ export function MobileMenu({ items, cats, allLabel, loggedIn, isAdmin }: { items
                       >
                         {n.label}
                       </Link>
-                      {n.dropdown && (
+                      {(n.dropdown || !!n.children?.length) && (
                         <button type="button" aria-expanded={isOpen} aria-label={`${n.label} ${allLabel}`} onClick={() => setExpanded(isOpen ? null : n.id)} className="grid h-12 w-12 place-items-center rounded-lg text-ink-subtle hover:bg-surface">
                           <ChevronDown className={cn("h-5 w-5 transition-transform", isOpen && "rotate-180 text-gold-dark")} aria-hidden />
                         </button>
                       )}
                     </div>
-                    {n.dropdown && isOpen && (
-                      <ul className="mb-2 ml-3 grid grid-cols-2 gap-1 border-l-2 border-gold/40 pl-2" data-testid={`mobile-mega-${n.id}`}>
-                        {cats.map((c) => (
-                          <li key={c.slug}>
-                            <Link href={categoryHref(n.href, c.slug)} className="flex min-h-[40px] items-center gap-2 rounded-lg px-2 text-[13.5px] text-ink hover:bg-surface">
-                              <Icon name={c.icon} className="h-4 w-4 shrink-0 text-gold-dark" />
-                              <span className="leading-tight">{c.label}</span>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
+                    {isOpen && (
+                      <div className="mb-2 ml-3 border-l-2 border-gold/40 pl-2" data-testid={`mobile-mega-${n.id}`}>
+                        <ul>
+                          {n.children?.map((c) => (
+                            <li key={c.id}>
+                              <Link href={c.href} onClick={() => setOpen(false)} aria-current={activeChild === c.id ? "page" : undefined} className={cn("flex min-h-[44px] items-center rounded-lg px-3 text-[15px] hover:bg-surface", activeChild === c.id ? "font-semibold text-gold-dark" : "text-ink")}>{c.label}</Link>
+                            </li>
+                          ))}
+                        </ul>
+                        {n.dropdown && (
+                          <>
+                            {!!n.children?.length && <p className="mt-2 px-3 text-xs font-semibold text-ink-subtle">{industryLabel}</p>}
+                            <ul className="mt-1 grid grid-cols-2 gap-1">
+                              {cats.map((c) => (
+                                <li key={c.slug}>
+                                  <Link href={categoryHref(n.href, c.slug)} className="flex min-h-[40px] items-center gap-2 rounded-lg px-2 text-[13.5px] text-ink hover:bg-surface">
+                                    <Icon name={c.icon} className="h-4 w-4 shrink-0 text-gold-dark" />
+                                    <span className="leading-tight">{c.label}</span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </div>
                     )}
                   </li>
                 );
@@ -77,15 +91,16 @@ export function MobileMenu({ items, cats, allLabel, loggedIn, isAdmin }: { items
               <li><Link href="/experts" className="flex min-h-[48px] items-center rounded-lg px-3 text-[16px] font-semibold text-navy hover:bg-surface">{t("experts")}</Link></li>
             </ul>
             <div className="grid gap-2 border-t border-line p-4">
+              <Link href="/consultation" className="btn-gold">{t("freeConsult")}</Link>
               {loggedIn ? (
                 <>
                   <Link href={isAdmin ? "/admin" : "/dashboard"} className="btn-navy">{isAdmin ? t("admin") : t("dashboard")}</Link>
                 </>
               ) : (
-                <>
+                <div className="grid grid-cols-2 gap-2">
                   <Link href="/login" className="btn-outline">{t("login")}</Link>
                   <Link href="/signup" className="btn-navy">{t("signup")}</Link>
-                </>
+                </div>
               )}
             </div>
           </nav>
