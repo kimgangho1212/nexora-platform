@@ -1,4 +1,4 @@
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { SEARCH_KEYWORD_RESEARCH } from "@/lib/demo/reference";
 import { Link } from "@/i18n/routing";
 import { ImagePicker } from "@/components/admin/site/ImagePicker";
@@ -7,6 +7,7 @@ import { savePlan, saveSettings } from "@/app/actions/admin";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function AdminSettings() {
+  await ready();
   const owner = (await getCurrentUser())?.role === "admin";
   const s = db().settings;
   const f = (name: string, label: string, v: string | null, help?: string) => (

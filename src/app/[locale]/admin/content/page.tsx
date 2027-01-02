@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/routing";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { POST_CATEGORIES } from "@/lib/demo/content";
 import { deleteFaq, deletePost, saveFaq, savePost, updatePostStatus } from "@/app/actions/admin";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
@@ -7,6 +7,7 @@ import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 const ST = { draft: "초안", review: "검토 중", published: "공개" } as const;
 
 export default async function AdminContent({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+  await ready();
   const { edit } = await searchParams;
   const d = db();
   const editing = edit ? d.posts.find((p) => p.slug === edit) : undefined;

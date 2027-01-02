@@ -12,11 +12,17 @@ import type { MediaItem, SiteContent } from "../site/types";
 import { defaultSiteContent, normalizeSiteContent } from "../site/defaults";
 import { CATEGORIES } from "./reference";
 import { cloneNav } from "@/components/layout/nav";
+import { isDatabaseMode } from "../config";
+import { remoteAudit, remoteDb, remoteForget, remoteNext, remoteQrScan, remoteReady, remoteSave } from "../data/remote";
 
 /**
- * Demo Mode data store.
- * In-memory, persisted best-effort to .demo-data/db.json so a local dev server
- * keeps state across restarts. NOT for production — production uses Supabase.
+ * The app's data store.
+ * With Supabase keys it reads and writes the database (see ../data/remote.ts).
+ * Without them it is Demo Mode: in memory, saved best-effort to .demo-data/db.json so a local dev server
+ * keeps state across restarts. On Vercel that file is temporary.
+ *
+ * Every page, layout, route and action starts with `await ready()`, and every change ends with `await save()`.
+ * `npm run check:store` verifies the first rule.
  */
 export interface DemoDB {
   version: number;
@@ -159,55 +165,60 @@ function seed(): DemoDB {
   };
 }
 
+/** Brings data saved by an older version of the site up to date. Safe to run again on current data. */
+function upgrade(parsed: DemoDB) {
+  // Upgrade older demo files in place (Phase 2 added payments).
+  parsed.payments ??= [];
+  parsed.subscriptions ??= [];
+  parsed.orderSeq ??= 0;
+  parsed.exhibitions ??= buildExhibitions();
+  parsed.siteContent = normalizeSiteContent(parsed.siteContent);
+  parsed.media ??= [];
+  parsed.removedCategories ??= [];
+  parsed.categories ??= seedCategories();
+  // New default categories appear in older files unless the admin removed them.
+  for (const c of seedCategories()) {
+    if (!parsed.categories.some((x) => x.slug === c.slug) && !parsed.removedCategories.includes(c.slug)) parsed.categories.push(c);
+  }
+  // Fill in group, description and keywords on categories saved before those fields existed.
+  for (const c of seedCategories()) {
+    const x = parsed.categories.find((y) => y.slug === c.slug);
+    if (!x) continue;
+    x.group ??= c.group;
+    if (!x.desc && c.desc) x.desc = { ...c.desc };
+    if (!x.keywords && c.keywords) x.keywords = { ...c.keywords };
+  }
+  if (!parsed.navItems || (parsed.navVersion ?? 1) < NAV_VERSION) {
+    parsed.navItems = cloneNav();
+    parsed.navVersion = NAV_VERSION;
+  }
+  // 2026-12-28: price list, company introduction, notices, QR codes, notifications and operation mode.
+  parsed.servicePrices ??= clone(DEFAULT_SERVICE_PRICES);
+  parsed.about = { ...clone(DEFAULT_ABOUT), ...parsed.about };
+  parsed.notices ??= [];
+  parsed.qrCampaigns ??= [];
+  parsed.notifications ??= [];
+  parsed.settings = { ...parsed.settings, operationMode: parsed.settings.operationMode ?? "demo", exhibitionsPublic: parsed.settings.exhibitionsPublic ?? false, kakaoUrl: parsed.settings.kakaoUrl ?? null, wechatId: parsed.settings.wechatId ?? null, wechatQr: parsed.settings.wechatQr ?? null };
+  if (parsed.settings.companyIntro.ko === OLD_COMPANY_INTRO_KO) parsed.settings.companyIntro = { ...COMPANY_INTRO };
+  parsed.companies.forEach(upgradeCompany);
+  for (const e of parsed.exhibitions) {
+    e.country ??= "CN";
+    // Older entries were saved without a check of the official dates.
+    e.scheduleStatus ??= "unconfirmed";
+  }
+  // Default FAQ answers that explained the old verification marks, unless an admin rewrote them.
+  for (const f of FAQS) {
+    const x = parsed.faqs.find((y) => y.id === f.id);
+    if (x && (x.q.ko.includes("'검증 완료' 표시는") || (x.id === "f3" && x.a.ko.includes("'미확인'으로")))) { x.q = { ...f.q }; x.a = { ...f.a }; }
+  }
+}
+
 function load(): DemoDB {
   try {
     if (fs.existsSync(FILE)) {
       const parsed = JSON.parse(fs.readFileSync(FILE, "utf8")) as DemoDB;
       if (parsed.version === DB_VERSION) {
-        // Upgrade older demo files in place (Phase 2 added payments).
-        parsed.payments ??= [];
-        parsed.subscriptions ??= [];
-        parsed.orderSeq ??= 0;
-        parsed.exhibitions ??= buildExhibitions();
-        parsed.siteContent = normalizeSiteContent(parsed.siteContent);
-        parsed.media ??= [];
-        parsed.removedCategories ??= [];
-        parsed.categories ??= seedCategories();
-        // New default categories appear in older files unless the admin removed them.
-        for (const c of seedCategories()) {
-          if (!parsed.categories.some((x) => x.slug === c.slug) && !parsed.removedCategories.includes(c.slug)) parsed.categories.push(c);
-        }
-        // Fill in group, description and keywords on categories saved before those fields existed.
-        for (const c of seedCategories()) {
-          const x = parsed.categories.find((y) => y.slug === c.slug);
-          if (!x) continue;
-          x.group ??= c.group;
-          if (!x.desc && c.desc) x.desc = { ...c.desc };
-          if (!x.keywords && c.keywords) x.keywords = { ...c.keywords };
-        }
-        if (!parsed.navItems || (parsed.navVersion ?? 1) < NAV_VERSION) {
-          parsed.navItems = cloneNav();
-          parsed.navVersion = NAV_VERSION;
-        }
-        // 2026-12-28: price list, company introduction, notices, QR codes, notifications and operation mode.
-        parsed.servicePrices ??= clone(DEFAULT_SERVICE_PRICES);
-        parsed.about = { ...clone(DEFAULT_ABOUT), ...parsed.about };
-        parsed.notices ??= [];
-        parsed.qrCampaigns ??= [];
-        parsed.notifications ??= [];
-        parsed.settings = { ...parsed.settings, operationMode: parsed.settings.operationMode ?? "demo", exhibitionsPublic: parsed.settings.exhibitionsPublic ?? false, kakaoUrl: parsed.settings.kakaoUrl ?? null, wechatId: parsed.settings.wechatId ?? null, wechatQr: parsed.settings.wechatQr ?? null };
-        if (parsed.settings.companyIntro.ko === OLD_COMPANY_INTRO_KO) parsed.settings.companyIntro = { ...COMPANY_INTRO };
-        parsed.companies.forEach(upgradeCompany);
-        for (const e of parsed.exhibitions) {
-          e.country ??= "CN";
-          // Older entries were saved without a check of the official dates.
-          e.scheduleStatus ??= "unconfirmed";
-        }
-        // Default FAQ answers that explained the old verification marks, unless an admin rewrote them.
-        for (const f of FAQS) {
-          const x = parsed.faqs.find((y) => y.id === f.id);
-          if (x && (x.q.ko.includes("'검증 완료' 표시는") || (x.id === "f3" && x.a.ko.includes("'미확인'으로")))) { x.q = { ...f.q }; x.a = { ...f.a }; }
-        }
+        upgrade(parsed);
         // The demo staff account arrived with the customer inbox (2026-12-12).
         if (!parsed.users.some((u) => u.id === "demo-user-staff")) parsed.users.push(demoStaff(new Date().toISOString()));
         // Sample consultations were removed from the seed; drop them from older files too.
@@ -234,21 +245,48 @@ function persist(db: DemoDB) {
 
 const g = globalThis as unknown as { __nexoraDemoDB?: DemoDB };
 
+/** Loads the data for this request. Pass "write" in actions that change something. */
+export async function ready(mode: "read" | "write" = "read"): Promise<void> {
+  if (isDatabaseMode()) await remoteReady(mode === "write", seed, upgrade);
+}
+
 export function db(): DemoDB {
+  if (isDatabaseMode()) return remoteDb();
   if (!g.__nexoraDemoDB) g.__nexoraDemoDB = load();
   return g.__nexoraDemoDB;
 }
 
-export function save() {
+/** Keeps the changes made to db(). Throws ConflictError when someone else changed the same thing first. */
+export async function save(): Promise<void> {
+  if (isDatabaseMode()) return remoteSave();
   persist(db());
 }
 
+/** Drops unsaved changes and loads the current data again, for example after a ConflictError. */
+export async function reload(): Promise<void> {
+  if (!isDatabaseMode()) return;
+  remoteForget();
+  await ready("write");
+}
+
+/** Next ticket or order number. Two requests never get the same one. */
+export async function nextNumber(name: "ticketSeq" | "orderSeq"): Promise<number> {
+  if (isDatabaseMode()) return remoteNext(name);
+  return (db()[name] += 1);
+}
+
+export async function countQrScan(id: string): Promise<void> {
+  if (isDatabaseMode()) { await remoteQrScan(id); return; }
+  const q = db().qrCampaigns.find((x) => x.id === id);
+  if (q) { q.scans += 1; await save(); }
+}
+
+/** Adds an activity record. It is stored by the next save(). */
 export function audit(actor: string, action: string, target: string) {
   db().audit.unshift({ id: randomUUID(), actor, action, target, at: new Date().toISOString() });
   db().audit = db().audit.slice(0, 500);
 }
 
-export function resetDemo() {
-  g.__nexoraDemoDB = seed();
-  persist(g.__nexoraDemoDB);
+export async function recentAudit(limit: number): Promise<AuditLog[]> {
+  return isDatabaseMode() ? remoteAudit(limit) : db().audit.slice(0, limit);
 }

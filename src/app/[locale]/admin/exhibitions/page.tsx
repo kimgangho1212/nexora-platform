@@ -1,9 +1,10 @@
 import { Link } from "@/i18n/routing";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { deleteExhibition } from "@/app/actions/admin";
 import { formatDate } from "@/lib/utils";
 
 export default async function AdminExhibitions({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await ready();
   const { locale } = await params;
   const { saved } = await searchParams;
   const list = [...db().exhibitions].sort((a, b) => (a.startDate ?? "9999").localeCompare(b.startDate ?? "9999"));

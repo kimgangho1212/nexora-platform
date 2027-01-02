@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { Eye, EyeOff, Plus, RotateCcw } from "lucide-react";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { allCategories } from "@/lib/repo";
 import { Icon, ICON_NAMES } from "@/components/Icon";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
@@ -12,6 +12,7 @@ const inp = "input min-h-[38px] py-1.5 text-sm";
 
 /** Admin: add, edit, hide and delete industry categories and the top menu buttons. */
 export default async function AdminSitePage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const cats = allCategories();

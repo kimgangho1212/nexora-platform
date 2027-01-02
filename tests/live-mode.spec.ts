@@ -38,6 +38,14 @@ test("live mode needs a new admin password, then hides demo data and blocks demo
   await oldPage.goto("/admin");
   await expect(oldPage).toHaveURL(/\/login/);
 
+  if (process.env.E2E_DATABASE) {
+    // With a database, the published staff and customer logins close as soon as the admin password is private.
+    await oldPage.goto("/login");
+    await expect(oldPage.locator("body")).not.toContainText("Demo1234!");
+    await login(oldPage, "staff@nexora.demo", "Demo1234!");
+    await expect(oldPage).toHaveURL(/\/login/);
+  }
+
   await goLive();
   await expect(page.getByTestId("current-mode")).toHaveText("운영 모드");
 

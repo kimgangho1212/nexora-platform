@@ -5,7 +5,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
-import { audit, db, save } from "@/lib/demo/store";
+import { audit, db, save, ready } from "@/lib/demo/store";
 import { defaultSiteContent, DEFAULT_THEME, IMAGE_SLOTS } from "@/lib/site/defaults";
 import { MAX_UPLOAD_BYTES, mediaUrl, removeMediaFile, storeUpload } from "@/lib/site/media";
 import { BANNER_PLACEMENTS, HERO_MODES, SECTION_KEYS, type SiteButton, type SiteContent } from "@/lib/site/types";
@@ -24,10 +24,10 @@ async function requireAdmin() {
 
 const content = () => db().siteContent;
 
-function done(actor: string, action: string, target: string) {
+async function done(actor: string, action: string, target: string) {
   content().updatedAt = new Date().toISOString();
   audit(actor, action, target);
-  save();
+  await save();
   revalidatePath("/", "layout");
 }
 
@@ -79,6 +79,7 @@ const UPLOAD_ERRORS = {
 };
 
 export async function uploadMedia(fd: FormData): Promise<UploadResult> {
+  await ready("write");
   const admin = await requireAdmin();
   const file = fd.get("file");
   if (!(file instanceof File)) return { ok: false, error: UPLOAD_ERRORS.empty };
@@ -86,13 +87,14 @@ export async function uploadMedia(fd: FormData): Promise<UploadResult> {
   if (typeof r === "string") return { ok: false, error: UPLOAD_ERRORS[r] };
   db().media.unshift(r);
   audit(admin.email, "media.upload", r.originalName);
-  save();
+  await save();
   revalidatePath("/[locale]/admin", "layout");
   return { ok: true, url: mediaUrl(r), id: r.id };
 }
 
 /** Where an image is used, as readable labels. Empty = safe to delete. */
 export async function mediaUsage(url: string): Promise<string[]> {
+  await ready("write");
   await requireAdmin();
   return usageOf(content(), url);
 }
@@ -113,19 +115,21 @@ function usageOf(c: SiteContent, url: string): string[] {
 }
 
 export async function deleteMedia(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const m = db().media.find((x) => x.id === str(fd, "id"));
   if (!m) back("/admin/site/media");
   const used = usageOf(content(), mediaUrl(m));
   if (used.length) back("/admin/site/media", `사용 중인 이미지는 지울 수 없습니다: ${used.join(", ")}`);
   db().media = db().media.filter((x) => x.id !== m.id);
-  removeMediaFile(m.file);
-  done(admin.email, "media.delete", m.originalName);
+  await removeMediaFile(m.file);
+  await done(admin.email, "media.delete", m.originalName);
   back("/admin/site/media");
 }
 
 // ───────── Theme colors ─────────
 export async function saveTheme(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   if (fd.get("reset") === "1") {
     content().theme = { ...DEFAULT_THEME };
@@ -134,7 +138,7 @@ export async function saveTheme(fd: FormData) {
     if (!r.success) back("/admin/site/sections", firstIssue(r.error));
     content().theme = { gold: r.data.gold.toLowerCase(), navy900: r.data.navy900.toLowerCase(), surface: r.data.surface.toLowerCase() };
   }
-  done(admin.email, "site.theme", "theme");
+  await done(admin.email, "site.theme", "theme");
   back("/admin/site/sections");
 }
 
@@ -142,12 +146,13 @@ export async function saveTheme(fd: FormData) {
 const BgSchema = z.object({ bgColor: color.nullable(), bgImage: imagePath.nullable(), overlay: z.number() });
 
 export async function saveHeroBackground(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const r = BgSchema.extend({ mode: z.enum(HERO_MODES) }).safeParse({ mode: str(fd, "mode"), bgColor: optColor(fd, "bgColor"), bgImage: optImage(fd, "bgImage"), overlay: overlay(fd) });
   if (!r.success) back("/admin/site", firstIssue(r.error));
   if (r.data.mode === "image" && !r.data.bgImage) back("/admin/site", "이미지 배경을 쓰려면 이미지를 선택하세요.");
   Object.assign(content().hero, r.data, { showSearch: on(fd, "showSearch") });
-  done(admin.email, "site.hero.background", r.data.mode);
+  await done(admin.email, "site.hero.background", r.data.mode);
   back("/admin/site");
 }
 
@@ -160,6 +165,7 @@ const SlideSchema = z.object({
 });
 
 export async function saveSlide(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const s = content().hero.slides.find((x) => x.id === str(fd, "id"));
   if (!s) back("/admin/site");
@@ -169,21 +175,23 @@ export async function saveSlide(fd: FormData) {
   const buttons = parseButtons(fd);
   if (typeof buttons === "string") back("/admin/site", buttons);
   Object.assign(s, r.data, { buttons, enabled: on(fd, "enabled") });
-  done(admin.email, "site.slide.update", s.id);
+  await done(admin.email, "site.slide.update", s.id);
   back("/admin/site");
 }
 
 export async function addSlide() {
+  await ready("write");
   const admin = await requireAdmin();
   const slides = content().hero.slides;
   if (slides.length >= 8) back("/admin/site", "슬라이드는 최대 8개입니다.");
   const e = { ko: "", zh: "" };
   slides.push({ id: `slide-${randomUUID().slice(0, 8)}`, enabled: false, eyebrow: e, title1: { ko: "새 슬라이드 제목", zh: "" }, title2: e, desc: e, buttons: [], bgImage: null });
-  done(admin.email, "site.slide.add", "hero");
+  await done(admin.email, "site.slide.add", "hero");
   back("/admin/site");
 }
 
 export async function slideOp(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const hero = content().hero;
   const id = str(fd, "id");
@@ -192,19 +200,20 @@ export async function slideOp(fd: FormData) {
     if (hero.slides.length <= 1) back("/admin/site", "슬라이드는 최소 1개가 있어야 합니다.");
     hero.slides = hero.slides.filter((x) => x.id !== id);
   } else if (op === "up" || op === "down") move(hero.slides, id, op);
-  done(admin.email, `site.slide.${op}`, id);
+  await done(admin.email, `site.slide.${op}`, id);
   back("/admin/site");
 }
 
 // ───────── Sections ─────────
 export async function saveSection(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const key = str(fd, "key") as (typeof SECTION_KEYS)[number];
   if (!SECTION_KEYS.includes(key)) back("/admin/site/sections");
   const r = BgSchema.safeParse({ bgColor: optColor(fd, "bgColor"), bgImage: optImage(fd, "bgImage"), overlay: overlay(fd) });
   if (!r.success) back("/admin/site/sections", firstIssue(r.error));
   content().sections[key] = { ...r.data, visible: on(fd, "visible") };
-  done(admin.email, "site.section", key);
+  await done(admin.email, "site.section", key);
   back("/admin/site/sections");
 }
 
@@ -218,17 +227,19 @@ const ServiceSchema = z.object({
 });
 
 export async function saveServiceCard(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const s = content().services.find((x) => x.id === str(fd, "id"));
   if (!s) back("/admin/site/buttons");
   const r = ServiceSchema.safeParse({ title: L(fd, "title"), desc: L(fd, "desc"), href: str(fd, "href"), icon: str(fd, "icon"), image: optImage(fd, "image") });
   if (!r.success) back("/admin/site/buttons", firstIssue(r.error));
   Object.assign(s, r.data, { enabled: on(fd, "enabled") });
-  done(admin.email, "site.service.update", s.id);
+  await done(admin.email, "site.service.update", s.id);
   back("/admin/site/buttons");
 }
 
 export async function serviceOp(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const c = content();
   const id = str(fd, "id");
@@ -238,23 +249,25 @@ export async function serviceOp(fd: FormData) {
     c.services.push({ id: `svc-${randomUUID().slice(0, 8)}`, enabled: false, title: { ko: "새 서비스", zh: "" }, desc: { ko: "", zh: "" }, href: "/services", icon: "LayoutGrid", image: null });
   } else if (op === "delete") c.services = c.services.filter((x) => x.id !== id);
   else if (op === "up" || op === "down") move(c.services, id, op);
-  done(admin.email, `site.service.${op}`, id || "new");
+  await done(admin.email, `site.service.${op}`, id || "new");
   back("/admin/site/buttons");
 }
 
 // ───────── Contact band buttons + floating buttons ─────────
 export async function saveContactButtons(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const buttons = parseButtons(fd);
   if (typeof buttons === "string") back("/admin/site/buttons", buttons);
   content().contactButtons = buttons;
   content().floatingButtons = on(fd, "floatingButtons");
-  done(admin.email, "site.buttons.contact", `${buttons.length}`);
+  await done(admin.email, "site.buttons.contact", `${buttons.length}`);
   back("/admin/site/buttons");
 }
 
 // ───────── Built-in photo replacement ─────────
 export async function setImageSlot(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const key = str(fd, "key");
   if (!IMAGE_SLOTS.some((s) => s.key === key)) back("/admin/site/images");
@@ -265,7 +278,7 @@ export async function setImageSlot(fd: FormData) {
     if (!r.success) back("/admin/site/images", firstIssue(r.error));
     content().images[key] = r.data;
   }
-  done(admin.email, "site.image", key);
+  await done(admin.email, "site.image", key);
   back("/admin/site/images");
 }
 
@@ -284,6 +297,7 @@ const BannerSchema = z
   .refine((b) => !b.startDate || !b.endDate || b.startDate <= b.endDate, "종료일이 시작일보다 빠릅니다.");
 
 export async function saveBanner(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = str(fd, "id");
   const formPath = id ? `/admin/site/banners/${id}` : "/admin/site/banners/new";
@@ -309,11 +323,12 @@ export async function saveBanner(fd: FormData) {
     if (banners.length >= 50) back(formPath, "배너는 최대 50개입니다.");
     banners.push({ id: randomUUID(), order: banners.length, ...fields });
   }
-  done(admin.email, id ? "banner.update" : "banner.create", r.data.name);
+  await done(admin.email, id ? "banner.update" : "banner.create", r.data.name);
   back("/admin/site/banners");
 }
 
 export async function bannerOp(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const c = content();
   const id = str(fd, "id");
@@ -327,12 +342,13 @@ export async function bannerOp(fd: FormData) {
     move(sorted, id, op);
     sorted.forEach((x, i) => (x.order = i));
   }
-  done(admin.email, `banner.${op}`, b.name);
+  await done(admin.email, `banner.${op}`, b.name);
   back("/admin/site/banners");
 }
 
 // ───────── Reset ─────────
 export async function resetSiteContent(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const area = str(fd, "area");
   const d = defaultSiteContent();
@@ -345,6 +361,6 @@ export async function resetSiteContent(fd: FormData) {
     c.floatingButtons = true;
   } else if (area === "images") c.images = {};
   else back("/admin/site");
-  done(admin.email, "site.reset", area);
+  await done(admin.email, "site.reset", area);
   back(area === "hero" ? "/admin/site" : `/admin/site/${area}`);
 }

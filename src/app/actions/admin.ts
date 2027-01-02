@@ -4,7 +4,7 @@ import { z } from "zod";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
-import { audit, db, save } from "@/lib/demo/store";
+import { audit, db, save, ready } from "@/lib/demo/store";
 import { EDU_AREAS, EDU_FIELDS, REGIONS } from "@/lib/demo/reference";
 import { COMPANY_VERIFICATIONS, CONSULTATION_STATUSES, DEAL_STAGES, type Company, type CompanyVerification, type DealStage, type ConsultationStatus, type Exhibition } from "@/lib/types";
 import { redirect } from "next/navigation";
@@ -26,14 +26,15 @@ async function requireOwner() {
   return u;
 }
 
-function done(actor: string, action: string, target: string) {
+async function done(actor: string, action: string, target: string) {
   audit(actor, action, target);
-  save();
+  await save();
   revalidatePath("/[locale]/admin", "layout");
 }
 
 // ───────── Consultations ─────────
 export async function updateConsultation(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id"));
   const c = db().consultations.find((x) => x.id === id);
@@ -58,11 +59,12 @@ export async function updateConsultation(fd: FormData) {
     }
   }
   c.updatedAt = now;
-  done(admin.email, "consultation.update", c.ticket);
+  await done(admin.email, "consultation.update", c.ticket);
 }
 
 // ───────── Members ─────────
 export async function updateMember(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id"));
   const op = String(fd.get("op"));
@@ -77,7 +79,7 @@ export async function updateMember(fd: FormData) {
   // Staff can use the inbox only. Admin rights are never granted from here.
   if (op === "staff") { u.role = "staff"; u.approval = "approved"; }
   if (op === "unstaff" && u.role === "staff") u.role = "individual";
-  done(admin.email, `member.${op}`, u.email);
+  await done(admin.email, `member.${op}`, u.email);
 }
 
 // ───────── Companies ─────────
@@ -179,6 +181,7 @@ function findDuplicate(input: { creditCode?: string | null; nameZh?: string; reg
 }
 
 export async function createCompany(_: { ok: boolean; error?: string; slug?: string }, fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const parsed = CompanySchema.safeParse(Object.fromEntries(fd.entries()));
   if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${i.path[0]}: ${i.message}`).join(", ") };
@@ -189,12 +192,13 @@ export async function createCompany(_: { ok: boolean; error?: string; slug?: str
   const c = buildCompany(parsed.data);
   if (logo.url) c.logo = logo.url;
   db().companies.unshift(c);
-  done(admin.email, "company.create", c.slug);
+  await done(admin.email, "company.create", c.slug);
   return { ok: true, slug: c.slug };
 }
 
 /** Edits an existing company's details. Verification status is changed separately in the list. */
 export async function updateCompany(_: { ok: boolean; error?: string; slug?: string }, fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const c = db().companies.find((x) => x.id === String(fd.get("id") || ""));
   if (!c) return { ok: false, error: "not found" };
@@ -206,7 +210,7 @@ export async function updateCompany(_: { ok: boolean; error?: string; slug?: str
   const logo = await logoFromForm(fd);
   if (logo.error) return { ok: false, error: logo.error };
   if (logo.url !== undefined) {
-    removeLogo(c.logo);
+    await removeLogo(c.logo);
     c.logo = logo.url;
   }
   // Keep existing Chinese product names when the Korean list was not changed.
@@ -224,12 +228,13 @@ export async function updateCompany(_: { ok: boolean; error?: string; slug?: str
     ...extraFields(v),
     updatedAt: new Date().toISOString(),
   });
-  done(admin.email, "company.update", c.slug);
+  await done(admin.email, "company.update", c.slug);
   revalidatePath("/[locale]/companies", "layout");
   return { ok: true, slug: c.slug };
 }
 
 export async function updateCompanyFlags(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const c = db().companies.find((x) => x.id === String(fd.get("id")));
   if (!c) return;
@@ -250,32 +255,34 @@ export async function updateCompanyFlags(fd: FormData) {
     }
   }
   c.updatedAt = now;
-  done(admin.email, `company.${op}`, c.slug);
+  await done(admin.email, `company.${op}`, c.slug);
 }
 
 export async function deleteCompany(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id"));
   const c = db().companies.find((x) => x.id === id);
   if (!c) return;
-  removeLogo(c.logo);
+  await removeLogo(c.logo);
   db().companies = db().companies.filter((x) => x.id !== id);
   for (const u of db().users) u.favorites = u.favorites.filter((s) => s !== c.slug);
-  done(admin.email, "company.delete", c.slug);
+  await done(admin.email, "company.delete", c.slug);
 }
 
 /** Deletes several companies at once (admin list checkboxes). */
 export async function deleteCompanies(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const ids = new Set(fd.getAll("ids").map(String).slice(0, 1000));
   if (!ids.size) return { deleted: 0 };
   const gone = db().companies.filter((c) => ids.has(c.id));
   if (!gone.length) return { deleted: 0 };
   const slugs = new Set(gone.map((c) => c.slug));
-  for (const c of gone) removeLogo(c.logo);
+  for (const c of gone) await removeLogo(c.logo);
   db().companies = db().companies.filter((c) => !ids.has(c.id));
   for (const u of db().users) u.favorites = u.favorites.filter((s) => !slugs.has(s));
-  done(admin.email, "company.bulk_delete", `${gone.length}: ${[...slugs].slice(0, 20).join(", ")}${slugs.size > 20 ? " …" : ""}`.slice(0, 500));
+  await done(admin.email, "company.bulk_delete", `${gone.length}: ${[...slugs].slice(0, 20).join(", ")}${slugs.size > 20 ? " …" : ""}`.slice(0, 500));
   revalidatePath("/[locale]/companies", "layout");
   return { deleted: gone.length };
 }
@@ -285,6 +292,7 @@ export type ImportResult = { row: number; status: "created" | "duplicate" | "err
 
 /** Bulk import from CSV rows already mapped to our field names on the client. */
 export async function importCompanies(rows: ImportRow[]): Promise<{ results: ImportResult[] }> {
+  await ready("write");
   const admin = await requireAdmin();
   if (!Array.isArray(rows) || rows.length > 2000) throw new Error("Too many rows (max 2000)");
   const results: ImportResult[] = [];
@@ -313,12 +321,13 @@ export async function importCompanies(rows: ImportRow[]): Promise<{ results: Imp
     db().companies.unshift(c);
     results.push({ row: i + 2, status: "created", message: "OK", slug: c.slug });
   });
-  done(admin.email, "company.import", `${results.filter((r) => r.status === "created").length} rows`);
+  await done(admin.email, "company.import", `${results.filter((r) => r.status === "created").length} rows`);
   return { results };
 }
 
 // ───────── Content ─────────
 export async function updatePostStatus(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const p = db().posts.find((x) => x.slug === String(fd.get("slug")));
   const status = String(fd.get("status"));
@@ -326,10 +335,11 @@ export async function updatePostStatus(fd: FormData) {
   p.status = status as typeof p.status;
   p.publishedAt = status === "published" ? p.publishedAt ?? new Date().toISOString() : null;
   p.updatedAt = new Date().toISOString();
-  done(admin.email, `post.${status}`, p.slug);
+  await done(admin.email, `post.${status}`, p.slug);
 }
 
 export async function savePost(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const slug = slugify(String(fd.get("slug") || "")) || `post-${Date.now()}`;
   const titleKo = String(fd.get("titleKo") || "").trim().slice(0, 200);
@@ -350,10 +360,11 @@ export async function savePost(fd: FormData) {
   if (existing) Object.assign(existing, data);
   // New posts always start as draft; publishing is a separate, explicit step.
   else db().posts.unshift({ ...data, status: "draft", publishedAt: null });
-  done(admin.email, existing ? "post.update" : "post.create", slug);
+  await done(admin.email, existing ? "post.update" : "post.create", slug);
 }
 
 export async function saveFaq(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id") || "");
   const q = { ko: String(fd.get("qKo") || "").trim(), zh: String(fd.get("qZh") || "").trim() };
@@ -361,11 +372,12 @@ export async function saveFaq(fd: FormData) {
   if (!q.ko || !a.ko) return;
   const f = db().faqs.find((x) => x.id === id);
   if (f) { f.q = q; f.a = a; } else db().faqs.push({ id: randomUUID(), q, a, group: "general", order: db().faqs.length + 1 });
-  done(admin.email, f ? "faq.update" : "faq.create", q.ko.slice(0, 40));
+  await done(admin.email, f ? "faq.update" : "faq.create", q.ko.slice(0, 40));
 }
 
 // ───────── Settings ─────────
 export async function saveSettings(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const s = db().settings;
   const str = (k: string, max = 300) => {
@@ -388,10 +400,11 @@ export async function saveSettings(fd: FormData) {
   const qr = str("wechatQr");
   s.wechatQr = qr && IMAGE_PATH_RE.test(qr) ? qr : null;
   s.exhibitionsPublic = fd.get("exhibitionsPublic") === "on";
-  done(admin.email, "settings.update", "site_settings");
+  await done(admin.email, "settings.update", "site_settings");
 }
 
 export async function savePlan(fd: FormData) {
+  await ready("write");
   const admin = await requireOwner();
   const p = db().plans.find((x) => x.code === String(fd.get("code")));
   if (!p) return;
@@ -402,7 +415,7 @@ export async function savePlan(fd: FormData) {
   p.discountRate = Math.min(100, Math.max(0, Number(fd.get("discount") || 0)));
   p.isPublic = fd.get("isPublic") === "on";
   p.vatIncluded = fd.get("vatIncluded") === "on";
-  done(admin.email, "plan.update", p.code);
+  await done(admin.email, "plan.update", p.code);
 }
 
 // ───────── Exhibitions ─────────
@@ -431,6 +444,7 @@ const l10n = (ko: string, zh: string) => (ko || zh ? { ko: ko || zh, zh: zh || k
 
 /** Creates or updates a trade show. Dates are optional: leave them empty until the organiser confirms them. */
 export async function saveExhibition(_: { ok: boolean; error?: string }, fd: FormData): Promise<{ ok: boolean; error?: string }> {
+  await ready("write");
   const admin = await requireAdmin();
   const parsed = ExhibitionSchema.safeParse(Object.fromEntries([...fd.entries()].filter(([k]) => k !== "industries")));
   if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => `${String(i.path[0])}: ${i.message}`).join(", ") };
@@ -451,23 +465,24 @@ export async function saveExhibition(_: { ok: boolean; error?: string }, fd: For
   if (existing) {
     // A sample an admin confirmed against the official site becomes a real entry.
     Object.assign(existing, fields, v.scheduleConfirmed ? { isDemo: false } : {});
-    done(admin.email, "exhibition.update", existing.id);
+    await done(admin.email, "exhibition.update", existing.id);
   } else {
     const e: Exhibition = { id: randomUUID(), ...fields, isDemo: false, createdAt: now };
     db().exhibitions.unshift(e);
-    done(admin.email, "exhibition.create", e.id);
+    await done(admin.email, "exhibition.create", e.id);
   }
   revalidatePath("/[locale]/exhibitions", "layout");
   redirect("/admin/exhibitions?saved=1");
 }
 
 export async function deleteExhibition(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id") || "");
   const e = db().exhibitions.find((x) => x.id === id);
   if (!e) return;
   db().exhibitions = db().exhibitions.filter((x) => x.id !== id);
-  done(admin.email, "exhibition.delete", `${id} ${e.name.ko}`.slice(0, 200));
+  await done(admin.email, "exhibition.delete", `${id} ${e.name.ko}`.slice(0, 200));
   revalidatePath("/[locale]/exhibitions", "layout");
 }
 
@@ -480,6 +495,7 @@ const L10nIn = (fd: FormData, k: string, max = 60) => {
 const ICON_OK = /^[A-Z][A-Za-z0-9]{1,30}$/;
 
 export async function saveCategory(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const name = L10nIn(fd, "name");
   if (!name.ko) return;
@@ -497,19 +513,20 @@ export async function saveCategory(fd: FormData) {
     Object.assign(existing, { name, icon: ICON_OK.test(icon) ? icon : existing.icon, order, hidden });
     // Inline row saves don't send the detail fields; only touch them when the details form did.
     if (fd.has("group")) Object.assign(existing, extra);
-    done(admin.email, "category.update", existing.slug);
+    await done(admin.email, "category.update", existing.slug);
   } else {
     let slug = slugify(String(fd.get("slug") || "")) || slugify(name.ko) || `cat-${Date.now().toString(36)}`;
     while (cats.some((c) => c.slug === slug)) slug = `${slug}-2`;
     cats.push({ slug, name, icon: ICON_OK.test(icon) ? icon : "LayoutGrid", order: order || (Math.max(0, ...cats.map((c) => c.order ?? 0)) + 10), hidden, ...extra });
     db().removedCategories = db().removedCategories.filter((s) => s !== slug);
-    done(admin.email, "category.create", slug);
+    await done(admin.email, "category.create", slug);
   }
   revalidatePath("/[locale]", "layout");
 }
 
 /** Deleting is refused while companies still use the category; hide it or move those companies first. */
 export async function deleteCategory(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const slug = String(fd.get("slug"));
   if (slug === "other") return;
@@ -518,7 +535,7 @@ export async function deleteCategory(fd: FormData) {
   db().categories = db().categories.filter((c) => c.slug !== slug);
   if (db().categories.length === before) return;
   if (!db().removedCategories.includes(slug)) db().removedCategories.push(slug);
-  done(admin.email, "category.delete", slug);
+  await done(admin.email, "category.delete", slug);
   revalidatePath("/[locale]", "layout");
 }
 
@@ -528,6 +545,7 @@ const HREF_OK = /^\/[a-z0-9\-/?=&_.%]*(#[a-z0-9\-_]+)?$/i;
 const NAV_REF = /\s*\|\s*/;
 
 export async function saveNavItem(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const label = L10nIn(fd, "label", 30);
   const href = String(fd.get("href") || "").trim().slice(0, 200);
@@ -548,42 +566,46 @@ export async function saveNavItem(fd: FormData) {
   });
   if (existing) Object.assign(existing, { label, href, order, hidden, dropdown, children });
   else items.push({ id: randomUUID(), label, href, order: order || Math.max(0, ...items.map((n) => n.order)) + 1, hidden, dropdown });
-  done(admin.email, existing ? "nav.update" : "nav.create", href);
+  await done(admin.email, existing ? "nav.update" : "nav.create", href);
   revalidatePath("/[locale]", "layout");
 }
 
 export async function deleteNavItem(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id"));
   const n = db().navItems.find((x) => x.id === id);
   if (!n) return;
   db().navItems = db().navItems.filter((x) => x.id !== id);
-  done(admin.email, "nav.delete", n.href);
+  await done(admin.email, "nav.delete", n.href);
   revalidatePath("/[locale]", "layout");
 }
 
 export async function resetNavItems() {
+  await ready("write");
   const admin = await requireAdmin();
   const { cloneNav } = await import("@/components/layout/nav");
   db().navItems = cloneNav();
-  done(admin.email, "nav.reset", "default");
+  await done(admin.email, "nav.reset", "default");
   revalidatePath("/[locale]", "layout");
 }
 
 // ───────── Content deletes ─────────
 export async function deletePost(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const slug = String(fd.get("slug"));
   const before = db().posts.length;
   db().posts = db().posts.filter((p) => p.slug !== slug);
-  if (db().posts.length !== before) done(admin.email, "post.delete", slug);
+  if (db().posts.length !== before) await done(admin.email, "post.delete", slug);
 }
 
 export async function deleteFaq(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id"));
   const f = db().faqs.find((x) => x.id === id);
   if (!f) return;
   db().faqs = db().faqs.filter((x) => x.id !== id);
-  done(admin.email, "faq.delete", f.q.ko.slice(0, 40));
+  await done(admin.email, "faq.delete", f.q.ko.slice(0, 40));
 }

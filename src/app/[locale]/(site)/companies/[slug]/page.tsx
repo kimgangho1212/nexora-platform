@@ -11,8 +11,10 @@ import { getCompany, similarCompanies } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
 import { breadcrumbLd, JsonLd, pageMeta } from "@/lib/seo";
 import { formatDate, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  await ready();
   const { locale, slug } = await params;
   const c = getCompany(slug);
   if (!c) return {};
@@ -27,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function CompanyDetail({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  await ready();
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const c = getCompany(slug);

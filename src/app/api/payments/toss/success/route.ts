@@ -2,9 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { SITE_URL } from "@/lib/config";
 import { getOwnPayment, settleOrder } from "@/lib/payments/service";
+import { ready } from "@/lib/demo/store";
 
 /** Toss redirects here after the customer authorises a payment. The server confirms it and checks the amount. */
 export async function GET(req: NextRequest) {
+  await ready();
   const sp = req.nextUrl.searchParams;
   const orderId = sp.get("orderId") ?? "";
   const paymentKey = sp.get("paymentKey") ?? "";

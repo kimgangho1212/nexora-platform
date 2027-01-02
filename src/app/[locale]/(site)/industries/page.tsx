@@ -5,14 +5,17 @@ import { PageHero } from "@/components/PageHero";
 import { categories, searchCompanies } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "industries" });
   return pageMeta({ locale, path: "/industries", title: `${t("title")} | ${t("brand")}`, description: t("desc") });
 }
 
 export default async function IndustriesPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("industries");

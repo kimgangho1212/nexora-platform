@@ -5,14 +5,17 @@ import { PageHero } from "@/components/PageHero";
 import { publishedNotices } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { formatDate, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "notices" });
   return pageMeta({ locale, path: "/notices", title: `${t("title")} | ${t("brand")}`, description: t("desc") });
 }
 
 export default async function NoticesPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("notices");

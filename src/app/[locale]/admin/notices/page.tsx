@@ -1,7 +1,7 @@
 import { deleteNotice, saveNotice } from "@/app/actions/operations";
 import { Area, Input, PageTitle, Saved, type SP } from "@/components/admin/fields";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import type { Notice } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
@@ -21,6 +21,7 @@ function NoticeForm({ n }: { n?: Notice }) {
 }
 
 export default async function AdminNotices({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: SP }) {
+  await ready();
   const { locale } = await params;
   const list = db().notices;
   return (

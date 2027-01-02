@@ -5,8 +5,10 @@ import { Link } from "@/i18n/routing";
 import { getPost } from "@/lib/repo";
 import { breadcrumbLd, JsonLd, localizedUrl, pageMeta } from "@/lib/seo";
 import { formatDate, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  await ready();
   const { locale, slug } = await params;
   const p = getPost(slug);
   if (!p) return {};
@@ -14,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function PostPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  await ready();
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const p = getPost(slug);

@@ -1,7 +1,9 @@
 import { Inbox } from "lucide-react";
 import { InboxList, readInboxParams } from "@/components/inbox/InboxList";
+import { ready } from "@/lib/demo/store";
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await ready();
   const { filter, q, qs } = readInboxParams(await searchParams);
   return (
     <div className="grid min-h-0 flex-1 lg:grid-cols-[400px_1fr]">

@@ -2,9 +2,10 @@ import { markNotificationsRead } from "@/app/actions/operations";
 import { PageTitle } from "@/components/admin/fields";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 
 export default async function AdminNotifications() {
+  await ready();
   const me = (await getCurrentUser())!;
   const list = db().notifications.slice(0, 100);
   return (

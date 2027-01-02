@@ -4,14 +4,17 @@ import { Link } from "@/i18n/routing";
 import { liveRateGroups } from "@/lib/rates-live";
 import { pageMeta } from "@/lib/seo";
 import { formatKRW, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "rates" });
   return pageMeta({ locale, path: "/rates", title: `${t("title")} | NEXORA`, description: t("desc") });
 }
 
 export default async function RatesPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("rates");

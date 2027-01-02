@@ -1,7 +1,9 @@
 import { Link } from "@/i18n/routing";
 import { CsvUploader } from "@/components/admin/CsvUploader";
+import { ready } from "@/lib/demo/store";
 
-export default function UploadPage() {
+export default async function UploadPage() {
+  await ready();
   return (
     <div className="grid gap-5">
       <Link href="/admin/companies" className="text-sm text-primary">← 기업 목록</Link>

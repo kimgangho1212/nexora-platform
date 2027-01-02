@@ -17,8 +17,10 @@ import type { HeroSlide } from "@/lib/site/types";
 import { getCurrentUser } from "@/lib/auth";
 import { pageMeta } from "@/lib/seo";
 import { cn, formatKRW, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
   return pageMeta({ locale, path: "/", title: t("defaultTitle"), description: t("defaultDescription") });
@@ -55,6 +57,7 @@ function HomeHeading({ en, title, desc, align = "center", light = false, classNa
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("home");

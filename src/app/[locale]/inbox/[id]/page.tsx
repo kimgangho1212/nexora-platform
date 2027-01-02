@@ -6,7 +6,7 @@ import { InboxList, readInboxParams } from "@/components/inbox/InboxList";
 import { ReplyBox } from "@/components/inbox/ReplyBox";
 import { ScrollToEnd } from "@/components/inbox/ScrollToEnd";
 import { inboxMarkUnread, inboxSetStatus, inboxToggleStar, staffReply } from "@/app/actions/inbox";
-import { db, save } from "@/lib/demo/store";
+import { db, save, ready } from "@/lib/demo/store";
 import { getCurrentUser } from "@/lib/auth";
 import { CustomerPanel } from "@/components/inbox/CustomerPanel";
 import { fullTime, isClosed, messagesOf } from "@/lib/inbox";
@@ -21,13 +21,14 @@ export default async function InboxThread({ params, searchParams }: {
   params: Promise<{ locale: string; id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await ready();
   const { locale, id } = await params;
   const { filter, q, qs } = readInboxParams(await searchParams);
   const c = db().consultations.find((x) => x.id === id);
   if (!c) notFound();
   // Opening the conversation marks it read.
   c.staffReadAt = new Date().toISOString();
-  save();
+  await save();
 
   const viewer = await getCurrentUser();
   const ts = await getTranslations("status");

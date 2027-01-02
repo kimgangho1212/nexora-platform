@@ -8,11 +8,13 @@ import { isLiveMode } from "@/lib/repo";
 import { unreadNotifications } from "@/lib/notify";
 import { Logo } from "@/components/Logo";
 import { logoutAction } from "@/app/actions/auth";
+import { ready } from "@/lib/demo/store";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, title: "NEXORA Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await getCurrentUser();

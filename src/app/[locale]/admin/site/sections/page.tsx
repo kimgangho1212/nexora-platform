@@ -6,10 +6,12 @@ import { ResetForm } from "@/components/admin/site/Fields";
 import { mediaOptions } from "@/components/admin/site/cms";
 import { DEFAULT_THEME } from "@/lib/site/defaults";
 import { SECTION_KEYS, SECTION_LABELS } from "@/lib/site/types";
+import { ready } from "@/lib/demo/store";
 
 const DARK = new Set(["process", "contact"]);
 
-export default function AdminSiteSections() {
+export default async function AdminSiteSections() {
+  await ready();
   const c = siteContent();
   const media = mediaOptions();
   return (

@@ -435,7 +435,7 @@
     "resetDesc": "输入注册邮箱，我们将发送重置链接。",
     "resetBtn": "获取重置链接",
     "resetSent": "如该邮箱已注册，将发送重置说明。",
-    "resetDemo": "演示模式不会实际发送邮件，连接Supabase后启用。"
+    "resetDemo": "Demo Mode不会发送真实邮件，接入邮件发送服务后即可使用。"
   },
   "dashboard": {
     "adminBanner": "您已使用管理员账号登录，可管理企业库、咨询和支付。",

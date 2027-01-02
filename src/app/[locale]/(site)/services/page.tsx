@@ -7,14 +7,17 @@ import { AUDIENCES } from "@/lib/audience";
 import { CORE_SERVICE_SLUGS, SERVICES } from "@/lib/services";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "service" });
   return pageMeta({ locale, path: "/services", title: `${t("breadcrumbServices")} | ${t("brand")}`, description: SERVICES.map((s) => tr(s.cardTitle, locale)).join(", ") });
 }
 
 export default async function ServicesIndex({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("service");

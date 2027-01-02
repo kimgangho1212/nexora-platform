@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { StatusTimeline } from "@/components/StatusTimeline";
 import { updateConsultation } from "@/app/actions/admin";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { getCurrentUser } from "@/lib/auth";
 import { DEAL_LABEL } from "@/lib/deals";
 import { CONSULTATION_STATUSES, DEAL_STAGES } from "@/lib/types";
@@ -11,6 +11,7 @@ import { formatDate, formatKRW, tr } from "@/lib/utils";
 import { adminCreateQuotePayment } from "@/app/actions/payment";
 
 export default async function AdminConsultationDetail({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  await ready();
   const { locale, id } = await params;
   const c = db().consultations.find((x) => x.id === id);
   if (!c) notFound();

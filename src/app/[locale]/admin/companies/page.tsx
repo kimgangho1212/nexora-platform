@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/routing";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { REGIONS } from "@/lib/demo/reference";
 import { categoryBySlug } from "@/lib/repo";
 import { deleteCompanies, deleteCompany, updateCompanyFlags } from "@/app/actions/admin";
@@ -10,6 +10,7 @@ import { BulkDeleteBar, BulkSelectProvider, RowCheckbox, SelectAllCheckbox } fro
 const VER: Record<CompanyVerification, string> = { unverified: "미검증", basic: "기본 정보 확인", detailed: "상세 조사 완료", onsite: "현장 실사 완료" };
 
 export default async function AdminCompanies({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; kind?: string; ver?: string }> }) {
+  await ready();
   const { locale } = await params;
   const { q = "", kind = "", ver = "" } = await searchParams;
   const needle = q.toLowerCase();

@@ -6,14 +6,17 @@ import { PageHero } from "@/components/PageHero";
 import { about, settings } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
   return pageMeta({ locale, path: "/about", title: `${t("tabs.intro")} | ${t("brand")}`, description: tr(settings().companyIntro, locale) });
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("about");

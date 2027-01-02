@@ -2,16 +2,19 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Info } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { pageMeta } from "@/lib/seo";
+import { ready } from "@/lib/demo/store";
 
 const TYPES = ["find_cn_supplier", "find_kr_buyer", "find_oem", "find_odm", "find_kr_distributor", "find_partner", "investment", "find_expert"] as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "matching" });
   return pageMeta({ locale, path: "/matching", title: `${t("title")} | NEXORA`, description: t("desc") });
 }
 
 export default async function MatchingPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("matching");

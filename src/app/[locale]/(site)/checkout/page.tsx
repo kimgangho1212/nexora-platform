@@ -4,7 +4,7 @@ import { Link } from "@/i18n/routing";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { OrderSummary, SellerInfo } from "@/components/checkout/OrderSummary";
 import { getCurrentUser } from "@/lib/auth";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { EXTRA_INVESTIGATION, priceOneOff, priceSubscription } from "@/lib/payments/catalog";
 import { getProvider } from "@/lib/payments/provider";
 import { activeSubscription } from "@/lib/payments/service";
@@ -15,12 +15,14 @@ type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "checkout" });
   return pageMeta({ locale, path: "/checkout", title: `${t("title")} | NEXORA`, description: t("desc"), noindex: true });
 }
 
 export default async function CheckoutPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const sp = await searchParams;

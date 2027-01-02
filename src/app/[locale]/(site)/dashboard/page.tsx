@@ -5,7 +5,7 @@ import { Link } from "@/i18n/routing";
 import { CompanyCard } from "@/components/CompanyCard";
 import { StatusTimeline } from "@/components/StatusTimeline";
 import { getCurrentUser } from "@/lib/auth";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { getCompany } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { formatDate, formatKRW, tr } from "@/lib/utils";
@@ -16,12 +16,14 @@ import { cancelMyPendingPayment, cancelSubscription, resumeSubscription } from "
 import { logoutAction } from "@/app/actions/auth";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "dashboard" });
   return pageMeta({ locale, path: "/dashboard", title: `${t("title")} | NEXORA`, description: t("title"), noindex: true });
 }
 
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await getCurrentUser();

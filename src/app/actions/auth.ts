@@ -5,7 +5,8 @@ import { randomUUID } from "crypto";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { createSession, destroySession, isBlockedDemoAccount } from "@/lib/auth";
-import { audit, db, save } from "@/lib/demo/store";
+import { audit, db, save, ready } from "@/lib/demo/store";
+import { ConflictError } from "@/lib/data/client";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { rateLimit } from "@/lib/rate-limit";
 import type { Role } from "@/lib/types";
@@ -21,6 +22,7 @@ function safeNext(next: unknown) {
 }
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
+  await ready("write");
   if (!(await rateLimit("login", 10, 60_000))) return { ok: false, error: "rateLimited" };
   const email = String(fd.get("email") || "").trim().toLowerCase();
   const password = String(fd.get("password") || "");
@@ -33,6 +35,7 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
 }
 
 export async function logoutAction() {
+  await ready("write");
   await destroySession();
   const locale = await getLocale();
   redirect(localePath(locale, "/"));
@@ -58,6 +61,7 @@ const SignupSchema = z
   .refine((v) => !["kr_company", "cn_company"].includes(v.role) || (v.companyName && v.companyName.length > 0), { path: ["companyName"], message: "required" });
 
 export async function signupAction(_: FormState, fd: FormData): Promise<FormState> {
+  await ready("write");
   if (!(await rateLimit("signup", 5, 60_000))) return { ok: false, error: "rateLimited" };
   const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
   const parsed = SignupSchema.safeParse(raw);
@@ -84,7 +88,7 @@ export async function signupAction(_: FormState, fd: FormData): Promise<FormStat
     industry: v.industry || null,
     bizRegNo: v.bizRegNo || null,
     approval: needsApproval ? ("pending" as const) : ("none" as const),
-    emailVerified: true, // Demo Mode: no mail. Production uses Supabase email confirmation.
+    emailVerified: true, // Demo Mode: no mail. Addresses are not confirmed until a mail service is connected.
     suspended: false,
     favorites: [],
     isDemo: false,
@@ -92,13 +96,20 @@ export async function signupAction(_: FormState, fd: FormData): Promise<FormStat
   };
   db().users.push(user);
   audit("system", "user.signup", user.email);
-  save();
+  try {
+    await save();
+  } catch (e) {
+    // The same email was registered a moment earlier.
+    if (e instanceof ConflictError) return { ok: false, error: "emailTaken", data: echo };
+    throw e;
+  }
   await createSession(user.id);
   const locale = await getLocale();
   redirect(localePath(locale, "/dashboard?welcome=1"));
 }
 
 export async function resetPasswordAction(_: FormState, fd: FormData): Promise<FormState> {
+  await ready("write");
   if (!(await rateLimit("reset", 5, 60_000))) return { ok: false, error: "rateLimited" };
   const email = String(fd.get("email") || "").trim();
   if (!z.string().email().safeParse(email).success) return { ok: false, fieldErrors: { email: "email" } };

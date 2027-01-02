@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CheckCircle2, Clock3, XCircle } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { getOwnPayment } from "@/lib/payments/service";
 import { pageMeta } from "@/lib/seo";
 import { formatKRW, tr } from "@/lib/utils";
@@ -12,12 +12,14 @@ type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "checkout" });
   return pageMeta({ locale, path: "/checkout/complete", title: `${t("title")} | NEXORA`, description: t("desc"), noindex: true });
 }
 
 export default async function CompletePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const orderId = one((await searchParams).orderId);

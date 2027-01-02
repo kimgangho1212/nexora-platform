@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { createSession, getCurrentUser, isStaffOrAdmin } from "@/lib/auth";
 import { hasPrivateSessionSecret } from "@/lib/config";
-import { audit, DEMO_ACCOUNTS, db, save } from "@/lib/demo/store";
+import { audit, DEMO_ACCOUNTS, db, save, ready } from "@/lib/demo/store";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { rateLimit } from "@/lib/rate-limit";
 import { IMAGE_PATH_RE } from "@/lib/site/validate";
@@ -28,7 +28,7 @@ async function requireOwner() {
 async function finish(actor: string, action: string, target: string, path: string, error?: string): Promise<never> {
   if (!error) {
     audit(actor, action, target);
-    save();
+    await save();
     revalidatePath("/", "layout");
   }
   const locale = await getLocale();
@@ -45,6 +45,7 @@ const lines = (fd: FormData, k: string) => str(fd, k, 6000).split("\n").map((l) 
 
 // ───────── Prices and contract terms (owner only) ─────────
 export async function saveServicePrice(fd: FormData) {
+  await ready("write");
   const admin = await requireOwner();
   const p = db().servicePrices.find((x) => x.key === str(fd, "key", 60));
   if (!p) return finish(admin.email, "", "", "/admin/pricing", "항목을 찾을 수 없습니다.");
@@ -60,6 +61,7 @@ export async function saveServicePrice(fd: FormData) {
 }
 
 export async function savePlanTerms(fd: FormData) {
+  await ready("write");
   const admin = await requireOwner();
   const p = db().plans.find((x) => x.code === str(fd, "code", 20));
   if (!p) return finish(admin.email, "", "", "/admin/pricing#terms", "구독 상품을 찾을 수 없습니다.");
@@ -69,6 +71,7 @@ export async function savePlanTerms(fd: FormData) {
 
 // ───────── Company introduction ─────────
 export async function saveAbout(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const a = db().about;
   const part = str(fd, "part", 20);
@@ -90,6 +93,7 @@ export async function saveAbout(fd: FormData) {
 }
 
 export async function saveNetwork(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const a = db().about;
   const id = str(fd, "id", 60);
@@ -109,6 +113,7 @@ export async function saveNetwork(fd: FormData) {
 
 // ───────── Notices ─────────
 export async function saveNotice(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const title = pair(fd, "title", 150);
   const body = pair(fd, "body", 10000);
@@ -123,6 +128,7 @@ export async function saveNotice(fd: FormData) {
   return finish(admin.email, "notice.save", title.ko.slice(0, 80), "/admin/notices");
 }
 export async function deleteNotice(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = str(fd, "id", 60);
   db().notices = db().notices.filter((x) => x.id !== id);
@@ -131,6 +137,7 @@ export async function deleteNotice(fd: FormData) {
 
 // ───────── QR codes ─────────
 export async function createQr(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const name = str(fd, "name", 80);
   const code = str(fd, "code", 40).toLowerCase() || randomUUID().slice(0, 8);
@@ -141,6 +148,7 @@ export async function createQr(fd: FormData) {
   return finish(admin.email, "qr.create", code, "/admin/qr");
 }
 export async function deleteQr(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = str(fd, "id", 60);
   db().qrCampaigns = db().qrCampaigns.filter((q) => q.id !== id);
@@ -149,15 +157,17 @@ export async function deleteQr(fd: FormData) {
 
 // ───────── Notifications ─────────
 export async function markNotificationsRead(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = str(fd, "id", 60);
   for (const n of db().notifications) if ((!id || n.id === id) && !n.readBy.includes(admin.id)) n.readBy.push(admin.id);
-  save();
+  await save();
   revalidatePath("/[locale]/admin", "layout");
 }
 
 // ───────── Own password ─────────
 export async function changePassword(fd: FormData) {
+  await ready("write");
   const user = await requireAdmin();
   const to = "/admin/account";
   if (!(await rateLimit("password", 5, 60_000))) return finish(user.email, "", "", to, "시도가 많습니다. 잠시 후 다시 해 주세요.");
@@ -175,6 +185,7 @@ export async function changePassword(fd: FormData) {
 
 // ───────── Operation mode (owner only) ─────────
 export async function setOperationMode(fd: FormData) {
+  await ready("write");
   const admin = await requireOwner();
   const mode = fd.get("mode") === "live" ? "live" : "demo";
   if (mode === "live") {
@@ -186,6 +197,7 @@ export async function setOperationMode(fd: FormData) {
   return finish(admin.email, "settings.mode", mode, "/admin/mode");
 }
 export async function setDemoData(fd: FormData) {
+  await ready("write");
   const admin = await requireOwner();
   db().settings.demoDataEnabled = fd.get("demoDataEnabled") === "on";
   return finish(admin.email, "settings.demo_data", String(db().settings.demoDataEnabled), "/admin/mode");

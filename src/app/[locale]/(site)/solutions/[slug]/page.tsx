@@ -9,6 +9,7 @@ import { AUDIENCES, getAudience } from "@/lib/audience";
 import { getService } from "@/lib/services";
 import { breadcrumbLd, JsonLd, pageMeta } from "@/lib/seo";
 import { cn, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -16,6 +17,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  await ready();
   const { locale, slug } = await params;
   const a = getAudience(slug);
   if (!a) return {};
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function SolutionPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  await ready();
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const a = getAudience(slug);

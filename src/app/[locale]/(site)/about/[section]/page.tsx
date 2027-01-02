@@ -7,6 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { about } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -14,6 +15,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; section: string }> }) {
+  await ready();
   const { locale, section } = await params;
   if (!ABOUT_SECTIONS.includes(section as AboutSection)) return {};
   const t = await getTranslations({ locale, namespace: "about" });
@@ -21,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function AboutSectionPage({ params }: { params: Promise<{ locale: string; section: string }> }) {
+  await ready();
   const { locale, section: raw } = await params;
   setRequestLocale(locale);
   if (!ABOUT_SECTIONS.includes(raw as AboutSection)) notFound();

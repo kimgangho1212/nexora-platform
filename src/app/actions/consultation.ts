@@ -7,10 +7,10 @@ import { getTranslations } from "next-intl/server";
 import { storeAttachments } from "@/lib/consult-files";
 import { notifyNewConsultation } from "@/lib/notify";
 import { getCurrentUser } from "@/lib/auth";
-import { audit, db, save } from "@/lib/demo/store";
+import { audit, db, save, ready } from "@/lib/demo/store";
 import { rateLimit } from "@/lib/rate-limit";
 import type { Consultation } from "@/lib/types";
-import { activeSubscription, consumeQuota, remainingQuota } from "@/lib/payments/service";
+import { activeSubscription, consumeQuota, nextTicket, remainingQuota } from "@/lib/payments/service";
 
 export type ConsultState = { ok: boolean; ticket?: string; error?: string; fieldErrors?: Record<string, string>; quotaUsed?: boolean };
 
@@ -44,6 +44,7 @@ const Schema = z.object({
 }).refine((v) => v.phone || v.email, { path: ["phone"], message: "contact" });
 
 export async function submitConsultation(_: ConsultState, fd: FormData): Promise<ConsultState> {
+  await ready("write");
   // Honeypot: bots fill hidden "website" field.
   if (String(fd.get("website") || "")) return { ok: true, ticket: "NX-IGNORED" };
   if (!(await rateLimit("consult", 5, 10 * 60_000))) return { ok: false, error: "rateLimited" };
@@ -79,9 +80,7 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
   const attachments = await storeAttachments(files);
   if (typeof attachments === "string") return { ok: false, fieldErrors: { attachments } };
   const d = db();
-  d.ticketSeq += 1;
-  const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const ticket = `NX-${ymd}-${String(d.ticketSeq).padStart(4, "0")}`;
+  const ticket = await nextTicket();
   const now = new Date().toISOString();
   const companySlug = v.company_slug && d.companies.some((c) => c.slug === v.company_slug) ? v.company_slug : null;
 
@@ -120,6 +119,6 @@ export async function submitConsultation(_: ConsultState, fd: FormData): Promise
   const ts = await getTranslations({ locale: "ko", namespace: "consult.services" });
   await notifyNewConsultation(d.consultations.find((c) => c.id === id)!, ts.has(v.service) ? ts(v.service) : v.service);
   audit(user?.email ?? "guest", "consultation.create", ticket);
-  save();
+  await save();
   return { ok: true, ticket, quotaUsed };
 }

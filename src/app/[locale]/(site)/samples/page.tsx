@@ -9,14 +9,17 @@ import { SAMPLES } from "@/lib/pdf/samples";
 import pages from "@/lib/pdf/sample-pages.json";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "samples" });
   return pageMeta({ locale, path: "/samples", title: `${t("title")} | ${locale === "zh" ? "NEXORA" : "넥소라 NEXORA"}`, description: t("desc") });
 }
 
 export default async function SamplesPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("samples");

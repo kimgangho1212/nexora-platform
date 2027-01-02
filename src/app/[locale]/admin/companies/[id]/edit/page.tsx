@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import { CompanyForm } from "@/components/admin/CompanyForm";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { allCategories } from "@/lib/repo";
 
 export default async function EditCompany({ params }: { params: Promise<{ id: string }> }) {
+  await ready();
   const { id } = await params;
   const company = db().companies.find((c) => c.id === id);
   if (!company) notFound();

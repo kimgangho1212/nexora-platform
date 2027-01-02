@@ -8,17 +8,20 @@ import { getOwnPayment } from "@/lib/payments/service";
 import { testPaymentAction } from "@/app/actions/payment";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "checkout" });
   return pageMeta({ locale, path: "/checkout/pay", title: `${t("title")} | NEXORA`, description: t("desc"), noindex: true });
 }
 
 export default async function PayPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const orderId = one((await searchParams).orderId);

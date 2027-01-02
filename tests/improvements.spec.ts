@@ -180,6 +180,7 @@ test.describe.serial("prices, about, notices, staff limits", () => {
     await f.getByLabel("내용 (한국어)").fill("내용입니다.");
     await f.getByLabel("사이트에 공개").check();
     await f.getByRole("button", { name: "등록" }).click();
+    await page.waitForURL(/saved=1/);
     await page.goto("/notices");
     await page.getByRole("link", { name: new RegExp(`공지 ${uniq}`) }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(`공지 ${uniq}`);

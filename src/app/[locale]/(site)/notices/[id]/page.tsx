@@ -4,10 +4,12 @@ import { Link } from "@/i18n/routing";
 import { publishedNotices } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { formatDate, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 const find = (id: string) => publishedNotices().find((n) => n.id === id);
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  await ready();
   const { locale, id } = await params;
   const n = find(id);
   if (!n) return {};
@@ -16,6 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function NoticePage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  await ready();
   const { locale, id } = await params;
   setRequestLocale(locale);
   const n = find(id);

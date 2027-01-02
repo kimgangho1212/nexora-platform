@@ -1,8 +1,10 @@
 import { Link } from "@/i18n/routing";
 import { CompanyForm } from "@/components/admin/CompanyForm";
 import { allCategories } from "@/lib/repo";
+import { ready } from "@/lib/demo/store";
 
-export default function NewCompany() {
+export default async function NewCompany() {
+  await ready();
   return (
     <div className="grid gap-5">
       <Link href="/admin/companies" className="text-sm text-primary">← 기업 목록</Link>

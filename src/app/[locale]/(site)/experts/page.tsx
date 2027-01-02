@@ -6,8 +6,10 @@ import { EXPERT_FIELDS } from "@/lib/demo/content";
 import { publicExperts } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { formatKRW, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; field?: string }> }) {
+  await ready();
   const { locale } = await params;
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "experts" });
@@ -17,6 +19,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
 const LANG: Record<string, string> = { ko: "한국어", zh: "中文", en: "English" };
 
 export default async function ExpertsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; field?: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const { q, field } = await searchParams;

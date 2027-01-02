@@ -8,6 +8,7 @@ import { settings, siteContent } from "@/lib/repo";
 import { ThemeStyle } from "@/components/site/SiteBlocks";
 import { JsonLd } from "@/lib/seo";
 import "../globals.css";
+import { ready } from "@/lib/demo/store";
 
 // Content comes from a live, admin-editable store and pages show per-user state → render on request.
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export function generateStaticParams() {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#121214" };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
   const s = settings();
@@ -34,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   if (!routing.locales.includes(locale as Locale)) notFound();
   setRequestLocale(locale);

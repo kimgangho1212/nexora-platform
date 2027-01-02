@@ -1,7 +1,7 @@
 import { savePlanTerms, saveServicePrice } from "@/app/actions/operations";
 import { Area, Input, PageTitle, Saved, type SP } from "@/components/admin/fields";
 import { getCurrentUser } from "@/lib/auth";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { servicePrices } from "@/lib/repo";
 import { PLAN_TERM_KEYS } from "@/lib/types";
 import { Link } from "@/i18n/routing";
@@ -9,6 +9,7 @@ import { Link } from "@/i18n/routing";
 const TERM = { scope: "업무 범위", support: "지원 시간", extra: "별도 비용", overage: "초과 업무" } as const;
 
 export default async function AdminPricing({ searchParams }: { searchParams: SP }) {
+  await ready();
   const owner = (await getCurrentUser())?.role === "admin";
   return (
     <div className="grid gap-6">

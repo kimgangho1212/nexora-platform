@@ -5,10 +5,12 @@ import { POST_CATEGORIES } from "@/lib/demo/content";
 import { publishedPosts } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { formatDate, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 const TRADE_GUIDE = ["import-guide", "trade-practice", "sourcing", "company-info"];
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ category?: string }> }) {
+  await ready();
   const { locale } = await params;
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "insights" });
@@ -16,6 +18,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
 }
 
 export default async function InsightsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ category?: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const { category } = await searchParams;

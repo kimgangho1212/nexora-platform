@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { customerPaymentSummary, isRealPayment, isSettledTestPayment, refreshSubscription, remainingQuota } from "@/lib/payments/service";
 import type { Payment } from "@/lib/types";
 import { formatDate, formatKRW, tr } from "@/lib/utils";
@@ -22,6 +22,7 @@ function MoneyTag({ p }: { p: Payment }) {
 }
 
 export default async function AdminCustomerPayments({ params }: { params: Promise<{ userId: string }> }) {
+  await ready();
   const { userId } = await params;
   const d = db();
   const user = d.users.find((u) => u.id === userId);

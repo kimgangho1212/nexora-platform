@@ -1,7 +1,8 @@
 import "server-only";
 import { randomUUID } from "crypto";
-import { audit, db, save } from "../demo/store";
+import { audit, db, nextNumber, reload, save } from "../demo/store";
 import type { Consultation, Payment, Subscription, User } from "../types";
+import { ConflictError } from "../data/client";
 import type { PricedItem } from "./catalog";
 import { getProvider, providerById } from "./provider";
 
@@ -30,19 +31,17 @@ export function addMonths(iso: string, n: number) {
   return d.toISOString();
 }
 
-export function nextTicket() {
-  const d = db();
-  d.ticketSeq += 1;
+export async function nextTicket() {
+  const n = await nextNumber("ticketSeq");
   const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  return `NX-${ymd}-${String(d.ticketSeq).padStart(4, "0")}`;
+  return `NX-${ymd}-${String(n).padStart(4, "0")}`;
 }
 
-function nextOrderId() {
-  const d = db();
-  d.orderSeq += 1;
+async function nextOrderId() {
+  const n = await nextNumber("orderSeq");
   const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   // Random suffix keeps order ids unguessable and unique across restarts.
-  return `NXP-${ymd}-${String(d.orderSeq).padStart(4, "0")}-${randomUUID().slice(0, 6)}`;
+  return `NXP-${ymd}-${String(n).padStart(4, "0")}-${randomUUID().slice(0, 6)}`;
 }
 
 // ───────── Subscriptions ─────────
@@ -117,14 +116,14 @@ function startSubscription(p: Payment) {
   });
 }
 
-function createServiceRequest(p: Payment, user: User) {
+async function createServiceRequest(p: Payment, user: User) {
   const d = db();
   const service = SERVICE_BY_ITEM[p.itemKey] ?? "general";
   const now = new Date().toISOString();
   const id = randomUUID();
   d.consultations.unshift({
     id,
-    ticket: nextTicket(),
+    ticket: await nextTicket(),
     kind: KIND_BY_SERVICE[service] ?? "general",
     userId: user.id,
     name: user.name,
@@ -160,11 +159,11 @@ function advanceQuote(p: Payment) {
 
 // ───────── Orders ─────────
 
-export function createOrder(user: User, item: PricedItem, opts: { request?: string | null; consultationId?: string | null } = {}) {
+export async function createOrder(user: User, item: PricedItem, opts: { request?: string | null; consultationId?: string | null } = {}) {
   const provider = getProvider();
   const p: Payment = {
     id: randomUUID(),
-    orderId: nextOrderId(),
+    orderId: await nextOrderId(),
     userId: user.id,
     kind: item.kind,
     itemKey: item.itemKey,
@@ -189,7 +188,7 @@ export function createOrder(user: User, item: PricedItem, opts: { request?: stri
     isTest: !provider.live,
   };
   db().payments.unshift(p);
-  save();
+  await save();
   return p;
 }
 
@@ -218,35 +217,49 @@ export async function settleOrder(p: Payment, params: { providerRef: string; amo
     p.status = "failed";
     p.failureReason = `${r.code} ${r.message}`.trim().slice(0, 200);
     audit("system", "payment.failed", p.orderId);
-    save();
+    await save();
     return { ok: false, code: r.code };
   }
+  return applyPaid(p, { providerRef: r.providerRef, method: r.method, live: provider.live, now });
+}
+
+/** Records an approved payment and its effect. The money has already moved, so a clash with another edit is retried, not lost. */
+async function applyPaid(p: Payment, r: { providerRef: string; method: string | null; live: boolean; now: string }, tries = 3): Promise<{ ok: boolean }> {
   p.providerRef = r.providerRef;
   p.method = r.method;
-  p.paidAt = now;
-  p.status = provider.live ? "paid" : "test";
+  p.paidAt = r.now;
+  p.status = r.live ? "paid" : "test";
   const user = db().users.find((u) => u.id === p.userId);
   if (p.kind === "subscription") startSubscription(p);
-  else if (p.kind === "one_off" && user) createServiceRequest(p, user);
+  else if (p.kind === "one_off" && user) await createServiceRequest(p, user);
   else if (p.kind === "quote") advanceQuote(p);
-  audit(user?.email ?? "system", provider.live ? "payment.paid" : "payment.test_approved", p.orderId);
-  save();
+  audit(user?.email ?? "system", r.live ? "payment.paid" : "payment.test_approved", p.orderId);
+  try {
+    await save();
+  } catch (e) {
+    if (!(e instanceof ConflictError) || tries <= 1) throw e;
+    await reload();
+    const fresh = findPayment(p.orderId);
+    // The same order was settled by a second request (double click, repeated redirect).
+    if (!fresh || fresh.status !== "pending") return { ok: fresh?.status === "paid" || fresh?.status === "test" };
+    return applyPaid(fresh, r, tries - 1);
+  }
   return { ok: true };
 }
 
-export function failOrder(p: Payment, reason: string) {
+export async function failOrder(p: Payment, reason: string) {
   if (p.status !== "pending") return;
   p.status = "failed";
   p.failureReason = reason.slice(0, 200);
-  save();
+  await save();
 }
 
-export function cancelPendingOrder(p: Payment, by: string) {
+export async function cancelPendingOrder(p: Payment, by: string) {
   if (p.status !== "pending") return false;
   p.status = "cancelled";
   p.cancelledAt = new Date().toISOString();
   audit(by, "payment.cancel_pending", p.orderId);
-  save();
+  await save();
   return true;
 }
 
@@ -273,12 +286,12 @@ export async function refundPayment(p: Payment, amount: number, reason: string, 
     }
   }
   audit(by, "payment.refund", `${p.orderId} ${amount}`);
-  save();
+  await save();
   return { ok: true };
 }
 
 /** Admin confirms a bank transfer for a pending order. This is a real payment confirmed by a person. */
-export function confirmManual(p: Payment, by: string) {
+export async function confirmManual(p: Payment, by: string) {
   if (p.status !== "pending") return false;
   const user = db().users.find((u) => u.id === p.userId);
   p.provider = "manual";
@@ -287,10 +300,10 @@ export function confirmManual(p: Payment, by: string) {
   p.isTest = false;
   p.paidAt = new Date().toISOString();
   if (p.kind === "subscription") startSubscription(p);
-  else if (p.kind === "one_off" && user) createServiceRequest(p, user);
+  else if (p.kind === "one_off" && user) await createServiceRequest(p, user);
   else if (p.kind === "quote") advanceQuote(p);
   audit(by, "payment.manual_confirm", p.orderId);
-  save();
+  await save();
   return true;
 }
 
