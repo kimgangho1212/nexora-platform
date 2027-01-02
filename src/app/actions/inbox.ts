@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canUseInbox, getCurrentUser } from "@/lib/auth";
-import { audit, db, save } from "@/lib/demo/store";
+import { audit, db, save, ready } from "@/lib/demo/store";
 import { ownsConsultation } from "@/lib/inbox";
 import { rateLimit } from "@/lib/rate-limit";
 import { CONSULTATION_STATUSES, type ConsultationStatus } from "@/lib/types";
@@ -36,6 +36,7 @@ function changeStatus(c: NonNullable<ReturnType<typeof find>>, status: string, b
 
 /** Staff reply from the inbox. The customer sees it on My Page; no email is sent from here. */
 export async function staffReply(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id"));
   const c = find(id);
@@ -50,12 +51,13 @@ export async function staffReply(fd: FormData) {
   c.staffReadAt = now;
   c.updatedAt = now;
   audit(admin.email, body ? "consultation.reply" : "consultation.update", c.ticket);
-  save();
+  await save();
   revalidatePath("/[locale]", "layout");
   redirect(backTo(fd, id));
 }
 
 export async function inboxSetStatus(fd: FormData) {
+  await ready("write");
   const admin = await requireAdmin();
   const id = String(fd.get("id"));
   const c = find(id);
@@ -64,35 +66,38 @@ export async function inboxSetStatus(fd: FormData) {
   if (changeStatus(c, String(fd.get("status") || ""), admin.name, now)) {
     c.updatedAt = now;
     audit(admin.email, "consultation.update", c.ticket);
-    save();
+    await save();
   }
   revalidatePath("/[locale]", "layout");
   redirect(backTo(fd, id));
 }
 
 export async function inboxToggleStar(fd: FormData) {
+  await ready("write");
   await requireAdmin();
   const id = String(fd.get("id"));
   const c = find(id);
   if (!c) return;
   c.starred = !c.starred;
-  save();
+  await save();
   revalidatePath("/[locale]/inbox", "layout");
   redirect(backTo(fd, id));
 }
 
 export async function inboxMarkUnread(fd: FormData) {
+  await ready("write");
   await requireAdmin();
   const c = find(String(fd.get("id")));
   if (!c) return;
   c.staffReadAt = null;
-  save();
+  await save();
   revalidatePath("/[locale]", "layout");
   redirect(backTo(fd));
 }
 
 /** Customer follow-up on their own request, from My Page. */
 export async function customerReply(fd: FormData) {
+  await ready("write");
   const user = await getCurrentUser();
   const id = String(fd.get("id"));
   const locale = String(fd.get("locale") || "ko") === "zh" ? "/zh" : "";
@@ -107,7 +112,7 @@ export async function customerReply(fd: FormData) {
     c.customerReadAt = now;
     c.updatedAt = now;
     audit(user.email, "consultation.customer_reply", c.ticket);
-    save();
+    await save();
     revalidatePath("/[locale]", "layout");
   }
   redirect(`${locale}/dashboard/consultations/${id}`);

@@ -5,14 +5,17 @@ import { FaqList } from "@/components/Faq";
 import { faqs, settings } from "@/lib/repo";
 import { JsonLd, pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "support" });
   return pageMeta({ locale, path: "/support", title: `${t("title")} | NEXORA`, description: t("desc") });
 }
 
 export default async function SupportPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("support");

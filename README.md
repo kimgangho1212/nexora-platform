@@ -32,7 +32,8 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 | `npm run build && npm start` | 프로덕션 빌드·실행 |
 | `npm run typecheck` / `npm run lint` | TypeScript / ESLint |
 | `npm run test:e2e` | Playwright E2E (빌드 후 실행, 포트 3100) |
-| `npm run seed:generate` | 데모·기준 데이터로 `supabase/seed.sql` 재생성 |
+| `npm run check:store` | 모든 페이지·액션이 데이터를 먼저 불러오는지 검사 (`lint`에 포함) |
+| `npm run db:import` | `.demo-data` 내용을 비어 있는 Supabase로 복사 (`-- --apply`를 붙여야 실제로 복사) |
 
 ---
 
@@ -41,10 +42,11 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 | | Demo Mode (기본) | 운영 모드 |
 |---|---|---|
 | 조건 | `NEXT_PUBLIC_APP_MODE` ≠ `production` 또는 Supabase 미설정 | `NEXT_PUBLIC_APP_MODE=production` + Supabase 키 |
-| 데이터 | 메모리 + `.demo-data/db.json` | Supabase PostgreSQL |
 | 표시 | 상단 DEMO 배너, 모든 가상 데이터에 `DEMO` 배지 | 관리자 설정에서 데모 데이터 표시 끄기 |
-| 세션 비밀값 | 데모 전용 기본값 | `SESSION_SECRET`(32자 이상) **필수**, 없으면 서버가 시작 시 오류 |
+| 세션 비밀값 | 데모 전용 기본값 | `SESSION_SECRET`(32자 이상). 없으면 Supabase 비밀 키에서 만든 값 사용 |
 | 검색엔진 | 데모 기업 상세는 `noindex`, sitemap 제외 | 실제 공개 기업만 sitemap 포함 |
+
+저장 위치는 모드와 별개입니다. Supabase 키가 있으면 **항상 Supabase**에, 없으면 `.demo-data/`(Vercel에서는 임시 폴더)에 저장합니다. 연결 방법은 4장을 보세요.
 
 ---
 
@@ -73,9 +75,8 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 - **금액은 서버가 계산**합니다. 브라우저가 보낸 금액은 쓰지 않고, 실제 PG 승인 시에도 서버 주문 금액과 비교합니다.
 - **테스트 결제(기본값):** 실제 돈이 오가지 않습니다. 승인돼도 상태가 `테스트 결제`로만 기록되며, 결제 완료나 매출로 집계되지 않습니다.
 - **실제 결제:** `PAYMENT_PROVIDER=toss`와 토스페이먼츠 키 2개를 넣고, 관리자 설정에 판매자 정보(대표자·사업자등록번호·통신판매업 신고번호·주소·연락처)를 모두 입력하면 켜집니다. 판매자 정보가 없으면 실결제는 막힙니다. 카드 정보는 PG 결제창에서만 입력되며 서버에 저장하지 않습니다. 웹훅(`/api/payments/webhook`)은 본문을 믿지 않고 토스 API로 다시 조회해 확인합니다.
-- **구독:** 월간/연간(10개월 요금). 기본 조사 이용 횟수는 매월 초기화되고, 기업 조사 신청 시 서버에서 차감합니다(Supabase는 `consume_subscription_quota` 함수가 행 잠금으로 차감). 다 쓰면 건당 39,000원 추가 조사를 살 수 있습니다. 해지는 기간 종료 시점에 적용됩니다.
+- **구독:** 월간/연간(10개월 요금). 기본 조사 이용 횟수는 매월 초기화되고, 기업 조사 신청 시 서버에서 차감합니다. 다 쓰면 건당 39,000원 추가 조사를 살 수 있습니다. 해지는 기간 종료 시점에 적용됩니다.
 - **관리자 `/admin/payments`:** 결제 내역 검색, 전액·부분 환불, 계좌이체 입금 확인, 대기 주문 취소, 구독 회원 이용 횟수 조정. 상담 상세에서 맞춤 견적 결제 요청을 보내면 고객 마이페이지에 결제 버튼이 생깁니다. 모든 작업은 이력에 남습니다.
-- **Supabase:** `20261202000003_payments.sql` (결제 컬럼, 구독 이용 로그, 차감 함수, RLS).
 
 ### 🎨 사이트 편집 (관리자 CMS)
 
@@ -89,7 +90,7 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 
 **보안:** 화면은 `/admin` 레이아웃이, 저장은 모든 서버 액션이 각각 서버에서 관리자 역할을 확인합니다(일반 회원이 액션을 직접 호출해도 거부). 업로드는 4MB 이하 PNG·JPG·WEBP·GIF만, 파일 이름이 아니라 내용(매직 바이트)으로 판별하며 SVG는 받지 않습니다. 링크는 `/경로`나 `http(s)://`만, 색상은 `#RRGGBB`만, 이미지는 미디어 라이브러리 경로만 저장됩니다. HTML·스크립트·임의 CSS는 입력할 수 없습니다.
 
-**저장 위치:** Demo Mode는 `.demo-data/db.json` + `.demo-data/media/` (Vercel에서는 `/tmp`, 재시작 시 초기화). 운영용 테이블·Storage 버킷은 `20261205000004_site_cms.sql`.
+**저장 위치:** Demo Mode는 `.demo-data/db.json` + `.demo-data/media/` (Vercel에서는 `/tmp`, 재시작 시 초기화). Supabase를 연결하면 DB와 비공개 Storage 버킷에 저장합니다.
 
 ### 🧭 2026-12 개편
 
@@ -99,19 +100,16 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 - **PDF:** 회사소개서와 단가표는 `/api/docs/[brochure|price-list]?lang=`에서 현재 내용으로 만듭니다. 샘플 보고서는 `npm run samples:generate`로 다시 만듭니다(poppler-utils 필요). 글꼴은 `scripts/build_pdf_fonts.py`.
 - **상담:** 이름과 연락처(또는 이메일)만 필수. 첨부는 내용까지 검사하고 비공개 폴더에 저장하며 관리자·직원·본인만 내려받습니다. 새 상담은 `/admin/notifications`에 표시되고, `ADMIN_NOTIFY_WEBHOOK`(https, Slack 형식)을 넣으면 접수번호와 서비스 이름만 외부로 보냅니다.
 - **박람회:** `/expo`, QR 상담 `/qr/[code]`, `/admin/qr`. 공식 홈페이지로 확인했다고 표시한 행사만 날짜가 나옵니다.
-- **운영 모드 `/admin/mode`:** 관리자(owner)만 바꿉니다. 비밀번호 변경과 `SESSION_SECRET`(32자 이상)이 있어야 켜집니다. 켜면 데모 자료와 데모 계정이 막히고, 확인된 실제 기업만 보입니다.
-- **Supabase:** `20261228000005_site_improvement.sql`.
+- **운영 모드 `/admin/mode`:** 관리자(owner)만 바꿉니다. 비밀번호 변경과 `SESSION_SECRET`(32자 이상) 또는 Supabase 연결이 있어야 켜집니다. 켜면 데모 자료와 데모 계정이 막히고, 확인된 실제 기업만 보입니다.
 
 ### 🟡 다음 단계 (Phase 2·3, 구조만 준비됨)
 
 | 항목 | 현재 상태 | 필요한 것 |
 |---|---|---|
-| Supabase 어댑터 | 스키마·RLS·Seed 완료, 앱은 Demo 저장소 사용 | `src/lib/repo.ts`, `src/app/actions/*`를 Supabase 클라이언트로 연결 |
-| 이메일 인증·비밀번호 재설정 메일 | 화면만 존재 | Supabase Auth SMTP 설정 |
-| 견적서·고객 승인·프로젝트·공급업체 비교 | DB 테이블 준비 | Phase 2 화면 |
+| 이메일 인증·비밀번호 재설정 메일 | 화면만 존재 | 메일 발송 서비스 |
+| 견적서·고객 승인·프로젝트·공급업체 비교 | 설계안만 있음 (`supabase/drafts/`) | Phase 2 화면 |
 | 실제 카드 결제 | 테스트 결제로 동작, 토스페이먼츠 연동 코드 준비 (실결제 미검증) | PG 계약, `TOSS_SECRET_KEY`·`NEXT_PUBLIC_TOSS_CLIENT_KEY`, 판매자 사업자 정보 |
 | 구독 자동 결제(정기결제) | 만료 전 연장 결제 방식 | PG 정기결제(빌링키) 계약 |
-| 첨부파일 영구 저장·보고서 다운로드 | 서버의 비공개 폴더에 저장 (Vercel에서는 재시작 시 사라짐) | Supabase Storage 비공개 버킷 + Signed URL |
 | 매칭 게시판·제안·메시지, 전문가 등록 | 목록·상담 연결만 | Phase 3 |
 | Excel(.xlsx) 업로드 | CSV만 지원 | 필요 시 SheetJS 추가 |
 | GA4·네이버 전환 추적 | 미설치 | 정식 ID + 추적 동의 배너 |
@@ -121,26 +119,28 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 
 ## 4. Supabase 연결
 
-1. Supabase 프로젝트 생성 → **Settings → API**에서 URL, anon key, service role key 확인
-2. `.env.local`에 입력 (service role 키는 서버 전용, 절대 `NEXT_PUBLIC_`로 노출 금지)
-3. 마이그레이션 적용
-   ```bash
-   npx supabase link --project-ref <ref>
-   npx supabase db push            # supabase/migrations/*.sql
-   psql "$DATABASE_URL" -f supabase/seed.sql   # 선택: 기준 + DEMO 데이터
-   ```
-4. 첫 관리자 지정 (SQL Editor, service role):
-   ```sql
-   update public.profiles set role = 'admin', approval = 'approved' where email = 'you@company.com';
-   ```
-5. 운영 전 DEMO 데이터 삭제:
-   ```sql
-   delete from public.companies where is_demo; delete from public.experts where is_demo; delete from public.blog_posts where is_demo;
-   ```
+1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 지역은 **Northeast Asia (Seoul)**.
+2. **SQL Editor**에 `supabase/migrations/20270102000001_nexora_store.sql` 내용을 붙여 넣고 Run. 여러 번 실행해도 안전합니다.
+3. 서버 환경변수 2개를 넣습니다. Vercel은 Settings → Environment Variables, 로컬은 `.env.local`.
+   - `NEXT_PUBLIC_SUPABASE_URL`: 프로젝트 URL
+   - `SUPABASE_SECRET_KEY`: Settings → API Keys의 secret key(`sb_secret_…`). 예전 방식의 `SUPABASE_SERVICE_ROLE_KEY`도 됩니다. **서버 전용이며 `NEXT_PUBLIC_`을 붙이면 안 됩니다.**
+4. 다시 배포하고 사이트를 한 번 엽니다. 비어 있는 DB에 기본 데이터(메뉴, 카테고리, 요금, 데모 기업, 데모 계정)가 자동으로 들어갑니다. 로컬 `.demo-data`를 옮기려면 사이트를 열기 전에 `npm run db:import -- --apply`.
+5. `/admin/account`에서 관리자 비밀번호를 바꿉니다. 바꾸는 즉시 비밀번호가 공개된 나머지 데모 계정 로그인이 막힙니다.
 
-**스키마**: 요구된 45개 테이블 + `consultation_memos`(내부 메모를 고객 조회 테이블과 분리). 모든 테이블 UUID PK, `created_at`/`updated_at`(트리거), 명시적 FK 삭제 정책, 검색 인덱스(trigram, tsvector). 
-**RLS**: 모든 public 테이블에 적용. 비회원은 공개 기업·승인 전문가·공개 콘텐츠만, 고객은 본인 데이터만, 기업 회원은 승인된 소속 기업만 수정(자체 검증 불가), 관리자는 `is_admin()`(DB에 저장된 역할)으로 판단. 가입 메타데이터의 `admin` 요청은 `individual`로 강제되고, 사용자는 자신의 role/approval/suspended를 바꿀 수 없음(트리거).
-**검증**: 로컬 PostgreSQL 16 + Supabase auth/storage 스텁으로 마이그레이션·Seed 적용과 RLS 동작(본인 데이터만 조회, 비공개 기업 숨김, 권한 상승 차단)을 확인했습니다. 실제 Supabase 프로젝트에서는 아직 적용해 보지 않았습니다.
+키를 빼면 다시 데모 저장소로 돌아갑니다. Supabase에 연결할 수 없을 때는 데모 데이터로 바꿔 보여 주지 않고 오류를 냅니다.
+Preview 배포에도 같은 키를 넣으면 실제 데이터를 함께 쓰므로, Vercel에서는 Production에만 넣으세요.
+
+**구조**
+
+- 종류별 표(`companies`, `members`, `consultations`, `payments` …)의 한 줄이 기록 하나입니다. 내용은 `data`(jsonb)에 있고, 이름·상태 같은 값은 읽기 전용 열로 보입니다. 단일 설정은 `site_documents`에 있습니다.
+- 코드: `src/lib/demo/store.ts`의 `ready()` → `db()` → `save()`. 모든 페이지와 액션은 `await ready()`로 시작합니다. 새 종류를 추가하면 `src/lib/data/collections.ts`와 마이그레이션에 표를 추가합니다.
+- 요청마다 바뀐 표만 다시 읽고, 저장할 때는 바뀐 항목만 한 트랜잭션으로 보냅니다. 두 사람이 같은 항목을 동시에 바꾸면 나중 저장은 거절됩니다(`ConflictError`).
+- **RLS:** 모든 표에 켜져 있고 정책이 없습니다. 브라우저용 키로는 아무것도 읽거나 쓸 수 없으며, 권한 확인은 앱 서버가 합니다.
+- **파일:** 이미지·로고·상담 첨부는 비공개 버킷 3개에 저장하고 `/api/…`를 거쳐서만 엽니다.
+- **백업:** Supabase 무료 요금제에는 자동 백업이 없고, 일주일 동안 사용이 없으면 프로젝트가 멈춥니다.
+
+**데이터베이스 테스트:** 같은 DB에 연결한 서버 2대를 3200, 3201 포트에 띄우고 실행합니다. 테스트용 DB에서만 하세요.
+`E2E_NO_SERVER=1 E2E_PORT=3200 E2E_SECOND_URL=http://localhost:3201 npx playwright test`
 
 ---
 
@@ -176,7 +176,7 @@ Demo Mode 데이터는 `.demo-data/db.json`에 저장됩니다. 초기화하려�
 
 - [ ] 이용약관·개인정보처리방침·환불정책 **법률 검토** (현재 초안)
 - [ ] 사업자 정보·연락처 입력 (확인된 정보만)
-- [ ] Supabase 연결, 첫 관리자 지정, DEMO 데이터 삭제 또는 표시 끄기
+- [ ] Supabase 연결(4장), 관리자 비밀번호 변경, DEMO 데이터 삭제 또는 표시 끄기
 - [ ] 이메일 발송(SMTP) 설정, `SESSION_SECRET` 설정
 - [ ] 요청 횟수 제한을 공유 저장소(예: Upstash Redis)로 교체 (현재 인스턴스 메모리)
 - [ ] 중국 기업 정보 API는 **정식 계약·이용권한 확보 후** 연동 (무단 크롤링·우회 기능 없음)
@@ -196,7 +196,7 @@ src/
   lib/                    설정, 인증, 저장소, 서비스 콘텐츠, SEO, CSV
   lib/demo/               Demo Mode 데이터와 저장소
 messages/                 ko.json, zh.json
-supabase/migrations/      스키마, RLS
-supabase/seed.sql         기준 + DEMO 데이터 (자동 생성)
+supabase/migrations/      DB 표, 함수, 권한(RLS), 파일 보관함
+supabase/drafts/          연결 전 설계안 (사용하지 않음)
 tests/                    Playwright
 ```

@@ -1,8 +1,10 @@
 import { changePassword } from "@/app/actions/operations";
 import { Input, PageTitle, Saved, type SP } from "@/components/admin/fields";
 import { getCurrentUser } from "@/lib/auth";
+import { ready } from "@/lib/demo/store";
 
 export default async function AdminAccount({ searchParams }: { searchParams: SP }) {
+  await ready();
   const me = (await getCurrentUser())!;
   return (
     <div className="grid max-w-xl gap-6">

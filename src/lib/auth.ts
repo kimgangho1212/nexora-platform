@@ -1,16 +1,22 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "crypto";
-import { getSessionSecret } from "./config";
-import { db } from "./demo/store";
+import { getSessionSecret, isDatabaseMode } from "./config";
+import { db, ready } from "./demo/store";
 import type { User } from "./types";
 
 const COOKIE = "nx_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
 
-/** In live mode the built-in accounts with a published password cannot be used until the password is changed. */
+/**
+ * Built-in accounts whose published password was never changed. They are blocked in live mode, and with a database
+ * also as soon as the owner sets a private admin password, because real customer data may be stored from then on.
+ */
 export function isBlockedDemoAccount(u: User) {
-  return u.isDemo && !u.passwordChangedAt && db().settings.operationMode === "live";
+  return u.isDemo && !u.passwordChangedAt && demoLoginsClosed();
+}
+export function demoLoginsClosed() {
+  return db().settings.operationMode === "live" || (isDatabaseMode() && db().users.some((x) => x.role === "admin" && !!x.passwordChangedAt));
 }
 
 function sign(payload: string) {
@@ -36,6 +42,7 @@ export async function destroySession() {
 }
 
 export async function getCurrentUser(): Promise<User | null> {
+  await ready();
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const [payload, sig] = token.split(".");

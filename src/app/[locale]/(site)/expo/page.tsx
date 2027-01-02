@@ -6,14 +6,17 @@ import { ConsultationForm } from "@/components/forms/ConsultationForm";
 import { PageHero } from "@/components/PageHero";
 import { getCurrentUser } from "@/lib/auth";
 import { pageMeta } from "@/lib/seo";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "expo" });
   return pageMeta({ locale, path: "/expo", title: `${t("title")} | ${t("brand")}`, description: t("desc") });
 }
 
 export default async function ExpoPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("expo");

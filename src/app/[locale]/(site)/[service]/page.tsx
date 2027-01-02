@@ -11,6 +11,7 @@ import { publishedPosts } from "@/lib/repo";
 import { breadcrumbLd, JsonLd, localizedUrl, pageMeta } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 import { tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 const CONSULT_SERVICE: Record<string, string> = {
   "china-odm": "china-oem", "china-mold": "china-oem", oem: "china-oem", odm: "china-oem",
@@ -24,6 +25,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; service: string }> }) {
+  await ready();
   const { locale, service } = await params;
   const s = getService(service);
   if (!s) return {};
@@ -31,6 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ locale: string; service: string }> }) {
+  await ready();
   const { locale, service } = await params;
   setRequestLocale(locale);
   const s = getService(service);

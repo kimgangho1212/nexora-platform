@@ -7,14 +7,17 @@ import { exhibitionAccess, listExhibitions, settings } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
 import { ExhibitionLock, SampleBadge, locStr, scheduleText } from "@/components/exhibitions/ExhibitionParts";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "exhibitions" });
   return pageMeta({ locale, path: "/exhibitions", title: `${t("title")} | ${locale === "zh" ? "NEXORA" : "넥소라 NEXORA"}`, description: t("desc"), noindex: !settings().exhibitionsPublic });
 }
 
 export default async function ExhibitionsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ industry?: string; past?: string; country?: string; q?: string; month?: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const sp = await searchParams;

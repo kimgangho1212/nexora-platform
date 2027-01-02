@@ -5,8 +5,10 @@ import { ButtonListEditor } from "@/components/admin/site/ButtonListEditor";
 import { L10nField, ResetForm, RowOps } from "@/components/admin/site/Fields";
 import { mediaOptions } from "@/components/admin/site/cms";
 import { Icon, ICON_NAMES } from "@/components/Icon";
+import { ready } from "@/lib/demo/store";
 
-export default function AdminSiteButtons() {
+export default async function AdminSiteButtons() {
+  await ready();
   const c = siteContent();
   const media = mediaOptions();
   return (

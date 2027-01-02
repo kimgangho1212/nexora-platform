@@ -43,6 +43,7 @@ test.describe.serial("admin site structure", () => {
     await navAdd.getByLabel(/이름 \(한국어\)/).fill(`E2E메뉴${uniq}`);
     await navAdd.getByLabel(/연결 주소/).fill("/about");
     await navAdd.getByRole("button", { name: "메뉴 추가" }).click();
+    await expect(page.locator(`input[value="E2E메뉴${uniq}"]`).first()).toBeVisible();
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: `E2E메뉴${uniq}` })).toBeVisible();
 
@@ -50,6 +51,7 @@ test.describe.serial("admin site structure", () => {
     const catAdd = page.getByTestId("cat-add");
     await catAdd.getByLabel(/이름 \(한국어\)/).fill(`E2E업종${uniq}`);
     await catAdd.getByRole("button", { name: "카테고리 추가" }).click();
+    await expect(page.locator(`input[value="E2E업종${uniq}"]`).first()).toBeVisible();
     await page.goto("/");
     await expect(page.getByRole("link", { name: `E2E업종${uniq}` })).toBeVisible();
 

@@ -4,7 +4,7 @@ import { createQr, deleteQr } from "@/app/actions/operations";
 import { Input, PageTitle, Saved, type SP } from "@/components/admin/fields";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { SITE_URL } from "@/lib/config";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 
 /** The address printed in the code: the configured site address, or the one the admin is using now. */
 async function baseUrl() {
@@ -15,6 +15,7 @@ async function baseUrl() {
 }
 
 export default async function AdminQr({ searchParams }: { searchParams: SP }) {
+  await ready();
   const base = await baseUrl();
   const list = await Promise.all(db().qrCampaigns.map(async (q) => {
     const url = `${base}/qr/${q.code}`;

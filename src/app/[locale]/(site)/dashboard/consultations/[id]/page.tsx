@@ -5,18 +5,20 @@ import { Link } from "@/i18n/routing";
 import { customerReply } from "@/app/actions/inbox";
 import { getCurrentUser } from "@/lib/auth";
 import { ownsConsultation } from "@/lib/inbox";
-import { db, save } from "@/lib/demo/store";
+import { db, save, ready } from "@/lib/demo/store";
 import { fullTime, messagesOf } from "@/lib/inbox";
 import { pageMeta } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "inquiry" });
   return pageMeta({ locale, path: "/dashboard", title: `${t("title")} | NEXORA`, description: t("title"), noindex: true });
 }
 
 export default async function MyConsultationThread({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  await ready();
   const { locale, id } = await params;
   setRequestLocale(locale);
   const user = await getCurrentUser();
@@ -25,7 +27,7 @@ export default async function MyConsultationThread({ params }: { params: Promise
   // Only the customer's own requests; anything else looks like it does not exist.
   if (!c || !ownsConsultation(user, c)) notFound();
   c.customerReadAt = new Date().toISOString();
-  save();
+  await save();
 
   const t = await getTranslations("inquiry");
   const ts = await getTranslations("status");

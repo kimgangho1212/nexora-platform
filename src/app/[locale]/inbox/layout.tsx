@@ -6,12 +6,14 @@ import { Link } from "@/i18n/routing";
 import { canUseInbox, getCurrentUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { Logo } from "@/components/Logo";
+import { ready } from "@/lib/demo/store";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, title: "문의함 | NEXORA" };
 export const dynamic = "force-dynamic";
 
 /** Staff inbox: read and answer customer requests like a mailbox. Separate from the admin tables on purpose. */
 export default async function InboxLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await getCurrentUser();

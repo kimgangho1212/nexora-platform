@@ -4,8 +4,10 @@ import { ImagePicker } from "@/components/admin/site/ImagePicker";
 import { ResetForm } from "@/components/admin/site/Fields";
 import { mediaOptions } from "@/components/admin/site/cms";
 import { IMAGE_SLOTS } from "@/lib/site/defaults";
+import { ready } from "@/lib/demo/store";
 
-export default function AdminSiteImages() {
+export default async function AdminSiteImages() {
+  await ready();
   const c = siteContent();
   const media = mediaOptions();
   const groups = [...new Set(IMAGE_SLOTS.map((s) => s.group))];

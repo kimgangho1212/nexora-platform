@@ -10,14 +10,17 @@ import { plans, servicePrices } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { PLAN_TERM_KEYS } from "@/lib/types";
 import { formatKRW, tr } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pricing" });
   return pageMeta({ locale, path: "/pricing", title: `${t("title")} | ${t("brand")}`, description: t("desc") });
 }
 
 export default async function PricingPage({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pricing");

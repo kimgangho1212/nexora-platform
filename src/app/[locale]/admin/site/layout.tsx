@@ -3,6 +3,7 @@ import { Link } from "@/i18n/routing";
 import { Flash } from "@/components/admin/site/Flash";
 import { siteContent } from "@/lib/repo";
 import { formatDate } from "@/lib/utils";
+import { ready } from "@/lib/demo/store";
 
 const TABS = [
   { href: "/admin/site", label: "히어로·슬라이드" },
@@ -15,6 +16,7 @@ const TABS = [
 
 /** The parent /admin layout already checks the admin role on the server before rendering anything here. */
 export default async function SiteCmsLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const updated = siteContent().updatedAt;
   return (

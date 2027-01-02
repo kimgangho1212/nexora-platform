@@ -5,17 +5,20 @@ import { getCompany } from "@/lib/repo";
 import { getCurrentUser } from "@/lib/auth";
 import { pageMeta } from "@/lib/seo";
 import { activeSubscription, remainingQuota } from "@/lib/payments/service";
+import { ready } from "@/lib/demo/store";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "consult" });
   return pageMeta({ locale, path: "/consultation", title: `${t("title")} | ${locale === "zh" ? "NEXORA" : "넥소라 NEXORA"}`, description: t("desc") });
 }
 
 export default async function ConsultationPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
+  await ready();
   const { locale } = await params;
   setRequestLocale(locale);
   const sp = await searchParams;

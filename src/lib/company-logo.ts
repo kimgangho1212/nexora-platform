@@ -1,17 +1,8 @@
 import "server-only";
-import fs from "fs";
-import path from "path";
 import { randomUUID } from "crypto";
+import { getFile, putFile, removeFile } from "./data/files";
 
-/**
- * Company logo files (Demo Mode storage).
- * Local: .demo-data/logos. Vercel: /tmp (wiped on restart, like the demo DB).
- * Production should move this to Supabase Storage.
- */
-const DIR = process.env.VERCEL
-  ? path.join("/tmp", "nexora-demo", "logos")
-  : path.join(process.cwd(), ".demo-data", "logos");
-
+/** Company logo files: Supabase Storage with a database, temporary files without one (see data/files.ts). */
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 const MIME = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" } as const;
@@ -35,28 +26,19 @@ export async function saveLogo(file: File | null): Promise<string | null | LogoE
   const ext = sniff(buf);
   if (!ext) return "type";
   const name = `${randomUUID()}.${ext}`;
-  fs.mkdirSync(DIR, { recursive: true });
-  fs.writeFileSync(path.join(DIR, name), buf);
+  await putFile("logos", name, buf, MIME[ext]);
   return `/api/company-logo/${name}`;
 }
 
 const FILE_RE = /^[a-f0-9-]{36}\.(png|jpg|webp)$/;
 
-export function readLogo(file: string): { buf: Buffer; mime: string } | null {
+export async function readLogo(file: string): Promise<{ buf: Buffer; mime: string } | null> {
   if (!FILE_RE.test(file)) return null;
-  try {
-    return { buf: fs.readFileSync(path.join(DIR, file)), mime: MIME[file.split(".").pop() as Ext] };
-  } catch {
-    return null;
-  }
+  const buf = await getFile("logos", file);
+  return buf && { buf, mime: MIME[file.split(".").pop() as Ext] };
 }
 
-export function removeLogo(url: string | null | undefined) {
+export async function removeLogo(url: string | null | undefined) {
   const file = url?.startsWith("/api/company-logo/") ? url.slice("/api/company-logo/".length) : "";
-  if (!FILE_RE.test(file)) return;
-  try {
-    fs.unlinkSync(path.join(DIR, file));
-  } catch {
-    /* already gone */
-  }
+  if (FILE_RE.test(file)) await removeFile("logos", file);
 }

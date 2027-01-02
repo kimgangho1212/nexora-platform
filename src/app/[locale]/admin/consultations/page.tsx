@@ -1,10 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { CONSULTATION_STATUSES } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
 export default async function AdminConsultations({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; status?: string }> }) {
+  await ready();
   const { locale } = await params;
   const { q = "", status = "" } = await searchParams;
   const ts = await getTranslations("status");

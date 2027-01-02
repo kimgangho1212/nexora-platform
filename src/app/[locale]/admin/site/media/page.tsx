@@ -1,4 +1,4 @@
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { siteContent } from "@/lib/repo";
 import { deleteMedia } from "@/app/actions/site";
 import { MediaUploader } from "@/components/admin/site/MediaUploader";
@@ -6,6 +6,7 @@ import { mediaUrl, MAX_MEDIA_ITEMS } from "@/lib/site/media";
 import { formatDate } from "@/lib/utils";
 
 export default async function AdminSiteMedia({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const list = db().media;
   const d = db();

@@ -8,14 +8,17 @@ import { exhibitionAccess, getExhibition } from "@/lib/repo";
 import { pageMeta } from "@/lib/seo";
 import { tr } from "@/lib/utils";
 import { ExhibitionLock, SampleBadge, scheduleText } from "@/components/exhibitions/ExhibitionParts";
+import { ready } from "@/lib/demo/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  await ready();
   const { locale, id } = await params;
   const t = await getTranslations({ locale, namespace: "exhibitions" });
   return pageMeta({ locale, path: `/exhibitions/${id}`, title: `${t("title")} | NEXORA`, description: t("desc"), noindex: true });
 }
 
 export default async function ExhibitionDetail({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  await ready();
   const { locale, id } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("exhibitions");

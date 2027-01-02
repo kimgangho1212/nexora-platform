@@ -1,5 +1,5 @@
 /**
- * Generates supabase/seed.sql from the same demo/reference data the app uses in Demo Mode.
+ * Generates supabase/drafts/seed.sql (early design, not used by the app) from the same demo/reference data the app uses in Demo Mode.
  * Run: npm run seed:generate
  * Every demo row is flagged is_demo = true (or labelled DEMO) so it can be disabled/removed in production.
  */
@@ -38,5 +38,5 @@ for (const c of buildDemoCompanies()) {
 for (const e of buildExperts()) {
   sql += rows("experts", ["slug", "display_name", "fields", "career_years", "languages", "regions", "intro_ko", "intro_zh", "available", "price_from", "verification", "approved", "is_demo"], [[e.slug, e.displayName, e.fields, e.careerYears, e.languages, e.regions.ko, e.intro.ko, e.intro.zh, e.available, e.priceFrom, e.verification, e.approved, true]]);
 }
-writeFileSync("supabase/seed.sql", sql);
+writeFileSync("supabase/drafts/seed.sql", sql);
 console.log(`seed.sql written (${sql.length} bytes)`);

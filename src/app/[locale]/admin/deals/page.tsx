@@ -2,11 +2,12 @@ import { getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/admin/fields";
 import { Link } from "@/i18n/routing";
 import { DEAL_LABEL } from "@/lib/deals";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { DEAL_STAGES } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
 export default async function AdminDeals({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const ts = await getTranslations("consult.services");
   const list = db().consultations.filter((c) => c.deal && c.deal.stage !== "none");

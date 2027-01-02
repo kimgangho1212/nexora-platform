@@ -1,4 +1,4 @@
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { updateMember } from "@/app/actions/admin";
 import { formatDate } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/auth";
@@ -7,6 +7,7 @@ const ROLE = { individual: "개인", kr_company: "한국 기업", cn_company: "�
 const APPROVAL = { none: "—", pending: "승인 대기", approved: "승인", rejected: "반려" } as const;
 
 export default async function AdminMembers({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; role?: string }> }) {
+  await ready();
   const { locale } = await params;
   const { q = "", role = "" } = await searchParams;
   const owner = (await getCurrentUser())?.role === "admin";
@@ -48,7 +49,7 @@ export default async function AdminMembers({ params, searchParams }: { params: P
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-ink-subtle">직원으로 지정하면 문의함(/inbox)에서 고객과 대화하고 고객의 구독·결제 내역을 볼 수 있어요. 관리자 페이지도 쓸 수 있지만, 요금제 가격·환불·입금 확인·견적 금액 같은 금액 작업과 회사 전체 매출은 볼 수 없어요. 직원 지정·해제는 관리자만 할 수 있어요. 직원 해제 시 일반 개인 회원으로 돌아갑니다. 관리자 권한은 회원가입·프로필 수정으로 부여할 수 없으며, 운영 환경에서는 Supabase에서 서비스 키로만 지정합니다.</p>
+      <p className="text-xs text-ink-subtle">직원으로 지정하면 문의함(/inbox)에서 고객과 대화하고 고객의 구독·결제 내역을 볼 수 있어요. 관리자 페이지도 쓸 수 있지만, 요금제 가격·환불·입금 확인·견적 금액 같은 금액 작업과 회사 전체 매출은 볼 수 없어요. 직원 지정·해제는 관리자만 할 수 있어요. 직원 해제 시 일반 개인 회원으로 돌아갑니다. 관리자 권한은 회원가입·프로필 수정으로 부여할 수 없습니다.</p>
     </div>
   );
 }

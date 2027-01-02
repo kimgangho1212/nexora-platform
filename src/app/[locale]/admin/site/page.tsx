@@ -6,8 +6,10 @@ import { ColorField } from "@/components/admin/site/ColorField";
 import { L10nField, ResetForm, RowOps } from "@/components/admin/site/Fields";
 import { mediaOptions } from "@/components/admin/site/cms";
 import { DEFAULT_THEME } from "@/lib/site/defaults";
+import { ready } from "@/lib/demo/store";
 
-export default function AdminSiteHero() {
+export default async function AdminSiteHero() {
+  await ready();
   const c = siteContent();
   const media = mediaOptions();
   const hero = c.hero;

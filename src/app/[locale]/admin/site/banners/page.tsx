@@ -3,8 +3,10 @@ import { siteContent } from "@/lib/repo";
 import { bannerOp } from "@/app/actions/site";
 import { RowOps } from "@/components/admin/site/Fields";
 import { BANNER_PLACEMENTS, PLACEMENT_LABELS } from "@/lib/site/types";
+import { ready } from "@/lib/demo/store";
 
-export default function AdminBanners() {
+export default async function AdminBanners() {
+  await ready();
   const all = [...siteContent().banners].sort((a, b) => a.order - b.order);
   const today = new Date().toISOString().slice(0, 10);
   return (

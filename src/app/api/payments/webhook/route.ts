@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { audit, save } from "@/lib/demo/store";
+import { audit, save, ready } from "@/lib/demo/store";
 import { getProvider } from "@/lib/payments/provider";
 import { findPayment } from "@/lib/payments/service";
 
@@ -8,6 +8,7 @@ import { findPayment } from "@/lib/payments/service";
  * and only a matching orderId + amount is accepted. Repeated deliveries are harmless (idempotent).
  */
 export async function POST(req: NextRequest) {
+  await ready();
   const provider = getProvider();
   if (!provider.live) return NextResponse.json({ ok: false, error: "test mode" }, { status: 404 });
   const body = (await req.json().catch(() => null)) as { data?: { paymentKey?: string } } | null;
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
     p.refundedAmount = p.amount;
     p.cancelledAt = new Date().toISOString();
     audit("webhook", "payment.cancelled_at_pg", p.orderId);
-    save();
+    await save();
   }
   return NextResponse.json({ ok: true });
 }

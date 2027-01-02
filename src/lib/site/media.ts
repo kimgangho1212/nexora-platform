@@ -1,18 +1,9 @@
 import "server-only";
-import fs from "fs";
-import path from "path";
 import { randomUUID } from "crypto";
+import { getFile, putFile, removeFile } from "../data/files";
 import type { MediaItem } from "./types";
 
-/**
- * Uploaded images (Demo Mode storage).
- * Files live next to the demo DB: .demo-data/media locally, /tmp on Vercel (wiped on restart).
- * Production should move this to Supabase Storage (see README).
- */
-export const MEDIA_DIR = process.env.VERCEL
-  ? path.join("/tmp", "nexora-demo", "media")
-  : path.join(process.cwd(), ".demo-data", "media");
-
+/** Uploaded images: Supabase Storage with a database, temporary files without one (see data/files.ts). */
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Vercel functions accept ~4.5 MB request bodies.
 export const MAX_MEDIA_ITEMS = 300;
 
@@ -79,8 +70,7 @@ export async function storeUpload(file: File, uploadedBy: string, count: number)
   if (!ext) return "type";
   const id = randomUUID();
   const name = `${id}.${ext}`;
-  fs.mkdirSync(MEDIA_DIR, { recursive: true });
-  fs.writeFileSync(path.join(MEDIA_DIR, name), buf);
+  await putFile("media", name, buf, TYPES[ext].mime);
   const size = imageSize(buf, ext);
   return {
     id,
@@ -97,22 +87,12 @@ export async function storeUpload(file: File, uploadedBy: string, count: number)
 
 const FILE_RE = /^[a-f0-9-]{36}\.(png|jpg|webp|gif)$/;
 
-export function readMediaFile(file: string): Buffer | null {
-  if (!FILE_RE.test(file)) return null;
-  try {
-    return fs.readFileSync(path.join(MEDIA_DIR, file));
-  } catch {
-    return null;
-  }
+export async function readMediaFile(file: string): Promise<Buffer | null> {
+  return FILE_RE.test(file) ? getFile("media", file) : null;
 }
 
-export function removeMediaFile(file: string) {
-  if (!FILE_RE.test(file)) return;
-  try {
-    fs.unlinkSync(path.join(MEDIA_DIR, file));
-  } catch {
-    /* already gone */
-  }
+export async function removeMediaFile(file: string) {
+  if (FILE_RE.test(file)) await removeFile("media", file);
 }
 
 export const mediaUrl = (m: Pick<MediaItem, "file">) => `/api/media/${m.file}`;

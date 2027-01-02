@@ -1,17 +1,19 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { HBar } from "@/components/admin/Charts";
-import { db } from "@/lib/demo/store";
+import { db, ready, recentAudit } from "@/lib/demo/store";
 import { isLiveMode } from "@/lib/repo";
 import { formatDate, formatKRW } from "@/lib/utils";
 import { revenueSummary } from "@/lib/payments/service";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function AdminHome({ params }: { params: Promise<{ locale: string }> }) {
+  await ready();
   const { locale } = await params;
   const ts = await getTranslations("status");
   const tcs = await getTranslations("consult.services");
   const d = db();
+  const audit = await recentAudit(10);
   const weekAgo = Date.now() - 7 * 86400000;
   const real = d.consultations.filter((c) => !c.isDemo);
   const all = d.consultations;
@@ -74,8 +76,8 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
       </section>
       <section className="card p-5">
         <h2 className="mb-3 font-bold">관리자 작업 이력</h2>
-        {d.audit.length === 0 ? <p className="text-sm text-ink-muted">아직 기록이 없습니다.</p> : (
-          <ul className="grid gap-1 text-sm">{d.audit.slice(0, 10).map((a) => <li key={a.id} className="flex gap-3"><span className="w-40 shrink-0 text-ink-subtle">{new Date(a.at).toLocaleString("ko-KR")}</span><span className="font-semibold">{a.action}</span><span className="text-ink-muted">{a.target}</span><span className="ml-auto text-ink-subtle">{a.actor}</span></li>)}</ul>
+        {audit.length === 0 ? <p className="text-sm text-ink-muted">아직 기록이 없습니다.</p> : (
+          <ul className="grid gap-1 text-sm">{audit.map((a) => <li key={a.id} className="flex gap-3"><span className="w-40 shrink-0 text-ink-subtle">{new Date(a.at).toLocaleString("ko-KR")}</span><span className="font-semibold">{a.action}</span><span className="text-ink-muted">{a.target}</span><span className="ml-auto text-ink-subtle">{a.actor}</span></li>)}</ul>
         )}
       </section>
     </div>

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { adminAdjustUsage, adminCancelPending, adminConfirmManual, adminRefund } from "@/app/actions/payment";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { getCurrentUser } from "@/lib/auth";
 import { getProvider } from "@/lib/payments/provider";
 import { customerPaymentSummaries, refreshSubscription, remainingQuota, revenueSummary } from "@/lib/payments/service";
@@ -13,6 +13,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 const STATUSES: PaymentStatus[] = ["pending", "test", "paid", "failed", "cancelled", "refunded"];
 
 export default async function AdminPayments({ searchParams }: { searchParams: Promise<SP> }) {
+  await ready();
   const sp = await searchParams;
   const status = one(sp.status);
   const q = one(sp.q).trim().toLowerCase();

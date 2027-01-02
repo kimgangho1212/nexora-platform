@@ -94,7 +94,10 @@ test.describe.serial("Admin site editor (CMS)", () => {
     await expect(ad.getByRole("img", { name: `E2E 광고 ${uniq}` })).toBeVisible();
     await expect(ad).toContainText("AD");
 
-    await page.getByTestId("banner-row").filter({ hasText: `E2E 배너 ${uniq}` }).getByTestId("banner-toggle").click();
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "POST"),
+      page.getByTestId("banner-row").filter({ hasText: `E2E 배너 ${uniq}` }).getByTestId("banner-toggle").click(),
+    ]);
     await guest.reload();
     await expect(guest.getByTestId("ad-slot-home_top")).toHaveCount(0);
     await guest.close();
@@ -112,7 +115,8 @@ test.describe.serial("Admin site editor (CMS)", () => {
     await faq.getByRole("button", { name: "저장" }).click();
     await expect(page.getByTestId("cms-saved")).toBeVisible();
     await page.getByTestId("theme-form").getByLabel("포인트 색상 (버튼·강조) 코드").fill("#2f80ed");
-    await page.getByTestId("save-theme").click();
+    // The "saved" note from the first form is still on screen, so wait for this save itself.
+    await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.getByTestId("save-theme").click()]);
     await expect(page.getByTestId("cms-saved")).toBeVisible();
 
     await page.goto("/");
@@ -130,6 +134,7 @@ test.describe.serial("Admin site editor (CMS)", () => {
     await expect(slot.locator("img").first()).toHaveAttribute("src", /\/api\/media\//);
     const url = await slot.locator("img").first().getAttribute("src");
     await slot.getByRole("button", { name: "저장" }).click();
+    await page.waitForURL(/saved=1/);
     await page.goto("/admin/site/media");
     await page.getByTestId("media-item").filter({ has: page.locator(`img[src="${url}"]`) }).getByTestId("media-delete").click();
     await expect(page.getByTestId("cms-error")).toContainText("사용 중");

@@ -6,10 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "next lint && npm run check:store",
+    "check:store": "tsx scripts/check-store.ts",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test --trace off",
     "samples:generate": "tsx --tsconfig scripts/tsconfig.json scripts/generate-samples.tsx",
+    "db:import": "tsx scripts/import-demo-data.ts",
     "seed:generate": "tsx scripts/generate-seed.ts"
   },
   "dependencies": {

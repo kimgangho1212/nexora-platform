@@ -3,22 +3,24 @@ import { setDemoData, setOperationMode } from "@/app/actions/operations";
 import { PageTitle, Saved, type SP } from "@/components/admin/fields";
 import { Link } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
-import { hasPrivateSessionSecret } from "@/lib/config";
-import { db } from "@/lib/demo/store";
+import { hasPrivateSessionSecret, isDatabaseMode } from "@/lib/config";
+import { db, ready } from "@/lib/demo/store";
 import { getProvider } from "@/lib/payments/provider";
 import { isLiveMode } from "@/lib/repo";
 
 export default async function AdminMode({ searchParams }: { searchParams: SP }) {
+  await ready();
   const me = (await getCurrentUser())!;
   const owner = me.role === "admin";
   const live = isLiveMode();
   const d = db();
   const real = d.companies.filter((c) => !c.isDemo);
   const shown = real.filter((c) => c.isPublic && c.verification !== "unverified");
+  const saved = isDatabaseMode() || !process.env.VERCEL;
   const checks = [
     { ok: !(me.isDemo && !me.passwordChangedAt), text: "관리자 비밀번호를 데모 비밀번호에서 바꿨습니다", must: true, href: "/admin/account" },
     { ok: hasPrivateSessionSecret(), text: "서버에 로그인 보안 키(SESSION_SECRET)가 설정되어 있습니다", must: true },
-    { ok: !process.env.VERCEL, text: process.env.VERCEL ? "데이터베이스 연결이 필요합니다. 지금은 임시 저장소라 서버가 다시 시작되면 등록한 내용이 사라집니다" : "서버를 다시 시작해도 데이터가 남는 저장소를 쓰고 있습니다" },
+    { ok: saved, text: !saved ? "데이터베이스 연결이 필요합니다. 지금은 임시 저장소라 서버가 다시 시작되면 등록한 내용이 사라집니다" : "서버를 다시 시작해도 데이터가 남는 저장소를 쓰고 있습니다" },
     { ok: shown.length > 0, text: `확인된 실제 기업이 있습니다 (공개 가능 ${shown.length}곳 / 실제 등록 ${real.length}곳)`, href: "/admin/companies?kind=real" },
     { ok: !!(d.settings.email || d.settings.phone) && !!d.settings.bizRegNo, text: "연락처와 사업자 정보를 등록했습니다", href: "/admin/settings" },
     { ok: getProvider().live, text: "실제 결제가 연결되어 있습니다 (연결 전에는 운영 모드에서도 테스트 결제만 됩니다)" },

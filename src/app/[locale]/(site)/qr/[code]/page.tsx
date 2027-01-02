@@ -3,10 +3,11 @@ import { Download } from "lucide-react";
 import { ContactChannels } from "@/components/ContactChannels";
 import { ConsultationForm } from "@/components/forms/ConsultationForm";
 import { getCurrentUser } from "@/lib/auth";
-import { db, save } from "@/lib/demo/store";
+import { countQrScan, db, ready } from "@/lib/demo/store";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; code: string }> }) {
+  await ready();
   const { locale, code } = await params;
   const t = await getTranslations({ locale, namespace: "expo" });
   return pageMeta({ locale, path: `/qr/${encodeURIComponent(code)}`, title: `${t("qrTitle")} | ${t("brand")}`, description: t("qrDesc"), noindex: true });
@@ -14,11 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /** Short page behind printed QR codes: the form comes first. An unknown code still works, without a campaign. */
 export default async function QrPage({ params }: { params: Promise<{ locale: string; code: string }> }) {
+  await ready();
   const { locale, code } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("expo");
   const campaign = db().qrCampaigns.find((q) => q.code === code);
-  if (campaign) { campaign.scans += 1; save(); }
+  if (campaign) await countQrScan(campaign.id);
   const user = await getCurrentUser();
   return (
     <div className="bg-surface pb-16">

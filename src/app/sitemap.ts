@@ -4,11 +4,12 @@ import { SERVICE_SLUGS } from "@/lib/services";
 import { isCompanyVisible, publishedNotices, publishedPosts, settings } from "@/lib/repo";
 import { ABOUT_SECTIONS } from "@/components/about/AboutNav";
 import { AUDIENCES } from "@/lib/audience";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await ready();
   const now = new Date();
   const entry = (path: string, priority: number, lastModified: Date | string = now) => ({
     url: localizedUrl("ko", path),

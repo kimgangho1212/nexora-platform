@@ -2,11 +2,12 @@ import { saveAbout, saveNetwork } from "@/app/actions/operations";
 import { Area, Input, PageTitle, Saved, type SP } from "@/components/admin/fields";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { ImagePicker } from "@/components/admin/site/ImagePicker";
-import { db } from "@/lib/demo/store";
+import { db, ready } from "@/lib/demo/store";
 import { mediaUrl } from "@/lib/site/media";
 import { Link } from "@/i18n/routing";
 
 export default async function AdminAbout({ searchParams }: { searchParams: SP }) {
+  await ready();
   const a = db().about;
   const media = db().media.map((m) => ({ url: mediaUrl(m), name: m.originalName, width: m.width, height: m.height }));
   const text = [["purpose", "설립 목적"], ["role", "에이전시 역할"], ["vision", "사업 비전"]] as const;
